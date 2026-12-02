@@ -109,7 +109,7 @@ fifteen minutes to find, or miss entirely.
   24 phone activities through the page's own buttons and fields, the live reveals on the stage, the two
   scoreboards, the ten-minute break, the sponsor stamping the top cuts and backing bets, the drum roll and the
   lantern on every phone. It covers what people keep (My list, the participant's download, the facilitator's
-  report and CSV), the clock (starts on its own, pause, a minute up or down, Eyes up, every phone locking at
+  report and CSV), the clock (starts on its own, pause, a minute up or down, no Eyes up, every phone locking at
   zero and sending what was typed), a late arrival, half-typed work sent when the stage moves on, a phone with
   no network that keeps its answer, reloads of a phone and of the stage, two facilitator windows (the one that
   acted last leads, the other follows and writes nothing), the notes, the gate screens, ending with undo, the

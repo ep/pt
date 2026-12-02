@@ -1,7 +1,7 @@
 /* qa-reimagine-work.mjs: jsdom harness for reimagine-work/index.html (Reimagine Work with AI).
    Runs the studio, the stage (the deck that launches each activity) and several phones against the real pt
    worker code with the fake database. It checks the room's arithmetic directly, walks a whole session slide by
-   slide with robot participants, decodes the join QR with jsQR, and covers the clock, eyes up, late arrivals,
+   slide with robot participants, decodes the join QR with jsQR, and covers the clock, late arrivals,
    reloads, the downloads, ending with undo, the test drive with no network, and the feedback hook.
    Run: node _backend/tests/qa-reimagine-work.mjs   (needs: npm install jsdom jsqr) */
 import { JSDOM } from 'jsdom';
@@ -340,7 +340,7 @@ while (steps++ < 400) {
   check('and every answer as a CSV', /\.csv$/.test(H.clickedDownload) && H.csvOf(H.reportRoom()).split('\n').length > 150, H.csvOf(H.reportRoom()).split('\n').length);
 }
 
-/* ================= 6. the clock, eyes up, late arrivals, reloads ================= */
+/* ================= 6. the clock, late arrivals, reloads ================= */
 {
   H.jump(H.IX['spot-hunt']); await until(() => phones.every(p => p.window.Pax.cur === H.IX['spot-hunt'] + ':0'), 3000);
   const p = phones[4], w = p.window;
@@ -348,11 +348,10 @@ while (steps++ < 400) {
   check('the clock starts on its own and shows on the stage, the bar and the phone', H.Host.run && /^(4:00|3:5\d)$/.test(q(hostDom, '.stg section:last-child .lv-clock').textContent) && !q(hostDom, '#b-clock').classList.contains('hide') && /^(4:00|3:5\d)$/.test(q(p, '#p-time').textContent), [q(hostDom, '.stg section:last-child .lv-clock').textContent, q(p, '#p-time').textContent]);
   check('the stage counts answers in for the activity', q(hostDom, '.stg section:last-child .lv-in').textContent === '6 of 6 in');
   click(w, q(p, '#p-main [data-act=change]')); type(w, q(p, '#p-main input'), 'A changed signal, typed and not sent');
-  key(H, 'p'); await until(() => q(p, '#p-hold').classList.contains('on'), 2000);
-  const l1 = H.Host.left; await sleep(120);
-  check('Eyes up covers every phone and holds the clock', phones.every(x => q(x, '#p-hold').classList.contains('on')) && H.Host.left === l1 && !H.Host.run && q(hostDom, '#b-eyes').getAttribute('aria-pressed') === 'true');
-  key(H, 'p'); await until(() => !q(p, '#p-hold').classList.contains('on'), 2000);
-  check('and lifts again, with the clock running', !q(p, '#p-hold').classList.contains('on') && H.Host.run);
+  key(H, 'p'); await sleep(120);
+  check('there is no Eyes up: P does nothing, the clock runs on and no phone can be covered', H.Host.run && !q(hostDom, '#b-eyes') && phones.every(x => !q(x, '#p-hold')) && !/"pz"/.test(JSON.stringify(H.Host.pub.cue || {})));
+  check('nothing sustained plays under a slide', typeof H.Snd.bed === 'undefined' && typeof H.Snd.tick === 'undefined' && typeof H.Snd.slide === 'function' && !/BEDS|bedNow/.test(html));
+  check('the bar shows how far through the deck it is, and names the opener', q(hostDom, '#b-prog').style.width === ((H.Host.i + 1) / H.DECK.length * 100).toFixed(2) + '%' && H.partOf(H.IX['open-div']) === 'The opener' && H.partOf(0) === 'Welcome', q(hostDom, '#b-prog').style.width);
   click(H, q(hostDom, '#b-pause')); const l2 = H.Host.left; await sleep(100);
   check('the clock pauses and starts from the bar', !H.Host.run && H.Host.left === l2); click(H, q(hostDom, '#b-pause'));
   click(H, q(hostDom, '#b-more')); check('a minute more', H.Host.left > l2 + 50000); click(H, q(hostDom, '#b-less'));
@@ -405,8 +404,9 @@ while (steps++ < 400) {
   /* notes */
   H.jump(H.IX['keep-work']); await sleep(40);
   key(H, 'n');
-  check('N opens the notes: the script for the slide, then the notes for the facilitator', q(hostDom, '#notes').classList.contains('on') && q(hostDom, '#notes ul li').textContent.length > 20 && /For you/.test(q(hostDom, '#notes').textContent) && /On the phones/.test(q(hostDom, '#notes').textContent));
+  check('N opens the notes: the script for the slide, then the notes for the facilitator', q(hostDom, '#notes').classList.contains('on') && q(hostDom, '#notes .say p').textContent.length > 20 && !!q(hostDom, '#notes ul.fn li') && /For you/.test(q(hostDom, '#notes').textContent) && /On the phones/.test(q(hostDom, '#notes').textContent));
   key(H, 'n');
+  check('the facilitator reads plain screen type: no serif in the notes, the bar, the menu or the setup', !/\.(notes|fbar|menu|drv|toast|studio)[^{}]*\{[^}]*(Georgia|Cormorant|--serif)/.test(html));
   check('the notes on every slide carry no placeholder for the sponsor', H.DECK.every((x, i) => H.notesHtml(i).indexOf('[Sponsor') === -1) && /Dana answers the top three/.test(H.fillWords(H.DECK[H.IX['cut-board']].h)));
   /* gates */
   const bad = load(joinUrl.replace('&k=' + key0, '&k=WRONGwrongWRONGwrong1234')); await until(() => q(bad, '#gate'), 2500);
@@ -435,10 +435,12 @@ while (steps++ < 400) {
   const d = load(HOSTED + '#drive=' + encodeURIComponent(JSON.stringify({ teams: 4, sponsor: 'Dana' })), { live: false }), w = d.window;
   await until(() => w.Host.on && w.Host.el, 2000); fast(d); w.eval(DRIVER);
   check('a test drive opens the deck with a bar that says so', w.Net.sim && q(d, '#drv').classList.contains('on') && /Test drive/.test(q(d, '#drv').textContent));
+  key(w, 'j'); check('Join info in a test drive says where the code will be, with nothing to copy', q(d, '#joinovl').classList.contains('on') && !!q(d, '#joinovl .qrbig.none') && !q(d, '#joinovl .lnk') && !q(d, '#joinovl [data-act=copy-join]')); key(w, 'Escape');
   key(w, 'ArrowRight'); await until(() => w.Host.R && w.Host.R.n === 14, 3000);
   check('practice people join on the join slide', w.Host.R.n === 14 && w.document.querySelectorAll('.stg .rise[data-k=join]').length === 14);
   w.jump(w.IX['spot-hunt']); await until(() => w.Host.R.count('spot') === 14, 3000);
   check('and answer the open activity on their own', w.Host.R.count('spot') === 14);
+  check('practice people never repeat one another', ['spot', 'used', 'why', 'peak'].every(a => { const v = w.Bots.list.map(b => JSON.stringify(w.Bots.answer(a, b, w.Host.R))); return new Set(v).size === v.length; }) && (() => { const v = []; w.Bots.list.forEach(b => w.Bots.answer('piles', b, w.Host.R).p.forEach(x => { if (x) v.push(x); })); return v.length === 14 && new Set(v).size === 14; })());
   click(w, q(d, '#drv-pax')); await until(() => w.Pax.on && w.Pax.scr === 'phone-spot', 2000);
   check('the switch shows one participant\'s view beside the stage', q(d, '#phov').classList.contains('on') && w.fbScreen() === 'phone-spot' && !!q(d, '#phov #p-main input'));
   w.clearInterval(w.Pax.pollT); w.Pax.pollT = w.setInterval(w.paxPoll, 25); w.clearInterval(w.Pax.tickT); w.Pax.tickT = w.setInterval(w.paxTick, 25);
@@ -464,6 +466,11 @@ while (steps++ < 400) {
   check('every slide, every reveal and every activity has a screen', w.DECK.every(x => all.includes('stage-' + x.id) && (!(x.cue || {}).steps || all.includes('stage-' + x.id + '-reveal')) && (!(x.cue || {}).a || x.cue.a === 'join' || all.includes('phone-' + x.cue.a))));
   let ok = true; for (const sc of ['setup-sponsor', 'stage-keep-board-reveal', 'stage-pond-reveal', 'phone-hunt', 'phone-rv-bright', 'phone-ended', 'host-ended', 'notes-window', 'gate-gone', 'join-info']) { if (t.restore({ screen: sc, settings: {} }) !== true || t.screen() !== sc) { ok = false; console.log('   restore failed for', sc, t.screen()); } }
   check('screens of each kind rebuild one after another with made-up content', ok);
+  t.restore({ screen: 'phone-piles', settings: {} });
+  check('a phone takes the morning of the part it is in', /\bday\b/.test(q(d, '#p-ph').className) && /\bpt2\b/.test(q(d, '#p-ph').className), q(d, '#p-ph').className);
+  t.restore({ screen: 'phone-peak', settings: {} });
+  { const labs = w.document.querySelectorAll('#p-main .peaklabs button'); if (labs[3]) click(w, labs[3]);
+    check('Build a peak has one selector: the five moments under the line', labs.length === 5 && !q(d, '#p-main .row') && labs[3].getAttribute('aria-pressed') === 'true' && w.document.querySelectorAll('#p-main .peaklabs [aria-pressed=true]').length === 1); }
   check('an unknown screen is refused', t.restore({ screen: 'stage-nope' }) === false && t.restore({}) === false);
   check('in feedback mode, the links the page makes keep the tester code', w.fbQuery() === '?feedback=K7QX2M' && (() => { w.Net.code = 'ABCDEF'; w.Net.key = 'k'; return w.joinLink() === HOSTED + '?feedback=K7QX2M#c=ABCDEF&k=k&r=pax' && w.hostLink().includes('?feedback=K7QX2M#c=') && w.setupLink().includes('?feedback=K7QX2M#setup='); })());
   check('the page carries the noindex tag, the kit line and no secrets', /<meta name="robots" content="noindex, nofollow">/.test(html) && html.includes('<script src="/pt/assets/kit/feedback.js" defer></script>') && !/sk-ant-|api[_-]?key|FEEDBACK_KEY/i.test(html));
