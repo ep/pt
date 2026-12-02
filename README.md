@@ -50,6 +50,7 @@ There is no homepage at the repo root by design. Each project lives in its own f
 <details>
 <summary>Every project, as a list</summary>
 
+- https://ep.github.io/pt/reimagine-work/ : Reimagine Work with AI, a two-hour workshop played from one page: the facilitator clicks through the deck in a browser and each activity opens on every participant's phone at the right slide, then everyone downloads the room's Ready List (test page: first run not yet held, closed sessions).
 - https://ep.github.io/pt/field-tools/good-call/ : Good Call, a live order-desk game for leadership programs, played in teams of three on their own phones (up to 60 people): an AI helper is fast and sometimes confidently wrong while a public board ranks the room on speed, then an audit shows each team what it was really optimizing for, and a second half runs on the team's own rules (field tool).
 - https://ep.github.io/pt/field-tools/icebreakers/ : Icebox, party games to kick off a meeting: one shared screen is the stage, every phone or laptop is a controller, with twelve games in three packs, three looks and a seasonal edition (field tool).
 - https://ep.github.io/pt/play/ : the short address players type to join a game (forwards to Icebox's join screen).

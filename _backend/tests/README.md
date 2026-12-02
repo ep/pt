@@ -1,6 +1,6 @@
 # Tests for the pt backend, field tools and shared kits
 
-Fifteen automated test suites live here. They are robot users: each one loads the real
+Sixteen automated test suites live here. They are robot users: each one loads the real
 code, clicks through entire sessions in a simulated browser, and checks that
 everything behaves. They catch breakage in seconds that manual testing would take
 fifteen minutes to find, or miss entirely.
@@ -97,6 +97,24 @@ fifteen minutes to find, or miss entirely.
   with undo, a full room of 60, the gate screens, the practice room with no network, and every feedback
   screen rebuilt in one frame. It also plays random rooms of 2 to 12 desks of 1 to 5 people, with ties,
   and checks that the board, the public row, every phone and the rules agree on every score and place.
+- `qa-reimagine-work.mjs` tests `../../reimagine-work/index.html` (Reimagine Work with AI, the deck that runs
+  its own workshop) in a simulated browser, against the real worker code with the fake database. It checks the
+  room's arithmetic directly (team names, the closest team in each warm-up, votes that never count for your own
+  post or twice, ties going to the earlier post, the four lists, the sponsor's answers, bets with a taken monkey,
+  stakes capped at three and never on your own team, lights that double every part, the standing, the CSV and
+  the report with everything typed escaped, and long lists travelling in pieces). Then it runs a whole session
+  with a stage and six phones: the three-step setup and setup links, a worker that doesn't gate the tool (no
+  live session starts), the closed session and its key, the join slide's QR and Join info (both decoded with
+  jsQR), joining with a name and a team, then every slide in order with robot participants doing each of the
+  24 phone activities through the page's own buttons and fields, the live reveals on the stage, the two
+  scoreboards, the ten-minute break, the sponsor stamping the top cuts and backing bets, the drum roll and the
+  lantern on every phone. It covers what people keep (My list, the participant's download, the facilitator's
+  report and CSV), the clock (starts on its own, pause, a minute up or down, Eyes up, every phone locking at
+  zero and sending what was typed), a late arrival, half-typed work sent when the stage moves on, a phone with
+  no network that keeps its answer, reloads of a phone and of the stage, two facilitator windows (the one that
+  acted last leads, the other follows and writes nothing), the notes, the gate screens, ending with undo, the
+  test drive with practice people and no network, the feedback hook, and that the page carries no dashes it
+  shouldn't.
 - `qa-report-builder.mjs` tests `../../wbwai201/report-builder/index.html` (the WBWAI 201
   report builder) in a simulated browser. It loads made-up sessions built inside the file
   (no CSV files in the repo), and covers the highlights and their numbers, one organization
