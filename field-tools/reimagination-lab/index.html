@@ -2119,6 +2119,57 @@ div.ws:hover{transform:none;box-shadow:inset 0 0 0 1.5px var(--nightLine)}
 .strip8 .sf-card textarea:focus-visible,.lift textarea:focus-visible{outline:none!important}
 
 #printout{display:none}
+/* =========================================================
+   v10: one person, photos behind the openers, Next under the work
+   ========================================================= */
+/* a photo behind the cover and the first screen of steps 1 to 3; it stays put while the screen scrolls */
+.scene.bgphoto{background:linear-gradient(rgba(8,13,25,.34),rgba(8,13,25,.34)),var(--ph) center/cover no-repeat,var(--night)}
+.scene.bgphoto.cover{background:radial-gradient(ellipse 58% 52% at 50% 50%,rgba(8,13,25,.46),rgba(8,13,25,0) 74%),linear-gradient(180deg,rgba(8,13,25,.55),rgba(8,13,25,.06) 28%,rgba(8,13,25,.1) 72%,rgba(8,13,25,.72)),var(--ph) center/cover no-repeat,var(--night)}
+/* the work sits on one dark panel over the photo */
+.scene.bgphoto:not(.cover)>.frame{background:rgba(15,22,38,.78);-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1);border-radius:24px;padding:clamp(26px,5.4vh,60px) clamp(22px,4.4vw,64px);box-shadow:0 40px 90px -40px rgba(0,0,0,.75),inset 0 0 0 1px rgba(242,244,248,.08)}
+.spinscreen.bgphoto>.frame{max-width:1040px}
+.spinscreen.bgphoto .reel-eg{margin-top:22px}
+.scene.bgphoto .split{gap:clamp(28px,4.6vw,80px)}
+@media (max-width:600px){
+  .scene.bgphoto:not(.cover)>.frame{border-radius:18px;padding:24px 18px 26px}
+}
+/* the cover: ExperiencePoint's logo, which opens experiencepoint.com */
+.cover .cover-ep{display:inline-block;margin:0 0 clamp(16px,2.6vh,26px);padding:6px;border-radius:8px;opacity:.92;transition:opacity .2s}
+.cover .cover-ep:hover{opacity:1}
+.cover .cover-ep img{width:clamp(148px,12.5vw,206px);height:auto}
+.cover .hero,.cover .lede{text-shadow:0 2px 28px rgba(5,9,18,.45)}
+/* the plan's path, over two screens: as wide as its steps need */
+.path6{--n:6;max-width:calc(var(--n) * 198px)}
+.path6 ol{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.path6 .pline{left:calc((100% - (var(--n) - 1) * clamp(10px,1.4vw,22px)) / (var(--n) * 2));right:calc((100% - (var(--n) - 1) * clamp(10px,1.4vw,22px)) / (var(--n) * 2))}
+.pgo{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;padding:0 8px 16px;border-radius:18px;text-align:center;transition:background-color .2s}
+.pgo:hover{background:rgba(242,244,248,.06)}
+.pgo .pdot{transition:box-shadow .2s,color .2s}
+.pgo:hover .pdot,.pgo:focus-visible .pdot{box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}
+.actscreen .path6{margin-bottom:clamp(8px,3vh,28px)}
+@media (max-width:880px){
+  .path6 ol{grid-template-columns:1fr}
+  .actscreen .path6 .pc{display:block}
+  .pgo{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:16px;row-gap:2px;text-align:left;align-items:center;padding:8px 12px}
+  .pgo .pdot{grid-row:span 2}
+}
+/* Back and Next sit together in the middle, under the work, so the next step is never in a far corner */
+.bar.bottom{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:12px;align-items:center}
+.bar.bottom #backBtn{grid-column:1;justify-self:end}
+.bar.bottom #nextBtn{grid-column:2;grid-row:1}
+.golink{left:clamp(14px,2.4vw,28px);transform:translateY(-50%);max-width:calc(50% - 240px);white-space:normal}
+.golink .gt{overflow:visible;text-overflow:clip}
+@media (max-width:960px){ .golink{display:none} }
+/* the big timer opens as a panel over the screen, with a Close button that says so */
+.focus{background:rgba(8,13,25,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.focus::before{display:none}
+.focus-inner{width:min(92vw,780px);padding:clamp(56px,8vh,76px) clamp(22px,4vw,56px) clamp(28px,5vh,48px);border-radius:28px;background:radial-gradient(700px 420px at 50% 30%,rgba(88,106,144,.22),transparent 70%),var(--night);box-shadow:0 50px 120px -30px rgba(0,0,0,.85),inset 0 0 0 1px rgba(242,244,248,.1)}
+.focus-x{position:absolute;top:16px;right:16px;gap:6px;padding:0 16px 0 12px;color:var(--nightInk)}
+.focus-x svg{width:18px;height:18px}
+.orb{width:min(40vmin,340px);height:min(40vmin,340px)}
+@media (max-width:600px){
+  .focus-inner{border-radius:22px;padding:64px 16px 24px}
+}
 @media print{
 body{overflow:visible;background:#fff!important;color:#111;transition:none!important}
 .bar,.stage,.drawer,.menu,.toast,#fx,.burn,.focus{display:none!important}
@@ -2166,10 +2217,8 @@ body{overflow:visible;background:#fff!important;color:#111;transition:none!impor
 <div class="burn" id="burn" aria-hidden="true"><i></i></div>
 
 <div class="focus" id="focus" role="dialog" aria-modal="true" aria-label="Timer" aria-hidden="true">
-  <button class="ib focus-x" id="focusX" type="button" aria-label="Close the big timer">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-  </button>
   <div class="focus-inner">
+    <button class="btn sec sm focus-x" id="focusX" type="button" aria-label="Close the big timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>Close</button>
     <p class="focus-ask" id="focusAsk"></p>
     <div class="orb" aria-hidden="true">
       <div class="core"></div>
@@ -2231,10 +2280,13 @@ function dateStr(){ try{ return new Date().toLocaleDateString(undefined,{year:"n
    STATE
    ========================================================= */
 var KEY="rlab-v3", OLDKEY="rlab-v2";
+/* Since v10 the Lab is for one person working alone. Team mode is switched off here, not deleted:
+   its screens and lines stay in the file, so setting this to false brings it back as it was. */
+var SOLO_ONLY=true;
 var STR_KEYS=["eyeroll","purpose","start","end","drawMode","ask","test","owner","when","story"];
 function fresh(){
   return {
-    at:"cover", mode:"team", place:"virtual", sfx:true, music:true, theme:"auto",
+    at:"cover", mode:SOLO_ONLY?"solo":"team", place:"virtual", sfx:true, music:true, theme:"auto",
     eyeroll:"", cands:[], why:["",""], whyPick:-1, purpose:"",
     start:"", end:"", drawMode:"", photoOld:null, photoNew:null,
     frames:[], ideas:{sub:[],shr:[],amp:[],inv:[]}, newFrames:[],
@@ -2294,6 +2346,7 @@ function load(){
   STR_KEYS.forEach(function(k){ s[k]=str(s[k]).slice(0,600); });
   s.at=str(s.at)||"cover"; if(MOVED[s.at]) s.at=MOVED[s.at];
   if(["team","solo"].indexOf(s.mode)<0) s.mode="team";
+  if(SOLO_ONLY) s.mode="solo";
   if(["room","virtual"].indexOf(s.place)<0) s.place="virtual";
   if(["auto","light","dark"].indexOf(s.theme)<0) s.theme="auto";
   if(["type","sketch","act","sticky"].indexOf(s.drawMode)<0) s.drawMode="";
@@ -2329,12 +2382,12 @@ var WHY_MAX=4;
 var S=load(); syncPurpose();
 /* Tells the shared feedback kit what it is looking at (assets/kit/feedback.js in pt). */
 (window.EPKit=window.EPKit||{}).tool={
-  id:"reimagination-lab", name:"Reimagination Lab", version:"v9", dot:"bottom-center",
+  id:"reimagination-lab", name:"Reimagination Lab", version:"v10", dot:"bottom-right",
   screen:function(){ return S.at; },
   /* The board groups comments by these, in this order: set up, the six steps, finish. */
   sections:function(){
     var out=CHN.map(function(n,i){ return {name:i?i+". "+n:n, screens:[]}; }).concat([{name:"Finish", screens:[]}]);
-    SCREENS.forEach(function(s){ out[Math.max(0,Math.min(out.length-1,s.ch|0))].screens.push(s.id); });
+    SCREENS.forEach(function(s){ if(s.teamOnly&&SOLO_ONLY) return; out[Math.max(0,Math.min(out.length-1,s.ch|0))].screens.push(s.id); });
     return out;
   },
   state:function(){ return {mode:S.mode, place:S.place, theme:S.theme, sound:S.sfx?"on":"off", music:S.music?"on":"off", step:(idx()+1)+" of "+vis().length}; },
@@ -2343,7 +2396,7 @@ var S=load(); syncPurpose();
 /* The feedback board rebuilds a tester's screen with this made-up session. Nothing in it is real. */
 function demoState(set){
   var d=fresh();
-  d.mode=set.mode==="solo"?"solo":"team"; d.place=set.place==="room"?"room":"virtual";
+  d.mode=(SOLO_ONLY||set.mode==="solo")?"solo":"team"; d.place=set.place==="room"?"room":"virtual";
   d.theme=["auto","light","dark"].indexOf(set.theme)>-1?set.theme:"auto"; d.sfx=false; d.music=false;
   d.eyeroll="The weekly status report nobody reads";
   d.cands=[{id:"d1",t:"The weekly status report nobody reads"},{id:"d2",t:"Three approvals for a small purchase"},{id:"d3",t:"Copying notes from one tool into another"}];
@@ -2399,7 +2452,7 @@ window.addEventListener("storage", function(e){
   S=load(); S.sfx=keep.sfx; S.music=keep.music; S.theme=keep.theme; syncPurpose(); fixAt(); render(0);
 });
 
-function team(){ return S.mode==="team"; }
+function team(){ return !SOLO_ONLY && S.mode==="team"; }
 function T(a,b){ return team()?a:b; }
 function P(room,virt){ return S.place==="room"?room:virt; }
 var BAD={"__proto__":1,"constructor":1,"prototype":1};
@@ -2604,7 +2657,10 @@ var PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path 
    SMALL COMPONENTS
    ========================================================= */
 /* every next step with ExperiencePoint goes to one place: its contact page */
-var LINKS={contact:"https://www.experiencepoint.com/contact-us/"};
+var LINKS={contact:"https://www.experiencepoint.com/contact-us/",home:"https://www.experiencepoint.com/"};
+/* the logo and the photos sit beside the page, like the story's voice, fetched by their full address */
+var ASSET="https://ep.github.io/pt/field-tools/reimagination-lab/";
+function photoSrc(k){ return ASSET+"Background_"+k+".jpg"; }
 function more(label,inner){ return '<details class="more"><summary><span class="pl" aria-hidden="true">+</span>'+label+'</summary><div class="mbox">'+inner+'</div></details>'; }
 /* examples and tips are written in pencil; your own work is in ink */
 function pencil(lines){ return '<div class="pencil">'+lines.map(function(l){ return '<p>'+l+'</p>'; }).join("")+'</div>'; }
@@ -2943,6 +2999,14 @@ var MOVES=[
   {k:"inv",name:"Invent",q:"What is newly possible with AI?",ex:"An alert the day a deal stalls. MLB added the challenge.",menu:"Add a new step after it",how:"What happens here?",done:"new"}
 ];
 var MV={}; MOVES.forEach(function(m){ MV[m.k]=m; });
+/* the plan's path: the questions are a list to read, the actions are buttons that jump to their step */
+function planPath(ns,jump){
+  var node=function(n,i){
+    var inner='<span class="pdot"><b>'+n+'</b></span><span class="pq">'+STEP[n].q+'</span><span class="pl">'+STEP[n].leave+'</span>';
+    return '<li class="pc'+(n<3?' q':' a')+'" data-ch="'+n+'" style="--i:'+i+'">'+(jump?'<button class="pgo" type="button" data-act="jumpch" data-v="'+n+'"><span class="vh">Jump to step </span>'+inner+'</button>':inner)+'</li>';
+  };
+  return '<div class="path6" style="--n:'+ns.length+'"><span class="pline" aria-hidden="true"></span><ol>'+ns.map(node).join("")+'</ol></div>';
+}
 function grabLine(){
   var l = !team() ? "paper and a pen, and your phone for photos"
     : S.place==="room" ? "sticky notes, markers, a wall to stick them on, and one phone for photos"
@@ -3385,10 +3449,10 @@ var ACT_EX='<svg class="actex" viewBox="0 0 420 200" fill="none" stroke="current
    ========================================================= */
 var SCREENS=[
 /* ---------- SET UP ---------- */
-{id:"cover", ch:0, night:true, center:true, cls:"cover", pools:true, noBar:true, noRail:true,
+{id:"cover", ch:0, night:true, center:true, cls:"cover", photo:"Splash", noBar:true, noRail:true,
   html:function(){
-    return '<p class="cover-ep">ExperiencePoint<sup>&reg;</sup></p><h1 class="hero" aria-label="Reimagination Lab"><span class="wm" aria-hidden="true"><span class="nw">Re<span class="di">&#305;</span>magination</span><br>Lab</span></h1>'+
-      '<p class="lede fadein">AI’s greatest opportunity is rethinking the work.</p>'+
+    return '<a class="cover-ep" href="'+LINKS.home+'" target="_blank" rel="noopener"><img src="'+ASSET+'ExperiencePoint_logo_light.png" alt="ExperiencePoint" width="693" height="105"></a><h1 class="hero" aria-label="Reimagination Lab"><span class="wm" aria-hidden="true"><span class="nw">Re<span class="di">&#305;</span>magination</span><br>Lab</span></h1>'+
+      '<p class="lede fadein">AI’s greatest opportunity is rethinking how work gets done.</p>'+
       '<p class="sub fadein">Bring one workflow that bugs you.<br>Leave with a better one.</p>'+
       '<div class="cta fadein"><button class="btn" type="button" data-act="begin">Begin</button><p class="quiet">Best with sound on.</p></div>';
   },
@@ -3396,7 +3460,7 @@ var SCREENS=[
   pre:function(){ return '<div class="clip" aria-hidden="true"><div class="cluster"><i></i><i></i><i></i><i></i><i></i></div></div>'; },
   notes:["Share this screen before people join, so it’s the first thing they see.","On Zoom or Teams, tick Share sound so everyone hears the timers and the stories.","Small screen or a projector? Go full screen: F11 on Windows, Control+Command+F on a Mac.","Press N any time to open or close these notes."]
 },
-{id:"who", ch:0, noRail:true,
+{id:"who", ch:0, noRail:true, teamOnly:true, show:function(){ return !SOLO_ONLY; },
   html:function(){
     var card=function(v,art,t,d){ var on = v==="solo" ? !team() : (team() && S.place===(v==="team-room"?"room":"virtual"));
       return '<button class="choice" type="button" data-act="who" data-v="'+v+'" aria-pressed="'+on+'"><span class="art">'+ART[art]+'</span><span class="ct">'+t+'</span><span class="cd">'+d+'</span></button>'; };
@@ -3407,28 +3471,32 @@ var SCREENS=[
   },
   notes:["Team mode assumes one shared screen that you drive. Nobody else needs to open anything.","Best with the people who do the work day to day."]
 },
-/* the framework, drawn as one path: two questions, then four actions */
+/* the framework, drawn as one path over two screens: first the two questions, then the four actions */
 {id:"plan", ch:0, night:true, center:true, noRail:true, cls:"planscreen", go:"plan",
   html:function(){
-    var node=function(n){ return '<li class="pc'+(n<3?' q':' a')+'" data-ch="'+n+'" style="--i:'+(n-1)+'"><span class="pdot"><b>'+n+'</b></span><span class="pq">'+STEP[n].q+'</span><span class="pl">'+STEP[n].leave+'</span></li>'; };
-    return '<h2 class="ask">Two questions, four actions.</h2><p class="sub">'+T("About 30 minutes.","About 20 minutes, at your own pace.")+' Each step adds to one card you’ll take away.</p>'+
-      '<div class="path6"><span class="pline" aria-hidden="true"></span><ol>'+[1,2,3,4,5,6].map(node).join("")+'</ol></div>'+
-      '<p class="grab">'+grabLine()+'</p>';
+    return '<h2 class="ask">How it works: two questions, four actions.</h2><p class="sub">'+T("This activity takes about 30 minutes.","This activity takes about 20 minutes.")+' First, two questions to pick your eye-roller.</p>'+
+      planPath([1,2],false)+'<p class="grab">'+grabLine()+'</p>';
   },
-  notes:["Read the six steps out loud. It sets expectations.","Ask someone to keep time, and someone to speak for the people this work affects who aren’t here.","Need two sessions? Stop after Judge it. Answers stay saved in this browser."]
+  notes:["Read the two questions out loud. It sets expectations.","Ask someone to keep time, and someone to speak for the people this work affects who aren’t here."]
+},
+{id:"actions", ch:0, night:true, center:true, noRail:true, cls:"planscreen actscreen", go:"plan",
+  html:function(){
+    return '<h2 class="ask">Then, four actions.</h2><p class="sub">Each one adds to the card you’ll take away. Want to skip ahead? Select any of them.</p>'+planPath([3,4,5,6],true);
+  },
+  notes:["Read the four actions out loud.","Need two sessions? Stop after Judge it. Answers stay saved in this browser."]
 },
 
 /* ---------- 1 BETTER WAY ---------- */
-{id:"spin", ch:1, chap:1, night:true, center:true, cls:"spinscreen",
+{id:"spin", ch:1, chap:1, night:true, center:true, cls:"spinscreen", photo:"BetterWay",
   html:function(){
-    return '<h2 class="ask">Isn’t there a better way?</h2><p class="sub">Think of one thing at work that makes you roll your eyes. Forget AI for now.</p>'+
+    return '<h2 class="ask">Isn’t there a better way?</h2><p class="sub">Think of one thing at work that makes you roll your eyes (forget about AI for now).</p>'+
       '<p class="pencil reel-eg">'+eg("")+'</p><div class="reel" aria-live="polite"><div class="reel-strip"><div class="reel-item">'+esc(SPINS[spinI])+'</div></div></div>'+
       '<button class="btn sec" type="button" data-act="spin">Spin again</button>'+
-      '<p class="lede spin-sub">'+T("Spin for ideas as often as you like. When the group is ready to write its own, press Next.","Spin for ideas as often as you like. When one of your own comes to mind, press Next.")+'</p>';
+      '<p class="lede spin-sub">'+T("Spin for ideas as often as you like. When the group is ready to write its own, press Next.","Spin for ideas as often as you like. When you’re ready to write your own, press Next.")+'</p>';
   },
   notes:["Spin two or three times. Laughter means people recognize the eye-rollers.","Remind people to name the symptom. Solving comes later."]
 },
-{id:"b-write", ch:1, show:team,
+{id:"b-write", ch:1, show:team, teamOnly:true,
   html:function(){
     return split(head("Write your <span class=\"nb\">eye-roller</span>, then share it.")+
       whoList([["Alone",P("write it on a sticky note, one line, the way you’d say it.","write it on paper, one line, the way you’d say it.")],["Together","one by one, read yours out in one breath. Save the discussion for later."],["Lead","type each one as you hear it."]])+
@@ -3438,7 +3506,7 @@ var SCREENS=[
   },
   notes:function(){ return ["Start the timer and stay quiet yourself. Silence is the point.",P("Hand out sticky notes before you start.","Ask people to mute and keep cameras on."),"Then go around in a fixed order, so nobody has to decide when to jump in.","Duplicates are a signal. Add them once and note the energy."]; }
 },
-{id:"b-vote", ch:1, show:team, vote:"eyeroll",
+{id:"b-vote", ch:1, show:team, teamOnly:true, vote:"eyeroll",
   html:function(){
     return split(head("Which one do we fix today?",P("Two votes each, by show of hands.","Two votes each, by raised hand or chat."))+
       pencil([tip(EX.size)]),
@@ -3457,7 +3525,7 @@ var SCREENS=[
 },
 
 /* ---------- 2 WHY IT EXISTS ---------- */
-{id:"why", ch:2, chap:2,
+{id:"why", ch:2, chap:2, night:true, photo:"WhyExists",
   html:function(){
     var eye=has(S.eyeroll)?own(S.eyeroll):"your eye-roller";
     return split(head("Why does this exist?",T("Now that you’ve picked ","Now that you’ve named ")+eye+", find its real purpose. Finish the sentence, then keep asking: in order to?")+
@@ -3469,7 +3537,7 @@ var SCREENS=[
 },
 {id:"purpose", ch:2, center:true, cls:"purposescreen",
   html:function(){
-    return '<h2 class="ask">Which line is its real purpose?</h2><p class="sub">Pick the one specific enough to design a better workflow around.</p>'+purposeHTML();
+    return '<h2 class="ask">Which line speaks to your workflow’s real purpose?</h2><p class="sub">Pick the one specific enough to design a better workflow around.</p>'+purposeHTML();
   },
   mount:function(el,dir,isRefresh){ var l=purposeLines(); if(!isRefresh&&l.length===1&&!(S.whyPick>=0&&has(S.why[S.whyPick]))){ S.whyPick=l[0].i; syncPurpose(); save(); refresh(); } },
   out:function(el){ return [2,$(".pc8.on .pt",el)]; },
@@ -3477,9 +3545,9 @@ var SCREENS=[
 },
 
 /* ---------- 3 DRAW IT ---------- */
-{id:"ends", ch:3, chap:3, focusField:true,
+{id:"ends", ch:3, chap:3, focusField:true, night:true, photo:"DrawIt",
   html:function(){
-    return split(head("Draw it.",(has(S.purpose)?"Now that you know its real purpose, "+own(S.purpose)+", draw how the work gets done today.":"Now that you know what it’s for, draw how the work gets done today.")+" Where does it start and end?")+
+    return split(head("Draw it.",(has(S.purpose)?"Now that you know your workflow’s real purpose, "+own(S.purpose)+", draw how the work gets done today.":"Now that you know what your workflow is really for, draw how the work gets done today.")+" Where does it start and end?")+
       pencil([eg(EX.ends),tip("Big enough to rethink, small enough to change. Aim for 5 to 8 steps.")]),
       '<div class="bookends"><div class="be"><label class="lbl" for="be-start">It starts when</label>'+bigInput("start","the first thing happens",140,"It starts when").replace('<textarea','<textarea id="be-start"')+'</div>'+
       '<div class="line" aria-hidden="true"></div><div class="be"><label class="lbl" for="be-end">It ends when</label>'+bigInput("end","the last thing happens",140,"It ends when").replace('<textarea','<textarea id="be-end"')+'</div></div>');
@@ -3743,7 +3811,8 @@ function render(dir){
   movedId=null; mvOpen=null;
   markSeen();
   var el=document.createElement("section");
-  el.className="scene"+(s.night?" night":"")+(s.center?" center":"")+(s.grand?" grand":"")+(s.cls?" "+s.cls:"");
+  el.className="scene"+(s.night?" night":"")+(s.center?" center":"")+(s.grand?" grand":"")+(s.cls?" "+s.cls:"")+(s.photo?" bgphoto":"");
+  if(s.photo) el.style.setProperty("--ph",'url("'+photoSrc(s.photo)+'")');
   el.setAttribute("data-id",s.id); el.setAttribute("aria-label",CHN[Math.min(6,s.ch)]||"Finish");
   el.innerHTML=(s.pools?'<div class="pools" aria-hidden="true"><i></i><i></i><i></i></div>':'')+(s.pre?s.pre():'')+'<div class="frame">'+s.html()+'</div>';
   var old=curEl;
@@ -3777,8 +3846,16 @@ function render(dir){
   markSeen();
   $("#sr").textContent=askText();
   lastFx=null;
+  photoAhead();
   if(s.focusField && !("ontouchstart" in window)){ setTimeout(function(){ if(curEl!==el) return; var f=$(".frame textarea.big, .frame input.big",el); if(f&&!has(f.value)){ try{ f.focus({preventScroll:true}); }catch(e){} } },700); }
   tPaint();
+}
+/* the next two screens' photos load while this one is read, so a photo never arrives late */
+var photoAsked={};
+function photoAhead(){
+  if(window.EPKitReplay) return;
+  var v=vis(), i=idx();
+  for(var k=i+1;k<Math.min(v.length,i+3);k++){ var p=v[k].photo; if(p&&!photoAsked[p]){ photoAsked[p]=1; try{ var im=new Image(); im.src=photoSrc(p); }catch(e){} } }
 }
 function mountParts(el,s,dir,isRefresh){
   $$("textarea.big, textarea.sf-in, textarea.sf-how",el).forEach(autoGrow);
@@ -3820,7 +3897,7 @@ function go(d){
   if(s.id==="why") syncPurpose();
   if(s.id==="moves") pruneEmptyNew();
   var out = d>0 && s.out ? s.out(curEl) : null, oldEl=curEl;
-  var fromPlan = d>0 && s.id==="plan";
+  var fromPlan = d>0 && s.id==="actions";
   leaveTimer(i,n);
   S.at=v[n].id; saveNow(true); lock(v[n].chap&&d>0?(v[n].grand?1500:900):430);
   render(d);
@@ -3876,7 +3953,7 @@ function flyTo(src,n){
 /* the plan's six steps rise into the rail as the first step opens */
 function planFly(oldEl){
   var rail=$("#rail"); if(!oldEl||!rail||rail.hidden||rm()){ railPaint(); return; }
-  $$("button[data-ch]",rail).forEach(function(b){ b.classList.add("pending"); });
+  $$(".pc",oldEl).forEach(function(pc){ var b=$('button[data-ch="'+pc.getAttribute("data-ch")+'"]',rail); if(b) b.classList.add("pending"); });
   $$(".pc",oldEl).forEach(function(pc,i){
     var n=+pc.getAttribute("data-ch"), b=$('button[data-ch="'+n+'"]',rail); if(!b) return;
     var r=pc.getBoundingClientRect(), t=b.getBoundingClientRect(); if(!r.width){ b.classList.remove("pending"); return; }
@@ -4067,6 +4144,7 @@ document.addEventListener("click",function(e){
   if(movedId&&a!=="sup"&&a!=="sdown") unmark();
   switch(a){
     case "begin": go(1); break;
+    case "jumpch": var jc=firstOfCh(+b.getAttribute("data-v")); if(jc){ sfx("select"); jumpTo(jc); } break;
     case "who":
       var wv=b.getAttribute("data-v"); S.mode=wv==="solo"?"solo":"team"; if(wv!=="solo") S.place=wv==="team-room"?"room":"virtual"; save();
       $$(".choice",curEl).forEach(function(c){ c.setAttribute("aria-pressed",c===b?"true":"false"); });
@@ -4313,7 +4391,7 @@ function openMenu(){
   });
   var fid=firstOfCh(7); if(fid) jump+='<button class="mch'+(s.ch===7?' on':'')+'" type="button" data-m="jump" data-id="'+fid+'"><i aria-hidden="true"></i><span>Finish</span></button>';
   jump+='</div>';
-  h+='<div class="mgroup first"><p class="mlab">Who’s here</p><div class="seg">'+seg("who","team-room","Team, in one room",team()&&S.place==="room")+seg("who","team-virtual","Team, on a call",team()&&S.place==="virtual")+seg("who","solo","Just me",!team())+'</div>'+
+  h+='<div class="mgroup first">'+(SOLO_ONLY?'':'<p class="mlab">Who’s here</p><div class="seg">'+seg("who","team-room","Team, in one room",team()&&S.place==="room")+seg("who","team-virtual","Team, on a call",team()&&S.place==="virtual")+seg("who","solo","Just me",!team())+'</div>')+
     '<p class="mlab">Theme</p><div class="seg">'+seg("theme","light","Light",!isDark())+seg("theme","dark","Dark",isDark())+'</div></div>'+
     '<div class="mgroup"><button class="sw" type="button" data-m="sfx" aria-pressed="'+S.sfx+'"><span>Sound effects and chimes</span><i aria-hidden="true"></i></button>'+
     '<button class="sw" type="button" data-m="music" aria-pressed="'+S.music+'"><span>Calm music during quiet work</span><i aria-hidden="true"></i></button></div>'+
