@@ -2,13 +2,15 @@
    Runs the studio, the stage (the deck that launches each activity) and several phones against the real pt
    worker code with the fake database. It checks the room's arithmetic directly, walks a whole session slide by
    slide with robot participants, decodes the join QR with jsQR, and covers the clock, late arrivals,
-   reloads, the downloads, ending with undo, the test drive with no network, and the feedback hook.
+   reloads with and without a network, the saved copy and its script, the downloads, ending with undo, the test drive with no network,
+   and the feedback hook.
    Run: node _backend/tests/qa-reimagine-work.mjs   (needs: npm install jsdom jsqr) */
 import { JSDOM } from 'jsdom';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
+import vm from 'vm';
 import worker from '../pt-worker.js';
 import { FakeDB } from './fake-db.mjs';
 const require = createRequire(import.meta.url);
@@ -16,6 +18,7 @@ const jsQR = require('jsqr');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const html = fs.readFileSync(path.join(here, '../../reimagine-work/index.html'), 'utf8');
+const swjs = fs.readFileSync(path.join(here, '../../reimagine-work/sw.js'), 'utf8');
 let failures = 0, passes = 0;
 function check(name, cond, detail){ if (cond) passes++; else failures++; console.log((cond?'PASS  ':'FAIL  ')+name+(!cond && detail !== undefined ? '  :: '+(typeof detail === 'string' ? detail : JSON.stringify(detail)) : '')); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -26,7 +29,7 @@ const HOSTED = 'https://ep.github.io/pt/reimagine-work/';
 const env = { DB: FakeDB() };
 const errors = [];
 let fetchesInDrive = 0;
-function mockFetch(win, e, gate){ win.down = false; win.fetch = async function(url, init){ init = init || {}; if (win.down) throw new TypeError('Failed to fetch'); const req = new Request(String(url), { method:init.method||'GET', headers:Object.assign({ Origin:'https://ep.github.io' }, init.headers||{}), body:init.body }); return worker.fetch(req, e || env); }; }
+function mockFetch(win, e, gate){ win.down = false; win.sick = false; win.fetch = async function(url, init){ init = init || {}; if (win.down) throw new TypeError('Failed to fetch'); if (win.sick) return new Response(JSON.stringify({ error: 'unwell' }), { status: 503, headers: { 'Content-Type': 'application/json' } }); const req = new Request(String(url), { method:init.method||'GET', headers:Object.assign({ Origin:'https://ep.github.io' }, init.headers||{}), body:init.body }); return worker.fetch(req, e || env); }; }
 const doms = [];
 function load(url, opts){
   opts = opts || {};
@@ -37,6 +40,7 @@ function load(url, opts){
     window.scrollTo = () => {}; window.Element.prototype.scrollTo = () => {};
     window.HTMLAnchorElement.prototype.click = function(){ window.clickedDownload = this.download; };
     window.addEventListener('error', e => errors.push(String(e.message)));
+    if (opts.before) opts.before(window);
   } });
   doms.push(d); return d;
 }
@@ -387,6 +391,44 @@ while (steps++ < 400) {
   const host2 = load(H.location.href); await until(() => host2.window.Host.on && host2.window.Host.el, 3000);
   check('a reloaded stage comes back on its slide and its reveal, with the room', host2.window.DECK[host2.window.Host.i].id === 'keep-board' && host2.window.Host.step === 1 && host2.window.Host.R.n === 7 && host2.window.document.querySelectorAll('.stg .lvlist[data-k=top] .lvrow').length === 3);
   host2.window.clearInterval(host2.window.Host.pollT); host2.window.clearInterval(host2.window.Host.tickT);
+  /* every picture is fetched when the stage opens, and the saved copy is asked for on a facilitator's device only */
+  { const pics = new Set(); H.DECK.forEach(d => (d.h.match(/img\/[a-z0-9-]+\.jpg\?h=[a-f0-9]{8}/g) || []).forEach(x => pics.add(x)));
+    check('the stage asks for every picture in the deck as it opens, and keeps them', H.Host.imgAll && H.Host.imgN === pics.size && pics.size === 54 && Object.keys(H.Host.imgs).length >= 3 && Object.keys(H.Host.imgs).every(k => pics.has(k)), [H.Host.imgN, pics.size, Object.keys(H.Host.imgs).length]);
+    check('a facilitator view asks for the saved copy, a phone never does, and a browser without it carries on', H.Copy.asked === true && H.Copy.on === false && phones.every(x => x.window.Copy.asked === false) && errors.length === 0, errors.slice(0, 2));
+    const v = (swjs.match(/var VERSION = "([a-f0-9]{10})"/) || [])[1], bld = (html.match(/var BUILD = "([a-f0-9]{10})"/) || [])[1];
+    check('the saved copy script carries the same build stamp as the page, is switched on, and never touches the worker', !!v && v === bld && H.BUILD === bld && /OFF = false/.test(swjs) && !/workers\.dev/.test(swjs) && /status === 404 \|\| r\.status === 410/.test(swjs) && !/[\u2013\u2014]/.test(swjs), [v, bld]);
+  }
+  /* a reload with no internet: the tab carries on from what it last knew */
+  { await until(() => { const sn = JSON.parse(H.sessionStorage.getItem('rw-snap') || 'null'); return sn && sn.code === code && sn.S && sn.S.pub && sn.S.pub.cue && sn.S.pub.cue.i === H.Host.i && sn.S.pub.cue.st === 1; }, 3000);
+    const snap = H.sessionStorage.getItem('rw-snap'), sn = JSON.parse(snap || 'null');
+    check('the stage keeps what it knows in the tab: the slide, the reveal and every answer so far', !!sn && sn.code === code && sn.S.pub.cue.i === H.IX['keep-board'] && sn.S.pub.cue.st === 1 && Object.keys(sn.S.r || {}).length === 7 && Object.keys(sn.S.a || {}).length >= 10, sn && [sn.code, sn.S.pub.cue, Object.keys(sn.S.a || {}).length]);
+    const off = load(H.location.href, { before: w => { w.down = true; w.sessionStorage.setItem('rw-snap', snap); } });
+    await until(() => off.window.Host.on && off.window.Host.el, 3000); const O = off.window; O.eval('App.retryMs=20;'); O.clearInterval(O.Host.pollT); O.Host.pollT = O.setInterval(O.hostPoll, 25);
+    check('reloaded with no internet, the stage opens on the same slide and reveal with the room, and says it is reconnecting', O.DECK[O.Host.i].id === 'keep-board' && O.Host.step === 1 && O.Host.R.n === 7 && O.document.querySelectorAll('.stg .lvlist[data-k=top] .lvrow').length === 3 && !q(off, '#b-net').classList.contains('hide') && !q(off, '#gate'), [O.Host.i, O.Host.step, O.Host.R && O.Host.R.n]);
+    key(O, 'ArrowRight'); await sleep(60);
+    check('and the deck still moves on, with its change waiting to be sent', O.DECK[O.Host.i].id !== 'keep-board' && O.Net.waiting() > 0, [O.DECK[O.Host.i].id, O.Net.waiting()]);
+    const moved = O.Host.i; O.down = false;
+    await until(() => O.Net.waiting() === 0 && (row(code, 'pub/cue') || {}).i === moved && q(off, '#b-net').classList.contains('hide'), 4000);
+    check('when the internet returns, the waiting change is sent and the notice goes', O.Net.waiting() === 0 && (row(code, 'pub/cue') || {}).i === moved && q(off, '#b-net').classList.contains('hide'), [(row(code, 'pub/cue') || {}).i, moved]);
+    O.clearInterval(O.Host.pollT); O.clearInterval(O.Host.tickT);
+    await until(() => H.Host.i === moved, 3000); H.jump(H.IX['keep-board']); await sleep(60);
+    /* nothing remembered: wait, never call the session ended */
+    const cold = load(H.location.href, { before: w => { w.down = true; } }); const C = cold.window;
+    await until(() => q(cold, '#wait'), 3000);
+    check('reloaded with no internet and nothing remembered, the stage waits and never says the session has ended', !!q(cold, '#wait') && !q(cold, '#gate') && !C.Host.on && C.fbScreen() === 'gate-wait' && /No connection yet/.test(q(cold, '#wait').textContent));
+    C.down = false; C.sick = true; C.hostResume(); await sleep(80);
+    check('an unwell worker is treated as no connection, never as an ended session', !!q(cold, '#wait') && !q(cold, '#gate') && !C.Host.on);
+    C.sick = false; C.hostResume(); await until(() => C.Host.on && C.Host.el, 3000);
+    check('and it opens as soon as the worker answers', C.Host.on && C.Host.R && C.Host.R.n === 7);
+    C.clearInterval(C.Host.pollT); C.clearInterval(C.Host.tickT);
+    /* a phone that opens with no internet */
+    const lost = load(phones[3].window.location.href, { before: w => { w.down = true; } }); const L = lost.window;
+    await until(() => L.Pax.scr === 'phone-offline', 3000);
+    check('a phone that opens with no internet says so and never says the session has ended', L.Pax.scr === 'phone-offline' && /No connection yet/.test(q(lost, '#p-main').textContent) && !q(lost, '#gate') && !L.Pax.started);
+    L.down = false; L.paxTry(); await until(() => L.Pax.started && L.Pax.scr !== 'phone-offline', 3000);
+    check('and it is back in, as the same person, when the internet returns', L.Pax.started && L.Pax.me === phones[3].window.Pax.me && L.Pax.scr !== 'phone-offline', L.Pax.scr);
+    L.clearInterval(L.Pax.pollT); L.clearInterval(L.Pax.tickT);
+  }
   /* two facilitator windows: the one that acted last leads, the other follows and writes nothing */
   H.jump(H.IX['spot-hunt']); await until(() => (row(code, 'pub/cue') || {}).i === H.IX['spot-hunt'] && row(code, 'pub/cue').by === H.Host.tab, 2000);
   await sleep(150);
@@ -422,7 +464,7 @@ while (steps++ < 400) {
   click(H, q(hostDom, '#toast [data-act=undo]')); await sleep(350);
   check('Undo keeps the session', rowsOf(code) === before && !H.Host.ended);
   click(H, q(hostDom, '#b-menu')); click(H, q(hostDom, '#menu [data-act=end]')); await until(() => H.Host.ended, 2000);
-  check('ending deletes every row of the session from the worker', rowsOf(code) === 0 && H.Host.ended && H.fbScreen() === 'host-ended');
+  check('ending deletes every row of the session from the worker, and what the tab remembered', rowsOf(code) === 0 && H.Host.ended && H.fbScreen() === 'host-ended' && H.sessionStorage.getItem('rw-snap') === null);
   check('the facilitator can still download the report and the data', !!q(hostDom, '#joinovl [data-act=dl-report]') && H.reportHtml(H.reportRoom()).includes('Leadership offsite') && H.csvOf(H.reportRoom()).split('\n').length > 150);
   await until(() => phones.every(p => p.window.Pax.ended), 3000);
   check('every phone says the session has ended and keeps its own list', phones.every(p => p.window.Pax.scr === 'phone-ended' && q(p, '#p-main [data-act=dl-mine]')) && phones[1].window.mineHtml().includes('Interns arriving fluent in AI'));
@@ -475,6 +517,85 @@ while (steps++ < 400) {
   check('in feedback mode, the links the page makes keep the tester code', w.fbQuery() === '?feedback=K7QX2M' && (() => { w.Net.code = 'ABCDEF'; w.Net.key = 'k'; return w.joinLink() === HOSTED + '?feedback=K7QX2M#c=ABCDEF&k=k&r=pax' && w.hostLink().includes('?feedback=K7QX2M#c=') && w.setupLink().includes('?feedback=K7QX2M#setup='); })());
   check('the page carries the noindex tag, the kit line and no secrets', /<meta name="robots" content="noindex, nofollow">/.test(html) && html.includes('<script src="/pt/assets/kit/feedback.js" defer></script>') && !/sk-ant-|api[_-]?key|FEEDBACK_KEY/i.test(html));
   check('the page has no em or en dashes in what it says', !/[–—]/.test(html));
+}
+
+/* ================= 10. the saved copy script (sw.js), run on its own ================= */
+/* A service worker cannot run in jsdom, so its file runs here in a small stand-in for the browser: a made-up
+   network, and a made-up set of saved files. The same rules are also checked in a real browser before a release. */
+{
+  const SITE = 'https://ep.github.io', PAGE = SITE + '/pt/reimagine-work/';
+  function world(src){
+    const stores = new Map(), on = {}, w = { stores, hits: [], how: [], claimed: false, gone: false, net: null };
+    const cacheOf = n => { if (!stores.has(n)) stores.set(n, new Map()); const m = stores.get(n);
+      return { match: async k => { const r = m.get(String(k.url || k)); return r ? r.clone() : undefined; }, put: async (k, r) => { m.set(String(k.url || k), r); } }; };
+    const self = { registration: { scope: PAGE, unregister: async () => { w.gone = true; return true; } }, location: { origin: SITE },
+      addEventListener: (t, f) => { on[t] = f; }, skipWaiting(){}, clients: { claim: async () => { w.claimed = true; } } };
+    vm.runInNewContext(src, { self, URL, Request, Response, Promise, setTimeout, clearTimeout,
+      caches: { open: async n => cacheOf(n), keys: async () => [...stores.keys()], delete: async n => stores.delete(n) },
+      fetch: (req, init) => { const u = String(req.url || req); w.hits.push(u); w.how.push((init || {}).cache || 'default'); return w.net(u); } });
+    w.ask = async (url, method) => { let out = null; on.fetch({ request: new Request(url, { method: method || 'GET' }), respondWith: p => { out = p; } }); return out ? await out : null; };
+    w.activate = async () => { let p; on.activate({ waitUntil: x => { p = x; } }); await p; };
+    w.tell = async data => { let p; const got = []; on.message({ data, source: { postMessage: m => got.push(m) }, waitUntil: x => { p = x; } }); await p; return got; };
+    w.saved = name => stores.get(name) || new Map();
+    return w;
+  }
+  const quick = swjs.replace('WAIT_MS = 4000', 'WAIT_MS = 60'), ver = (swjs.match(/var VERSION = "([a-f0-9]{10})"/) || [])[1], MINE = 'rw-' + ver;
+  const page = (t, status) => async () => new Response(t, { status: status || 200 });
+  const A = world(quick);
+  check('the test can shorten the wait for a slow network', quick !== swjs && !!ver);
+  A.net = page('page one');
+  let r = await A.ask(PAGE), t1 = await r.text();
+  A.net = async () => { throw new TypeError('no network'); };
+  r = await A.ask(PAGE + 'index.html'); let t2 = await r.text();
+  check('saved copy: the page comes from the network and is kept; with no network the kept page is shown, under either of its addresses', t1 === 'page one' && t2 === 'page one' && A.saved(MINE).has(PAGE), [t1, t2]);
+  check('saved copy: the page is always asked for past the browser\'s own ten-minute copy', A.how.length === 2 && A.how.every(x => x === 'no-store'), A.how);
+  A.net = page('page two');
+  r = await A.ask(PAGE); t1 = await r.text(); A.net = async () => { throw new TypeError('no network'); }; r = await A.ask(PAGE); t2 = await r.text();
+  check('saved copy: when the page changes, the new page is shown at once and replaces the kept one', t1 === 'page two' && t2 === 'page two', [t1, t2]);
+  A.net = () => new Promise(() => {});
+  let t0 = Date.now(); r = await A.ask(PAGE); t1 = await r.text();
+  check('saved copy: a network that never answers gives way to the kept page after the wait', t1 === 'page two' && Date.now() - t0 >= 50 && Date.now() - t0 < 3000, Date.now() - t0);
+  A.net = page('page three'); t0 = Date.now(); r = await A.ask(PAGE); t1 = await r.text();
+  check('saved copy: a download that is stuck does not hold up the next time the page is opened', t1 === 'page three' && Date.now() - t0 < 50, [t1, Date.now() - t0]);
+  A.net = page('busy', 503); r = await A.ask(PAGE); t1 = await r.text();
+  const B = world(quick); B.net = page('busy', 503); const rb = await B.ask(PAGE);
+  check('saved copy: a server error shows the kept page, and with nothing kept the error passes through unsaved', t1 === 'page three' && rb.status === 503 && !B.saved(MINE).has(PAGE), [t1, rb.status]);
+  /* pictures: kept first, and a changed picture is a new address */
+  A.net = page('dawn, first'); A.hits.length = 0; A.how.length = 0;
+  r = await A.ask(PAGE + 'img/dawn.jpg?h=11111111'); t1 = await r.text(); r = await A.ask(PAGE + 'img/dawn.jpg?h=11111111'); t2 = await r.text();
+  const once = A.hits.length;
+  A.net = page('dawn, second'); r = await A.ask(PAGE + 'img/dawn.jpg?h=22222222'); const t3 = await r.text();
+  check('saved copy: a picture is downloaded once and then comes from the kept copy; the same picture with new contents is fetched fresh', t1 === 'dawn, first' && t2 === 'dawn, first' && once === 1 && t3 === 'dawn, second' && A.how.every(x => x === 'default'), [t1, t2, once, t3, A.how]);
+  A.net = async () => { await sleep(20); return new Response('ridge'); }; A.hits.length = 0;
+  const both = await Promise.all([A.ask(PAGE + 'img/ridge.jpg?h=33333333'), A.ask(PAGE + 'img/ridge.jpg?h=33333333')]);
+  check('saved copy: two askers for one picture share a single download', A.hits.length === 1 && (await both[0].text()) === 'ridge' && (await both[1].text()) === 'ridge', A.hits.length);
+  /* fonts: kept under their whole address, shown from the kept copy, refreshed quietly */
+  { const F = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400&display=swap', G = 'https://fonts.gstatic.com/s/montserrat/v1/a.woff2';
+    A.net = page('font one'); A.hits.length = 0;
+    const f1 = await (await A.ask(F)).text(); A.net = page('font two'); const f2 = await (await A.ask(F)).text(); await sleep(5);
+    A.net = async () => { throw new TypeError('no network'); }; const f3 = await (await A.ask(F)).text(), g1 = await A.ask(G).then(x => x.status, () => 'failed');
+    check('saved copy: a font comes from the kept copy, is refreshed behind the scenes, and still shows with no network', f1 === 'font one' && f2 === 'font one' && f3 === 'font two' && g1 === 'failed' && A.saved(MINE).has(F), [f1, f2, f3, g1]); }
+  /* what it leaves alone */
+  A.hits.length = 0;
+  const alone = [await A.ask('https://pt.example.workers.dev/api/state?tool=reimagine&code=ABCDEF'), await A.ask(PAGE, 'POST'), await A.ask(SITE + '/pt/field-tools/pair-poll/'), await A.ask(SITE + '/pt/reimagine-work/sw.js'), await A.ask('https://example.com/img/dawn.jpg')];
+  check('saved copy: the worker, anything sent, other pt pages, its own file and other sites are never touched', alone.every(x => x === null) && A.hits.length === 0, A.hits);
+  /* the list the page sends */
+  A.net = async u => new Response('got ' + u); A.hits.length = 0; A.how.length = 0;
+  const said = await A.tell({ save: ['./', '/pt/assets/kit/feedback.js', 'img/dawn.jpg?h=22222222', 'img/ridge.jpg?h=33333333', 'img/curve.jpg?h=44444444', 'https://example.com/x.jpg', '/pt/other/'] });
+  check('saved copy: sent the list for a session, it fetches only what is missing and reports the count', said.length === 1 && said[0].saved === 5 && said[0].of === 5 && said[0].version === ver && A.hits.length === 2 && A.how.slice().sort().join() === 'default,no-store' && A.saved(MINE).has(PAGE + 'img/curve.jpg?h=44444444') && A.saved(MINE).has(SITE + '/pt/assets/kit/feedback.js'), [said, A.hits]);
+  /* a new version clears the old one; other sites' files are not ours to clear */
+  A.stores.set('rw-0000000000', new Map([['x', 1]])); A.stores.set('someone-else', new Map([['x', 1]]));
+  await A.activate();
+  check('saved copy: a new version throws away the old copy and nothing else', !A.stores.has('rw-0000000000') && A.stores.has(MINE) && A.stores.has('someone-else') && A.claimed && !A.gone, [...A.stores.keys()]);
+  /* taken down */
+  A.net = page('gone', 404); r = await A.ask(PAGE);
+  check('saved copy: when the page is taken down, the reply is passed on and the kept copy is deleted', r.status === 404 && !A.stores.has(MINE) && A.stores.has('someone-else'), [r.status, [...A.stores.keys()]]);
+  /* the off switch */
+  const off = quick.replace('OFF = false', 'OFF = true'), C = world(off);
+  C.stores.set(MINE, new Map([[PAGE, new Response('old')]])); C.stores.set('someone-else', new Map());
+  C.net = page('live'); await C.activate();
+  const untouched = await C.ask(PAGE), quiet = await C.tell({ save: ['./'] });
+  check('saved copy: published with OFF set, it deletes every copy it made, removes itself and touches nothing', off !== quick && !C.stores.has(MINE) && C.stores.has('someone-else') && C.gone && !C.claimed && untouched === null && quiet.length === 0 && C.hits.length === 0, [[...C.stores.keys()], C.gone]);
 }
 
 doms.forEach(d => { try { d.window.close(); } catch (e) {} });

@@ -18,7 +18,9 @@ const html = fs.readFileSync(path.join(here, '../../field-tools/room-pulse/index
 let failures = 0;
 function check(name, cond){ console.log((cond?'PASS  ':'FAIL  ')+name); if (!cond) failures++; }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function until(fn, ms){ const t0=Date.now(); while (Date.now()-t0 < (ms||3000)){ try{ if (fn()) return true; }catch(e){} await sleep(15); } return false; }
+/* waits only as long as it has to, and up to five times the stated limit, so a slow machine (the deploy runs these) fails nothing */
+const SLOW = Number(process.env.QA_SLOW || 5);
+async function until(fn, ms){ const t0=Date.now(); while (Date.now()-t0 < (ms||3000)*SLOW){ try{ if (fn()) return true; }catch(e){} await sleep(15); } return false; }
 const HOSTED = 'https://ep.github.io/pt/field-tools/room-pulse/';
 const env = { DB: FakeDB() };
 const testHtml = html.replace(/<script type="text\/javascript">[\s\S]*?clarity[\s\S]*?<\/script>/, '');
@@ -503,7 +505,10 @@ async function launch(win, doc, len){
   check('each phone headline says what the room is', P.every(d=>/^The room/.test(d.window.document.getElementById('myHead').textContent)));
   const mine=P[0].window.resultsOf(1).people.find(p=>p.pid===P[0].window.App.pid);
   check('the line names this person\'s own word', lines[0].indexOf(P[0].window.cfgOf().words[mine.h].w.toLowerCase())>-1);
-  check('a late arrival who did not answer sits it out', /sat this one out/.test(late.window.document.getElementById('myLine').textContent));
+  /* the late arrival's page draws its result a moment after the others: wait for it, and never read a line that isn't there yet */
+  const lateLine=()=>((late.window.document.getElementById('myLine')||{}).textContent||'');
+  await until(()=>/sat this one out/.test(lateLine()), 2000);
+  check('a late arrival who did not answer sits it out', /sat this one out/.test(lateLine()));
   check('the reveal surface has one primary', primaries(doc,'reveal')<=1);
   click(win, doc.getElementById('rvDone'));
   await until(()=>painted(win, doc.getElementById('con_rest')), 1500);

@@ -1,6 +1,6 @@
 # Tests for the pt backend, field tools and shared kits
 
-Sixteen automated test suites live here. They are robot users: each one loads the real
+Seventeen automated test suites live here. They are robot users: each one loads the real
 code, clicks through entire sessions in a simulated browser, and checks that
 everything behaves. They catch breakage in seconds that manual testing would take
 fifteen minutes to find, or miss entirely.
@@ -114,7 +114,16 @@ fifteen minutes to find, or miss entirely.
   no network that keeps its answer, reloads of a phone and of the stage, two facilitator windows (the one that
   acted last leads, the other follows and writes nothing), the notes, the gate screens, ending with undo, the
   test drive with practice people and no network, the feedback hook, and that the page carries no dashes it
-  shouldn't.
+  shouldn't. It covers a session without internet too: every picture asked for as the stage opens, a stage
+  reloaded with no connection coming back on its slide from what the tab remembered and sending its change
+  once the connection returns, a stage or a phone opened with no connection waiting and trying again (never
+  the ended-session screen), and a worker that answers with an error treated the same way. Last, it runs
+  `../../reimagine-work/sw.js` (the script that keeps a copy of the page on a facilitator's device) in a small
+  stand-in for the browser, because a service worker cannot run in jsdom: the page from the network first and
+  past the browser's own ten-minute copy, the kept page when the network fails or hangs, a stuck download that
+  doesn't hold up the next one, pictures downloaded once and fetched fresh when their contents change, fonts,
+  the list the page sends, a new version clearing the old one, a taken-down page deleting its copy, the OFF
+  switch, and everything the script must never touch (the worker, anything sent, other pt pages, other sites).
 - `qa-report-builder.mjs` tests `../../wbwai201/report-builder/index.html` (the WBWAI 201
   report builder) in a simulated browser. It loads made-up sessions built inside the file
   (no CSV files in the repo), and covers the highlights and their numbers, one organization
