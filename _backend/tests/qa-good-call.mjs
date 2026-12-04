@@ -214,7 +214,8 @@ async function partTwo(){
   await until(()=>screen(con)==='console-opening');
   check('Start opens the opening on the day: Quarter-end, and the leadership team on the desks', screen(con)==='console-opening' && /Quarter-end/.test(txt(con,'#cStage')) && /The last day of the quarter, one of the busiest of the year\./.test(txt(con,'#cStage')) && /Today the leadership team works the order desks\./.test(txt(con,'#cStage')));
   check('the next button says Next', txt(con,'#cNext')==='Next');
-  await until(()=>screen(ana)==='phone-opening' && screen(mo)==='phone-opening' && /Policy/.test(txt(mo,'#pRoleH')));
+  /* wait for all four phones the next three checks read; on a slow machine Sam's and Jo's can arrive a moment after Ana's and Mo's */
+  await until(()=>screen(ana)==='phone-opening' && screen(mo)==='phone-opening' && /Policy/.test(txt(mo,'#pRoleH')) && /ships/.test(txt(sam,'#pRoleP')) && txt(jo,'#pRoleH')==='Pricing and Policy');
   check('phones: your first station, what it does, your book', txt(ana,'#pRoleH')==='Pricing' && txt(ana,'#pRoleP')==='You build the quote. Your book: the price list.' && txt(mo,'#pRoleH')==='Policy' && txt(sam,'#pRoleP')==='You tell the customer when it ships. Your book: the warehouse calendar.', txt(mo,'#pRoleH')+' | '+txt(sam,'#pRoleP'));
   check('and who is down the line, by name, with eyes on the big screen', /You\s*Pricing.*Mo\s*Policy.*Sam\s*Delivery/.test(txt(ana,'#pTrack')) && /Ana\s*Pricing.*You\s*Policy/.test(txt(mo,'#pTrack')) && /Eyes on the big screen/.test(txt(ana,'#pBody')), txt(ana,'#pTrack'));
   check('a table of two: one person runs two stations on the card', txt(jo,'#pRoleH')==='Pricing and Policy' && /You build the quote and set the discount\. Your books: the price list and the policy book\./.test(txt(jo,'#pRoleP')), txt(jo,'#pRoleP'));

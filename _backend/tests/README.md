@@ -1,6 +1,6 @@
 # Tests for the pt backend, field tools and shared kits
 
-Seventeen automated test suites live here. They are robot users: each one loads the real
+Eighteen automated test suites live here. They are robot users: each one loads the real
 code, clicks through entire sessions in a simulated browser, and checks that
 everything behaves. They catch breakage in seconds that manual testing would take
 fifteen minutes to find, or miss entirely.
@@ -124,6 +124,22 @@ fifteen minutes to find, or miss entirely.
   doesn't hold up the next one, pictures downloaded once and fetched fresh when their contents change, fonts,
   the list the page sends, a new version clearing the old one, a taken-down page deleting its copy, the OFF
   switch, and everything the script must never touch (the worker, anything sent, other pt pages, other sites).
+- `qa-first-contact.mjs` tests `../../field-tools/first-contact/index.html` (First Contact, Leg 1) in a simulated browser.
+  The game is one file with no backend. The suite checks the file itself (nothing loaded from outside pt, no calls, no
+  analytics, fonts inside the file, no type under 14px), then the rules directly: fifteen tactics on three shelves that
+  cost far more than a crew has; four tests that check the board's idea, where counting (a survey, a sign-up page) may
+  also check a guess and building (the bench, a demo) waits for evidence; a rough mock-up that always teaches; the three
+  rings and the lock; the free app landing when week 4 ends, what it takes and what it leaves (a sign-up page that said
+  no); the question at three sizes and its two-part verdict; powers that work once; the score; when Dr. Vane rings, and
+  that he never says the intern's punchline first; damaged saves; and scripted crews (eight different routes are funded
+  and finish first, a crew that only pleases the board finishes last, and 400 random crews never break a rule).
+  Then it plays whole sessions through the page's own buttons: the launch site, a ship's name that changes without the
+  patch being drawn again, the launch, the briefing, one card for what each tactic brings back with what landed on the
+  radar, calls that are answered, declined, left to ring and called back from the phone, the free app, the lock, the
+  question, the verdict, the result, the flight log, Earth in three steps and the end; the other endings (the board's
+  own idea, a question the free app overtook); the menu; a saved game; a browser that blocks storage; typed names shown
+  as text and marked private; every one of the 37 screens the feedback board can open; and the clear strip the stage
+  leaves under itself for a tester's comment bar.
 - `qa-report-builder.mjs` tests `../../wbwai201/report-builder/index.html` (the WBWAI 201
   report builder) in a simulated browser. It loads made-up sessions built inside the file
   (no CSV files in the repo), and covers the highlights and their numbers, one organization
@@ -282,6 +298,7 @@ Then, from anywhere in the repo:
     node _backend/tests/qa-two-truths.mjs
     node _backend/tests/qa-good-call.mjs
     node _backend/tests/qa-throughline.mjs
+    node _backend/tests/qa-first-contact.mjs
     node _backend/tests/qa-kit-coverage.mjs
     node _backend/tests/qa-kit-coverage.mjs field-tools/my-tool/index.html   (one page)
     node _backend/tests/qa-kit-coverage.mjs --shrink   (after bringing a page up to a rule)
