@@ -1,6 +1,6 @@
 # Tests for the pt backend, field tools and shared kits
 
-Eighteen automated test suites live here. They are robot users: each one loads the real
+Nineteen automated test suites live here. They are robot users: each one loads the real
 code, clicks through entire sessions in a simulated browser, and checks that
 everything behaves. They catch breakage in seconds that manual testing would take
 fifteen minutes to find, or miss entirely.
@@ -253,6 +253,16 @@ fifteen minutes to find, or miss entirely.
   steps, the three mirror tools, the director's forecast and the sponsor report all play through;
   and the longest and emptiest text break nothing.
 
+- `qa-holiday-bingo.mjs` tests `../../holiday-bingo-2026/index.html` (Workshop Bingo, the 30th holiday
+  card) in a simulated browser, against the real worker code with the fake database. The card is built in
+  Claude's design canvas and draws with a runtime kept in three files beside it, which the harness reads
+  into the page. It covers the community card: the team's one-time setup through ?team (the key, the
+  room's two open paths), a visitor refused before setup, visitors adding moments and seeing each other's
+  arrive without a reload, newest last, the 3-per-visitor limit, the link and word checks, the team hiding
+  a moment (it leaves every card, and the row is kept), a wrong key, what a stranger can't do without the
+  key (hide, clear, set the room up again), a card past 29 moments (the newest 29 show, the counter keeps
+  the total), the keep-alive row, the canvas copy sending nothing, and every screen the feedback board
+  rebuilds (the one-page coverage check can't load the runtime, so it skips that rule for this page).
 - `qa-kit-coverage.mjs` checks the rules every page meets, on every page in the repo: the
   noindex tag, requests only to pt itself, the pt worker, Google Fonts and any analytics the
   page carries, the feedback kit's line, a feedback id no other page uses, and every screen in

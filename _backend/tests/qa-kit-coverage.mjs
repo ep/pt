@@ -120,7 +120,8 @@ const EXEMPT = {
   'play/index.html': { skip: ['kit', 'id', 'restore'], why: 'a redirect to Icebox, with no screen of its own' },
   'feedback/index.html': { skip: ['kit', 'id', 'restore'], allow: ['api.github.com', 'raw.githubusercontent.com'], why: 'the board itself, which reads older versions of each tool from the public repo' },
   'wbwai201/report-builder/index.html': { skip: ['kit', 'id', 'restore'], why: 'handles real session exports, so its security policy blocks every outgoing request' },
-  'kc/report-builder/index.html': { skip: ['kit', 'id', 'restore'], why: 'handles real session exports, so its security policy blocks every outgoing request' }
+  'kc/report-builder/index.html': { skip: ['kit', 'id', 'restore'], why: 'handles real session exports, so its security policy blocks every outgoing request' },
+  'holiday-bingo-2026/index.html': { skip: ['restore'], why: 'built in Claude\'s design canvas, so its screens draw with a runtime kept in files beside the page, which this one-page check doesn\'t load; qa-holiday-bingo.mjs loads them and rebuilds every screen through the same hook instead' }
 };
 
 /* Tools that use the worker's sessions without being gated, each with its reason. Every live tool
