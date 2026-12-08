@@ -99,22 +99,32 @@ fifteen minutes to find, or miss entirely.
   and checks that the board, the public row, every phone and the rules agree on every score and place.
 - `qa-reimagine-work.mjs` tests `../../reimagine-work/index.html` (Reimagine Work with AI, the deck that runs
   its own workshop) in a simulated browser, against the real worker code with the fake database. It checks the
-  room's arithmetic directly (team names, the closest team in each warm-up, votes that never count for your own
-  post or twice, ties going to the earlier post, the four lists, the sponsor's answers, bets with a taken monkey,
-  stakes capped at three and never on your own team, lights that double every part, the standing, the CSV and
-  the report with everything typed escaped, and long lists travelling in pieces). Then it runs a whole session
-  with a stage and six phones: the three-step setup and setup links, a worker that doesn't gate the tool (no
+  room's arithmetic directly: people with no team kept off every team, a team taking its latest name and its
+  latest answer from whoever on it typed last, a team's guess being the average of its people's guesses, the
+  four lists, a pasted museum placard split into a headline and a body, the sponsor's answers, bets with a taken
+  monkey, a team's stake capped at three lights and never on its own bet, one light always being one light, the
+  standing, the data file (with anything that starts like a spreadsheet formula made plain text), and the report
+  with everything typed escaped. Then it runs a whole session with a stage and seven phones in three teams: the
+  three-step setup with its three ways of forming teams, setup links, a worker that doesn't gate the tool (no
   live session starts), the closed session and its key, the join slide's QR and Join info (both decoded with
-  jsQR), joining with a name and a team, then every slide in order with robot participants doing each of the
-  24 phone activities through the page's own buttons and fields, the live reveals on the stage, the two
-  scoreboards, the ten-minute break, the sponsor stamping the top cuts and backing bets, the drum roll and the
-  lantern on every phone. It covers what people keep (My list, the participant's download, the facilitator's
-  report and CSV), the clock (starts on its own, pause, a minute up or down, no Eyes up, every phone locking at
-  zero and sending what was typed), a late arrival, half-typed work sent when the stage moves on, a phone with
-  no network that keeps its answer, reloads of a phone and of the stage, two facilitator windows (the one that
-  acted last leads, the other follows and writes nothing), the notes, the gate screens, ending with undo, the
-  test drive with practice people and no network, the feedback hook, and that the page carries no dashes it
-  shouldn't. It covers a session without internet too: every picture asked for as the stage opens, a stage
+  jsQR), joining with a first name only, the facilitator mixing everyone into teams, then every slide and every
+  step in order. Robot participants do each activity through the page's own buttons and fields, in each way of
+  working: on your own, a team talk with no phones (every phone dark and asking for nothing), and a team talk
+  followed by one answer for the team (one phone types, every phone on the team shows it, anyone on the team can
+  change it). It checks every reveal on the stage (guesses landing before the answer, every team's answer on the
+  slide, one answer put up large, the museum, the split, the scoreboards, the stakes), what each phone shows
+  after each reveal, the spotlight reaching only that team's phones, the sponsor's answers and backing, the
+  ten-minute break, the drum roll and the lantern on every phone. It covers what people keep (the Ready List on
+  every phone with the team's entries marked, the participant's download, the facilitator's report and data
+  file), the clock (starts on its own, pause, a minute up or down, no Eyes up, and nothing locking at zero),
+  typing that is never wiped by a teammate's or another team's answer, a late arrival who picks a team, a phone
+  with no network that keeps its answer, reloads of a phone and of the stage, two facilitator windows (the one
+  that acted last leads, the other follows and writes nothing), the notes, the gate screens and ending with
+  undo. Two short sessions cover the other ways teams form: breakout rooms on a call (the slide says how many
+  rooms to make, each phone asks for its room number, a wrong pick can be changed, an empty room is no team) and
+  teams people already know (numbers open as the slide arrives). The test drive runs with practice people and
+  no network, and the same slides are rebuilt for rooms of 6, 30 and 100. The feedback hook rebuilds every one
+  of its screens. It covers a session without internet too: every picture asked for as the stage opens, a stage
   reloaded with no connection coming back on its slide from what the tab remembered and sending its change
   once the connection returns, a stage or a phone opened with no connection waiting and trying again (never
   the ended-session screen), and a worker that answers with an error treated the same way. Last, it runs
