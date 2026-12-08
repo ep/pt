@@ -1,10 +1,12 @@
 /* qa-holiday-bingo.mjs: jsdom harness for holiday-bingo-2026/index.html (Workshop Bingo, the 30th holiday card).
    The card is built in Claude's design canvas, so it draws with a runtime kept in three files beside it
    (vendor/react.js, vendor/react-dom.js, support.js); this harness reads them into the page so jsdom can run it.
-   It plays the community card against the real pt worker code (fake database): the team's one-time setup,
-   visitors adding moments and seeing each other's appear without a reload, the 3-per-visitor limit, the link
-   and word checks, the team hiding a moment, what a stranger without the key can't do, a card past 29 moments,
-   the room staying alive, the canvas copy saving nothing, and the feedback board rebuilding every screen.
+   It plays the community card against the real pt worker code (fake database): the card opening itself for the
+   first visitor with a key nobody keeps, no team panel, visitors adding moments and seeing each other's appear
+   without a reload, the 3-per-visitor limit, the link and word checks, what nobody can do from the page (hide,
+   clear, set up again), a moment hidden on the worker leaving every card, more than 29 moments spilling onto a
+   second card with arrows, the card closing to new moments at the end of the year, the room staying alive, the
+   canvas copy saving nothing, and the feedback board rebuilding every screen.
    Run: node _backend/tests/qa-holiday-bingo.mjs   (needs: npm install jsdom) */
 import { JSDOM, VirtualConsole } from 'jsdom';
 import fs from 'fs';
@@ -102,40 +104,33 @@ check('the share link and the LinkedIn picture point to the new addresses',
   RAW.includes('content="https://ep.github.io/pt/holiday-bingo-2026/?card=holiday"') && (RAW.match(/og-image-holiday\.png/g) || []).length === 3
   && fs.existsSync(DIR + 'og-image-holiday.png'));
 
-/* ---- before the team sets the card up, a visitor is told it isn't open, and nothing is written ---- */
-const early = load(SITE); await boot(early);
-await toForm(early);
-await addMoment(early, 'Too early', 'Riley Chen', 'Oakline');
-check('before setup, a moment is refused with a plain reason', /isn.t open yet/.test(formError(early)), formError(early));
-check('before setup, nothing is stored', Object.keys(rows('')).length === 0, rows(''));
-
-/* ---- the team's one-time setup through ?team ---- */
-const KEY = 'TeamKey2026xyz';
-const team = load(SITE + '?team'); await boot(team);
-await toCommunity(team);
-check('the team panel shows only with ?team', !!$(team, '.c-team') && !$(early, '.c-team'));
-type(team, $(team, '.c-team input'), 'short'); await sleep(20);
-click(team, btn(team, 'Unlock')); await sleep(60);
-check('a key that is too short is caught before anything is sent', /8 to 32/.test($(team, '.c-team').textContent));
-type(team, $(team, '.c-team input'), KEY); await sleep(20);
-click(team, btn(team, 'Unlock'));
-await until(() => /set up/.test($(team, '.c-team').textContent));
+/* ---- the card opens itself: the first visitor's page sets the room up, with a key nobody keeps ---- */
 const room = (p) => { const v = env.DB._rows.get(TOOL + ':' + CODE + '|' + p); return v ? JSON.parse(v.value) : undefined; };
-check('setup creates the room with the team key', room('_sk') === KEY);
-check('visitors may write only moments and the keep-alive', JSON.stringify(room('_open')) === JSON.stringify(['m', 'here']), room('_open'));
-check('setup tells the team to keep the key', /Keep this key somewhere safe/.test($(team, '.c-team').textContent));
-
-/* ---- visitors add moments and see each other's without reloading ---- */
+check('before the first visit there is no room', Object.keys(rows('')).length === 0, rows(''));
 const a = load(SITE); await boot(a);
 await toForm(a);
 await addMoment(a, 'Said circle back unironically', 'Alex Rivera', 'Maple Works');
-check('a visitor\'s moment is saved', Object.values(rows('m/')).some((v) => v.t === 'Said circle back unironically' && v.n === 'Alex Rivera' && v.s === 'Alex R.' && v.o === 'Maple Works'), rows('m/'));
+const SK = room('_sk');
+check('the first visitor\'s page opens the room with a long random key', typeof SK === 'string' && /^[A-Za-z0-9]{24}$/.test(SK), SK);
+check('visitors may write only moments and the keep-alive', JSON.stringify(room('_open')) === JSON.stringify(['m', 'here']), room('_open'));
+const kept = (w) => { let all = ''; try { for (let i = 0; i < w.localStorage.length; i++) all += w.localStorage.getItem(w.localStorage.key(i)); for (let i = 0; i < w.sessionStorage.length; i++) all += w.sessionStorage.getItem(w.sessionStorage.key(i)); } catch (e) {} return all + w.document.documentElement.innerHTML + w.location.href; };
+check('that key is kept nowhere on the page or in the browser', !kept(a).includes(SK));
+check('the first visitor\'s moment is saved', Object.values(rows('m/')).some((v) => v.t === 'Said circle back unironically' && v.n === 'Alex Rivera' && v.s === 'Alex R.' && v.o === 'Maple Works'), rows('m/'));
 await until(() => squares(a).length === 1);
 check('it lands on the card with their name and organization', squares(a).some((s) => /Said circle back unironically.*Alex R\..*Maple Works/.test(s)), squares(a));
 check('the card tells them they\'re on it', /You.re on the card!/.test($(a, '.c-screen').textContent));
 check('the counter shows 1 of 29', count(a) === '1' && /\/ 29/.test($(a, '.c-screen .b-prog').textContent), count(a));
 check('the visit keeps the room alive', typeof room('here/beat') === 'number');
+check('one card shows no arrows', !$(a, '.c-screen .c-pager'));
 
+/* ---- there is no team panel any more, with or without ?team ---- */
+const team = load(SITE + '?team'); await boot(team);
+await toCommunity(team);
+await until(() => squares(team).length === 1);
+check('?team shows no team panel and no Hide buttons', !$(team, '.c-team') && !$(a, '.c-team') && $$(team, '.c-screen .c-hide').length === 0);
+check('a second visitor does not set the room up again', room('_sk') === SK);
+
+/* ---- visitors see each other's moments without reloading ---- */
 const b = load(SITE); await boot(b);
 await toCommunity(b);
 await until(() => squares(b).length === 1);
@@ -166,43 +161,50 @@ check('a clean moment from the second visitor saves', Object.values(rows('m/')).
 const before = Object.keys(rows('m/')).length;
 check('nothing refused was stored', before === 4, before);
 
-/* ---- the team hides a moment, and it leaves every card ---- */
-await until(() => squares(team).length === 4, 3000);
-const hides = $$(team, '.c-screen .c-hide');
-check('the team sees a Hide button on each moment', hides.length === 4, hides.length);
-check('visitors don\'t', $$(b, '.c-screen .c-hide').length === 0);
+/* ---- nobody can hide, clear or take over the card from outside ---- */
 const target = Object.keys(rows('m/')).find((p) => rows('m/')[p].t === 'Lunch arrived during the debrief').slice(2);
-const idx = squares(team).findIndex((s) => /Lunch arrived/.test(s));
-click(team, $$(team, '.c-screen .c-cell')[idx].querySelector('.c-hide'));
-await until(() => room('h/' + target) === true);
-check('hiding writes a hide mark with the team key', room('h/' + target) === true);
+check('without the key, nobody can hide a moment', (await call('/api/set', { tool: TOOL, code: CODE, path: 'h/' + target, value: true })).status === 401);
+check('or clear the card', (await call('/api/clear', { tool: TOOL, code: CODE })).status === 401);
+check('or set the room up again with a key of their own', (await call('/api/create', { tool: TOOL, code: CODE, sk: 'SomeoneElse99', open: ['m', 'h', 'here'] })).data.ok === false && room('_sk') === SK);
+check('the card survives those tries', Object.keys(rows('m/')).length === 4 && room('h/' + target) === undefined);
+
+/* ---- a moment hidden on the worker leaves every card on its own, and stays stored ---- */
+await until(() => squares(b).length === 4, 3000);
+env.DB._rows.set(TOOL + ':' + CODE + '|h/' + target, { value: 'true', updated: Date.now() });
 const gone = await until(() => squares(b).length === 3 && !squares(b).some((s) => /Lunch arrived/.test(s)), 3000);
-check('the hidden moment leaves the other visitor\'s card on its own', gone, squares(b));
+check('a moment hidden on the worker leaves a visitor\'s card on its own', gone, squares(b));
 check('the moment itself is kept, only hidden', Object.values(rows('m/')).some((v) => v.t === 'Lunch arrived during the debrief'));
 check('the counter drops with it', count(b) === '3', count(b));
 
-/* ---- a wrong key, and what a stranger can't do ---- */
-const wrong = load(SITE + '?team'); await boot(wrong);
-await toCommunity(wrong);
-type(wrong, $(wrong, '.c-team input'), 'NotTheKey123'); await sleep(20);
-click(wrong, btn(wrong, 'Unlock'));
-await until(() => /doesn.t match/.test($(wrong, '.c-team').textContent));
-check('a wrong key is turned away', /doesn.t match/.test($(wrong, '.c-team').textContent));
-check('and shows no Hide buttons', $$(wrong, '.c-screen .c-hide').length === 0);
-check('without the key, nobody can hide a moment', (await call('/api/set', { tool: TOOL, code: CODE, path: 'h/' + target, value: false })).status === 401);
-check('or clear the card', (await call('/api/clear', { tool: TOOL, code: CODE })).status === 401);
-check('or set the room up again with another key', (await call('/api/create', { tool: TOOL, code: CODE, sk: 'SomeoneElse99', open: ['m', 'h', 'here'] })).data.ok === false && room('_sk') === KEY);
-check('the room survives those tries', Object.keys(rows('m/')).length === 4);
-
-/* ---- past 29 moments: the newest 29 show, and the counter keeps the full total ---- */
+/* ---- more than 29 moments: they fill card 1, then card 2, and arrows flip between them ---- */
 const t0 = Date.now() - 100000;
 for (let i = 0; i < 30; i++) env.DB._rows.set(TOOL + ':' + CODE + '|m/zz' + String(i).padStart(3, '0'), { value: JSON.stringify({ t: 'Seeded moment ' + i, n: 'Test Person', s: 'Test P.', o: 'Testing Co' }), updated: t0 + i });
 const c = load(SITE); await boot(c);
 await toCommunity(c);
-await until(() => squares(c).length === 29, 3000);
-check('a full card shows 29 moments', squares(c).length === 29, squares(c).length);
+await until(() => $(c, '.c-screen .c-pager') && squares(c).length === 4, 3000);
+const pager = () => $(c, '.c-screen .c-pager');
 check('the counter keeps the full total, without "of 29"', count(c) === '33' && !/\/ 29/.test($(c, '.c-screen .b-prog').textContent), count(c));
-check('the newest moments are the ones showing', squares(c).some((s) => /A cat joined/.test(s)) && !squares(c).some((s) => /Seeded moment 0\b/.test(s)), squares(c).slice(0, 3));
+check('past 29, the newest card shows first: card 2 of 2 with the last four', !!pager() && /Card 2 of 2/.test(pager().textContent) && squares(c).length === 4 && squares(c).some((s) => /A cat joined/.test(s)) && squares(c).some((s) => /Seeded moment 29\b/.test(s)), squares(c));
+click(c, pager().querySelector('button[aria-label="Previous card"]'));
+await until(() => squares(c).length === 29, 3000);
+check('the back arrow shows card 1 with the first 29', /Card 1 of 2/.test(pager().textContent) && squares(c).length === 29 && /Seeded moment 0\b/.test(squares(c)[0]) && /Seeded moment 28\b/.test(squares(c)[28]), [pager().textContent, squares(c).length]);
+click(c, pager().querySelector('button[aria-label="Previous card"]')); await sleep(60);
+check('the back arrow stops at card 1', /Card 1 of 2/.test(pager().textContent));
+click(c, pager().querySelector('button[aria-label="Next card"]'));
+await until(() => squares(c).length === 4, 3000);
+check('the forward arrow returns to the newest card', /Card 2 of 2/.test(pager().textContent) && squares(c).length === 4, [pager().textContent, squares(c).length]);
+
+/* ---- at the end of the year the card closes to new moments, and can still be read ---- */
+check('the page carries the closing time: midnight on January 1, 2027 in Toronto', /CLOSES:\s*"2027-01-01T00:00:00-05:00"/.test(RAW));
+const late = load(SITE); await boot(late);
+late.BINGO.CLOSES = '2020-01-01T00:00:00-05:00';
+await toForm(late);
+const stored = Object.keys(rows('m/')).length;
+await addMoment(late, 'Too late for this year', 'Riley Chen', 'Oakline');
+check('after closing, a new moment is refused with a plain reason', /closed to new moments/.test(formError(late)), formError(late));
+check('and nothing is stored or sent for it', Object.keys(rows('m/')).length === stored && !late.calls.some((x) => /^POST .*\/api\/(set|create)/.test(x) && !/here/.test(x)), late.calls);
+click(late, btn(late, 'See the live community card')); await until(() => $(late, '.c-screen') && squares(late).length === 4, 3000);
+check('the closed card can still be read', squares(late).length === 4, squares(late).length);
 
 /* ---- in Claude's canvas (any address that isn't ep.github.io) nothing leaves the page ---- */
 const canvas = load('https://claude.ai/design/holiday', { net: false }); await boot(canvas);

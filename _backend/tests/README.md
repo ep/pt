@@ -99,22 +99,32 @@ fifteen minutes to find, or miss entirely.
   and checks that the board, the public row, every phone and the rules agree on every score and place.
 - `qa-reimagine-work.mjs` tests `../../reimagine-work/index.html` (Reimagine Work with AI, the deck that runs
   its own workshop) in a simulated browser, against the real worker code with the fake database. It checks the
-  room's arithmetic directly (team names, the closest team in each warm-up, votes that never count for your own
-  post or twice, ties going to the earlier post, the four lists, the sponsor's answers, bets with a taken monkey,
-  stakes capped at three and never on your own team, lights that double every part, the standing, the CSV and
-  the report with everything typed escaped, and long lists travelling in pieces). Then it runs a whole session
-  with a stage and six phones: the three-step setup and setup links, a worker that doesn't gate the tool (no
+  room's arithmetic directly: people with no team kept off every team, a team taking its latest name and its
+  latest answer from whoever on it typed last, a team's guess being the average of its people's guesses, the
+  four lists, a pasted museum placard split into a headline and a body, the sponsor's answers, bets with a taken
+  monkey, a team's stake capped at three lights and never on its own bet, one light always being one light, the
+  standing, the data file (with anything that starts like a spreadsheet formula made plain text), and the report
+  with everything typed escaped. Then it runs a whole session with a stage and seven phones in three teams: the
+  three-step setup with its three ways of forming teams, setup links, a worker that doesn't gate the tool (no
   live session starts), the closed session and its key, the join slide's QR and Join info (both decoded with
-  jsQR), joining with a name and a team, then every slide in order with robot participants doing each of the
-  24 phone activities through the page's own buttons and fields, the live reveals on the stage, the two
-  scoreboards, the ten-minute break, the sponsor stamping the top cuts and backing bets, the drum roll and the
-  lantern on every phone. It covers what people keep (My list, the participant's download, the facilitator's
-  report and CSV), the clock (starts on its own, pause, a minute up or down, no Eyes up, every phone locking at
-  zero and sending what was typed), a late arrival, half-typed work sent when the stage moves on, a phone with
-  no network that keeps its answer, reloads of a phone and of the stage, two facilitator windows (the one that
-  acted last leads, the other follows and writes nothing), the notes, the gate screens, ending with undo, the
-  test drive with practice people and no network, the feedback hook, and that the page carries no dashes it
-  shouldn't. It covers a session without internet too: every picture asked for as the stage opens, a stage
+  jsQR), joining with a first name only, the facilitator mixing everyone into teams, then every slide and every
+  step in order. Robot participants do each activity through the page's own buttons and fields, in each way of
+  working: on your own, a team talk with no phones (every phone dark and asking for nothing), and a team talk
+  followed by one answer for the team (one phone types, every phone on the team shows it, anyone on the team can
+  change it). It checks every reveal on the stage (guesses landing before the answer, every team's answer on the
+  slide, one answer put up large, the museum, the split, the scoreboards, the stakes), what each phone shows
+  after each reveal, the spotlight reaching only that team's phones, the sponsor's answers and backing, the
+  ten-minute break, the drum roll and the lantern on every phone. It covers what people keep (the Ready List on
+  every phone with the team's entries marked, the participant's download, the facilitator's report and data
+  file), the clock (starts on its own, pause, a minute up or down, no Eyes up, and nothing locking at zero),
+  typing that is never wiped by a teammate's or another team's answer, a late arrival who picks a team, a phone
+  with no network that keeps its answer, reloads of a phone and of the stage, two facilitator windows (the one
+  that acted last leads, the other follows and writes nothing), the notes, the gate screens and ending with
+  undo. Two short sessions cover the other ways teams form: breakout rooms on a call (the slide says how many
+  rooms to make, each phone asks for its room number, a wrong pick can be changed, an empty room is no team) and
+  teams people already know (numbers open as the slide arrives). The test drive runs with practice people and
+  no network, and the same slides are rebuilt for rooms of 6, 30 and 100. The feedback hook rebuilds every one
+  of its screens. It covers a session without internet too: every picture asked for as the stage opens, a stage
   reloaded with no connection coming back on its slide from what the tab remembered and sending its change
   once the connection returns, a stage or a phone opened with no connection waiting and trying again (never
   the ended-session screen), and a worker that answers with an error treated the same way. Last, it runs
@@ -124,25 +134,22 @@ fifteen minutes to find, or miss entirely.
   doesn't hold up the next one, pictures downloaded once and fetched fresh when their contents change, fonts,
   the list the page sends, a new version clearing the old one, a taken-down page deleting its copy, the OFF
   switch, and everything the script must never touch (the worker, anything sent, other pt pages, other sites).
-- `qa-first-contact.mjs` tests `../../field-tools/first-contact/index.html` (First Contact, stage 1) in a simulated browser.
+- `qa-first-contact.mjs` tests `../../field-tools/first-contact/index.html` (First Contact, Leg 1) in a simulated browser.
   The game is one file with no backend. The suite checks the file itself (nothing loaded from outside pt, no calls, no
-  analytics, fonts inside the file, no type under 14px), then the rules directly: twelve cards on three shelves that
-  cost far more than a crew has; a plan made in order and held to its days and its money; cards that bring back a
-  guess or evidence; tests that check whatever the crew believes when they run, and the board's idea when the crew has
-  nothing to go on; a card run twice on the same people; the three rings and the lock; the free app landing once
-  day 20 has passed, what it takes and what it leaves (a sign-up page that said no); the question at three sizes;
-  the crew's own cards, which work once; the score; a verdict for every card in the flight log and what each group
-  still needed; and scripted plans (five different routes are funded and finish ahead of Vane Labs, four that please
-  the board or build first do not, and every winning plan outscores every losing one).
-  Then it plays whole sessions through the page's own buttons: the film and the call at the end of it that has to be
-  answered, the crew, a ship's name, the briefing with the sensor moved over a plate, the plan table (reading a card,
-  adding, moving, taking out, the two meters, the crew's cards, the clock), the launch and its way back, the flight
-  one card at a time (who a card is for, what a test will check, a call answered and a call declined, the file of
-  reports, the lock, the Designer's change of plan), the news and the new plan, the board, the flight log, the score,
-  Earth in three steps and the end with its two things to copy; a short plan that meets the news on the way to the
-  board; saved games, including ones that no longer add up; the menu; a browser that blocks storage; the clock running
-  out at the plan table; typed names shown as text and marked private; every one of the 42 screens the feedback board
-  can open; and the clear strip the stage leaves under itself for a tester's comment bar.
+  analytics, fonts inside the file, no type under 14px), then the rules directly: fifteen tactics on three shelves that
+  cost far more than a crew has; four tests that check the board's idea, where counting (a survey, a sign-up page) may
+  also check a guess and building (the bench, a demo) waits for evidence; a rough mock-up that always teaches; the three
+  rings and the lock; the free app landing when week 4 ends, what it takes and what it leaves (a sign-up page that said
+  no); the question at three sizes and its two-part verdict; powers that work once; the score; when Dr. Vane rings, and
+  that he never says the intern's punchline first; damaged saves; and scripted crews (eight different routes are funded
+  and finish first, a crew that only pleases the board finishes last, and 400 random crews never break a rule).
+  Then it plays whole sessions through the page's own buttons: the launch site, a ship's name that changes without the
+  patch being drawn again, the launch, the briefing, one card for what each tactic brings back with what landed on the
+  radar, calls that are answered, declined, left to ring and called back from the phone, the free app, the lock, the
+  question, the verdict, the result, the flight log, Earth in three steps and the end; the other endings (the board's
+  own idea, a question the free app overtook); the menu; a saved game; a browser that blocks storage; typed names shown
+  as text and marked private; every one of the 37 screens the feedback board can open; and the clear strip the stage
+  leaves under itself for a tester's comment bar.
 - `qa-report-builder.mjs` tests `../../wbwai201/report-builder/index.html` (the WBWAI 201
   report builder) in a simulated browser. It loads made-up sessions built inside the file
   (no CSV files in the repo), and covers the highlights and their numbers, one organization
@@ -259,13 +266,15 @@ fifteen minutes to find, or miss entirely.
 - `qa-holiday-bingo.mjs` tests `../../holiday-bingo-2026/index.html` (Workshop Bingo, the 30th holiday
   card) in a simulated browser, against the real worker code with the fake database. The card is built in
   Claude's design canvas and draws with a runtime kept in three files beside it, which the harness reads
-  into the page. It covers the community card: the team's one-time setup through ?team (the key, the
-  room's two open paths), a visitor refused before setup, visitors adding moments and seeing each other's
-  arrive without a reload, newest last, the 3-per-visitor limit, the link and word checks, the team hiding
-  a moment (it leaves every card, and the row is kept), a wrong key, what a stranger can't do without the
-  key (hide, clear, set the room up again), a card past 29 moments (the newest 29 show, the counter keeps
-  the total), the keep-alive row, the canvas copy sending nothing, and every screen the feedback board
-  rebuilds (the one-page coverage check can't load the runtime, so it skips that rule for this page).
+  into the page. It covers the community card: the card opening itself for the first visitor (a long random
+  key that is kept nowhere, the room's two open paths), no team panel with or without ?team, visitors adding
+  moments and seeing each other's arrive without a reload, newest last, the 3-per-visitor limit, the link
+  and word checks, what nobody can do from outside (hide, clear, set the room up again), a moment hidden on
+  the worker (it leaves every card, and the row is kept), more than 29 moments (they fill card 1, then card
+  2, the newest card shows first, arrows flip between them, the counter keeps the total), the card closing
+  to new moments at midnight on January 1, 2027 in Toronto and staying readable, the keep-alive row, the
+  canvas copy sending nothing, and every screen the feedback board rebuilds (the one-page coverage check
+  can't load the runtime, so it skips that rule for this page).
 - `qa-check.mjs` tests `../../check/index.html` (the network check) in a simulated browser with a made-up
   network and a made-up clock, so a slow connection costs the test no real time. It covers the file itself
   (reads only, nothing kept on the device, no HTML written from strings, the 256 KB sample beside it), a good
