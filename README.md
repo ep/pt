@@ -81,6 +81,7 @@ There is no homepage at the repo root by design. Each project lives in its own f
 - https://ep.github.io/pt/t3/wbwai-curveballroleplay/ : Experimental T3 artefact: WBWAI Curveball Roleplay.
 - https://ep.github.io/pt/t3/wbwai-prepskillbuilder/ : Experimental T3 artefact: WBWAI Prep Skill Builder.
 - https://ep.github.io/pt/webinars/reimagine-with-ai/ : Reimagine with AI webinar survey results (totals only).
+- https://ep.github.io/pt/check/ : Network check, a page to open on the network a session will run on. In about ten seconds it says whether that connection is ready for a room of 100, or what is wrong and what to do, and lists what it checked. It only reads; add `?people=30` for another room size.
 - https://ep.github.io/pt/feedback/ : Feedback board, where the team reads tester comments on any tool, grouped by its parts, and copies them for an AI (needs the team key).
 
 </details>

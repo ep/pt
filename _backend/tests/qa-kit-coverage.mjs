@@ -125,8 +125,10 @@ const EXEMPT = {
 };
 
 /* Tools that use the worker's sessions without being gated, each with its reason. Every live tool
-   with a backend is gated today, so this is empty. Changing it is a team decision. */
-const OPEN_TOOLS = {};
+   that makes sessions is gated today; the one entry here makes none. Changing it is a team decision. */
+const OPEN_TOOLS = {
+  check: 'the network check only reads: it asks for a session that does not exist, to time the answer, and never makes one'
+};
 
 /* The gated list as the worker has it, and how a page names its tool id. */
 const GATED = ((fs.readFileSync(path.join(ROOT, '_backend/pt-worker.js'), 'utf8').match(/var GATED_TOOLS_DEFAULT = '([^']*)'/) || [])[1] || '').split(',').map((t) => t.trim()).filter(Boolean);

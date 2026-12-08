@@ -1,6 +1,6 @@
 # Tests for the pt backend, field tools and shared kits
 
-Nineteen automated test suites live here. They are robot users: each one loads the real
+Twenty automated test suites live here. They are robot users: each one loads the real
 code, clicks through entire sessions in a simulated browser, and checks that
 everything behaves. They catch breakage in seconds that manual testing would take
 fifteen minutes to find, or miss entirely.
@@ -263,6 +263,16 @@ fifteen minutes to find, or miss entirely.
   key (hide, clear, set the room up again), a card past 29 moments (the newest 29 show, the counter keeps
   the total), the keep-alive row, the canvas copy sending nothing, and every screen the feedback board
   rebuilds (the one-page coverage check can't load the runtime, so it skips that rule for this page).
+- `qa-check.mjs` tests `../../check/index.html` (the network check) in a simulated browser with a made-up
+  network and a made-up clock, so a slow connection costs the test no real time. It covers the file itself
+  (reads only, nothing kept on the device, no HTML written from strings, the 256 KB sample beside it), a good
+  connection from the first line to "ready for a room of 100" with exactly eleven reads, What was checked and
+  its seven rows, both copy buttons, and every other answer with its advice: a slow line, a delay of a second
+  or two and of several seconds, a connection dropping in and out, a network that blocks the worker (by
+  failing, by never answering, and by a block page), a device that is not online, and an error on our side
+  from the worker or from the database. It also covers fonts that do not load, a sample that cannot be
+  fetched, Check again, two checks started at once, the room size from the address, every screen rebuilt for
+  the feedback board without touching the network, and the page staying silent when the board frames it.
 - `qa-kit-coverage.mjs` checks the rules every page meets, on every page in the repo: the
   noindex tag, requests only to pt itself, the pt worker, Google Fonts and any analytics the
   page carries, the feedback kit's line, a feedback id no other page uses, and every screen in
