@@ -12,6 +12,8 @@ window.BINGO = {
   API: "https://pt.armand-khambatta.workers.dev",
   CODE: "HOLIDAYS",
   OPEN: ["m", "here"],
+  /* No new moments from this moment on (midnight Jan 1, 2027, Toronto). The card can still be read until the page comes down. */
+  CLOSES: "2027-01-01T00:00:00-05:00",
   pollMs: 10000
 };
 /* For the feedback kit and its board: which screen is showing, and how to rebuild each one. */
@@ -21,7 +23,7 @@ window.BINGO = {
     { name: "2. The card", screens: ["board", "nudge"] },
     { name: "3. Celebrations", screens: ["bingo", "blackout", "story", "story2", "story3", "story4", "story5", "story6", "story7"] },
     { name: "4. Sharing", screens: ["share"] },
-    { name: "5. Community card", screens: ["moment", "community", "team"] }
+    { name: "5. Community card", screens: ["moment", "community"] }
   ];
   var ALL = [].concat.apply([], SECTIONS.map(function (s) { return s.screens; }));
   (window.EPKit = window.EPKit || {}).tool = {
@@ -495,7 +497,8 @@ a{color:#D5D9E3}a:hover{color:#FFFFFF}
 </div>
 
 <div class="b-foot" style="display: flex; flex-direction: column; gap: 22px">
-<div class="c-note" style="display: flex; flex-direction: column; gap: 6px; max-width: 256px"><p style="margin: 0; font-family: 'Montserrat', Arial, sans-serif; font-size: 15px; font-weight: 600; line-height: 1.4; color: #D5D9E3">This card is live. It fills in as more people add their stories.</p></div><sc-if value="{{teamMode}}" hint-placeholder-val="{{ false }}"><div class="c-team" style="display: flex; flex-direction: column; gap: 8px; max-width: 256px; box-sizing: border-box; padding: 14px; border: 1.5px dashed rgba(213,217,227,0.45); border-radius: 12px"><sc-if value="{{teamLocked}}" hint-placeholder-val="{{ true }}"><label style="display: flex; flex-direction: column; gap: 6px; font-family: 'Montserrat', Arial, sans-serif; font-size: 13px; font-weight: 700; color: #D5D9E3">Team key<input type="password" autocomplete="off" value="{{teamKey}}" onChange="{{onTeamKey}}" style="box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1.5px solid #D5D9E3; border-radius: 8px; font-family: 'Montserrat', Arial, sans-serif; font-size: 15px; color: #293851"></label><button type="button" onClick="{{teamUnlock}}" style="align-self: flex-start; min-height: 40px; margin: 0; padding: 8px 18px; background: #FFCC00; border: 0; border-radius: 999px; font-family: 'Montserrat', Arial, sans-serif; font-size: 14px; font-weight: 800; color: #293851; cursor: pointer">{{teamButton}}</button></sc-if><sc-if value="{{teamOn}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-family: 'Montserrat', Arial, sans-serif; font-size: 14px; font-weight: 600; line-height: 1.4; color: #D5D9E3">Tap Hide on any moment to take it off the card for everyone.</p></sc-if><sc-if value="{{showTeamMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; font-family: 'Montserrat', Arial, sans-serif; font-size: 13px; font-weight: 700; line-height: 1.4; color: #FFCC00">{{teamMsg}}</p></sc-if></div></sc-if>
+<div class="c-note" style="display: flex; flex-direction: column; gap: 6px; max-width: 256px"><p style="margin: 0; font-family: 'Montserrat', Arial, sans-serif; font-size: 15px; font-weight: 600; line-height: 1.4; color: #D5D9E3">This card is live. It fills in as more people add their stories.</p></div>
+<sc-if value="{{cMulti}}" hint-placeholder-val="{{ false }}"><div class="c-pager" style="display: flex; align-items: center; gap: 12px"><button type="button" aria-label="Previous card" onClick="{{cPrev}}" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: 0; padding: 0; background: transparent; border: 1.5px solid rgba(213,217,227,0.6); border-radius: 999px; color: #FFFFFF; cursor: pointer; opacity: {{cPrevOp}}"><svg aria-hidden="true" width="10" height="18" viewBox="7 0 10 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></button><span aria-live="polite" style="font-family: 'Montserrat', Arial, sans-serif; font-size: 15px; font-weight: 700; color: #FFFFFF">{{cCardLabel}}</span><button type="button" aria-label="Next card" onClick="{{cNext}}" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: 0; padding: 0; background: transparent; border: 1.5px solid rgba(213,217,227,0.6); border-radius: 999px; color: #FFFFFF; cursor: pointer; opacity: {{cNextOp}}"><svg aria-hidden="true" width="10" height="18" viewBox="7 0 10 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg></button></div></sc-if>
 <div class="b-pills" style="display: flex; flex-wrap: nowrap; gap: 8px">
 <button type="button" class="howto b-home2" onClick="{{backToCard}}" style="display: none; align-items: center; gap: 4px; min-height: 36px; margin: 0 4px 0 0; padding: 4px 0; background: transparent; border: 0; font-family: 'Montserrat', Arial, sans-serif; font-size: 14px; font-weight: 700; color: #D5D9E3"><svg aria-hidden="true" width="10" height="18" viewBox="7 0 10 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg><span style="text-decoration: underline; text-underline-offset: 3px">Back to EP’s Card</span></button>
 <button type="button" class="pill b-add" onClick="{{backToMoment}}" style="display: inline-flex; align-items: center; gap: 7px; min-height: 36px; margin: 0; padding: 6px 12px; background: transparent; border: 1.5px solid #FFCC00; border-radius: 999px; font-family: 'Montserrat', Arial, sans-serif; font-size: 13px; font-weight: 700; color: #FFCC00; white-space: nowrap"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg><sc-if value="{{communityHasNew}}" hint-placeholder-val="{{ true }}">Add another moment</sc-if><sc-if value="{{communityNoNew}}" hint-placeholder-val="{{ false }}">Add your moment</sc-if></button>
@@ -1138,7 +1141,8 @@ class Component extends DCLogic {
   // ---- the community card -------------------------------------------------------------------
   // On PT (ep.github.io) every moment saves to PT's worker, in one room that everyone shares:
   // tool "bingo", room HOLIDAYS. Anyone can add (rows m/<id>) and read; the room stays alive while
-  // people visit (here/beat). Only the team key can hide a moment (h/<id>) or clear the room.
+  // people visit (here/beat). There is no team key: nobody can hide a moment (h/<id>) or clear the room
+  // from the page; Armand removes moments on the worker. New moments stop at BINGO.CLOSES.
   // Anywhere else (Claude's canvas, the feedback board's rebuilds) nothing leaves the page.
   liveOn() {
     if (this.liveOff) return false;
@@ -1149,9 +1153,6 @@ class Component extends DCLogic {
   }
   liveMount() {
     window.__bingoCard = this;
-    let team = false;
-    try { team = /[?&]team(=|&|$)/.test(location.search || ''); } catch (e) {}
-    if (team && this.liveOn()) this.setState({ teamMode: true });
     const pending = window.__bingoPending;
     if (pending) { window.__bingoPending = null; this.restoreScreen(pending); }
   }
@@ -1187,11 +1188,39 @@ class Component extends DCLogic {
     this.mineMem = list;
     try { window.localStorage.setItem('bingo-mine-' + window.BINGO.CODE, JSON.stringify(list)); } catch (e) {}
   }
+  // The community card opens itself: if the shared room doesn't exist yet, the first visitor's page sets it up
+  // (anyone can add and read moments; OPEN lists what visitors may write). There is no team key: the room's key is
+  // random and never kept, so nobody can hide or clear moments from the page. Armand can remove a moment on his server.
+  // More than 29 moments: they fill card 1, then card 2, and so on. The page shows the newest card unless the
+  // visitor flips back with the arrows (cCard = the card they picked; null = follow the newest).
+  communityPage(st) {
+    const all = st.communityItems || [];
+    const cards = Math.max(1, Math.ceil(all.length / 29));
+    const n = st.cCard == null ? cards - 1 : Math.min(Math.max(0, st.cCard), cards - 1);
+    return { items: all.slice(n * 29, n * 29 + 29), n: n, cards: cards };
+  }
+  momentsClosed() {
+    try { const c = Date.parse((window.BINGO || {}).CLOSES || ''); return !isNaN(c) && Date.now() >= c; } catch (e) { return false; }
+  }
+  ensureRoom() {
+    if (this.momentsClosed()) return Promise.resolve(null);
+    if (this.roomTry) return this.roomTry;
+    const B = window.BINGO;
+    const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+    let sk = '';
+    try { const a = new Uint32Array(24); crypto.getRandomValues(a); a.forEach((n) => { sk += abc.charAt(n % abc.length); }); }
+    catch (e) { for (let i = 0; i < 24; i++) sk += abc.charAt(Math.floor(Math.random() * abc.length)); }
+    this.roomTry = this.api('/api/create', { tool: B.TOOL_ID, code: B.CODE, sk: sk, open: B.OPEN })
+      .catch(() => null)
+      .finally(() => { setTimeout(() => { this.roomTry = null; }, 5000); });
+    return this.roomTry;
+  }
   async loadCommunity() {
     if (this.loading) return;
     this.loading = true;
     try {
-      const r = await this.api(this.stateUrl());
+      let r = await this.api(this.stateUrl());
+      if (r.status === 200 && r.data.state === null) { await this.ensureRoom(); r = await this.api(this.stateUrl()); }
       if (r.status !== 200) return;
       if (r.data.state === null) { this.setState({ liveMissing: true, communityItems: [], communityTotal: 0 }); return; }
       const s = r.data.state || {}, rows = s.m || {}, hidden = s.h || {}, times = r.data.times || {}, mine = this.mine();
@@ -1199,7 +1228,7 @@ class Component extends DCLogic {
         .filter((id) => rows[id] && typeof rows[id].t === 'string' && !hidden[id])
         .sort((a, b) => ((times[a] || 0) - (times[b] || 0)) || (a < b ? -1 : 1))
         .map((id) => ({ id: id, text: rows[id].t, who: String(rows[id].s || ''), org: String(rows[id].o || ''), isNew: mine.indexOf(id) > -1 }));
-      this.setState({ liveMissing: false, communityItems: all.slice(-29), communityTotal: all.length });
+      this.setState({ liveMissing: false, communityItems: all, communityTotal: all.length });
       if (!this.beat) { this.beat = true; this.api('/api/set', { tool: window.BINGO.TOOL_ID, code: window.BINGO.CODE, path: 'here/beat', value: Date.now() }).catch(() => {}); }
     } catch (e) {
     } finally {
@@ -1246,6 +1275,7 @@ class Component extends DCLogic {
     const CAP = 3;
     const st = this.state || {};
     if (st.momentSending) return;
+    if (this.momentsClosed()) { this.setState({ momentErr: 'The community card closed to new moments on December 31. Thanks to everyone who added one!' }); return; }
     const badWord = (text) => {
       const words = text.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/);
       return BLOCKLIST.some((w) => words.includes(w));
@@ -1268,25 +1298,26 @@ class Component extends DCLogic {
     };
     if (!live) {
       const items = (st.communityItems || []).slice();
-      if (items.length >= 29) { this.setState({ momentErr: 'The community card is full.' }); return; }
       items.push({ text: t, who: shortName, org: org, isNew: true });
       toCard();
-      this.setState({ communityItems: items, momentSubmitted: submitted + 1, momentDraft: '', momentName: '', momentOrg: '', momentErr: '', moment: false, community: true });
+      this.setState({ communityItems: items, momentSubmitted: submitted + 1, momentDraft: '', momentName: '', momentOrg: '', momentErr: '', moment: false, community: true, cCard: null });
       return;
     }
     const abc = 'abcdefghijkmnpqrstuvwxyz23456789';
     let id = '';
     for (let i = 0; i < 10; i++) id += abc.charAt(Math.floor(Math.random() * abc.length));
     this.setState({ momentSending: true, momentErr: '' });
-    this.api('/api/set', { tool: window.BINGO.TOOL_ID, code: window.BINGO.CODE, path: 'm/' + id, value: { t: t, n: who, s: shortName, o: org } })
+    const send = () => this.api('/api/set', { tool: window.BINGO.TOOL_ID, code: window.BINGO.CODE, path: 'm/' + id, value: { t: t, n: who, s: shortName, o: org } });
+    send()
+      .then(async (r) => (r.status === 401 ? (await this.ensureRoom(), send()) : r))
       .then((r) => {
         if (r.status === 200 && r.data.ok) {
           this.addMine(id);
           toCard();
-          this.setState({ momentSending: false, momentDraft: '', momentName: '', momentOrg: '', momentErr: '', moment: false, community: true });
+          this.setState({ momentSending: false, momentDraft: '', momentName: '', momentOrg: '', momentErr: '', moment: false, community: true, cCard: null });
           this.loadCommunity();
         } else if (r.status === 401) {
-          this.setState({ momentSending: false, momentErr: 'The community card isn’t open yet. Try again soon.' });
+          this.setState({ momentSending: false, momentErr: 'We couldn’t add your moment just now. Try again in a minute.' });
         } else if (r.status === 409) {
           this.setState({ momentSending: false, momentErr: 'The community card is full.' });
         } else {
@@ -1301,7 +1332,7 @@ class Component extends DCLogic {
     if (this.screenOverride) return this.screenOverride;
     if (st.shareOpen) return 'share';
     if (st.celebrate) return st.celebrate;
-    if (st.community) return st.teamMode && st.teamKeyOk ? 'team' : 'community';
+    if (st.community) return 'community';
     if (st.moment) return 'moment';
     if (st.nudge) return 'nudge';
     return st.started ? 'board' : 'welcome';
@@ -1339,7 +1370,6 @@ class Component extends DCLogic {
     }
     else if (sc === 'moment') Object.assign(s, { started: true, moment: true });
     else if (sc === 'community') Object.assign(s, { started: true, community: true, communityItems: sample, communityTotal: 3 });
-    else if (sc === 'team') Object.assign(s, { started: true, community: true, communityItems: sample, communityTotal: 3, teamMode: true, teamKeyOk: true });
     this.screenOverride = sc;
     this.setState(s, () => { this.screenOverride = null; });
     return true;
@@ -1347,6 +1377,8 @@ class Component extends DCLogic {
 
   renderVals() {
     const st = this.state || {};
+    const cp = this.communityPage(st);
+    const cPage = cp.items;
     const m = st.marked || {};
     const sq = {};
     for (let i = 1; i <= 29; i++) sq['s' + i] = { on: !!m[i], toggle: () => this.toggle(i) };
@@ -1390,7 +1422,7 @@ class Component extends DCLogic {
       backToStart: () => this.setState({ started: false }),
       showMoment: !!st.moment,
       showCommunity: !!st.community,
-      openMoment: () => { clearTimeout(this.timer); try { window.scrollTo(0, 0); document.querySelectorAll('.m-mob').forEach((el) => { el.scrollLeft = 0; }); } catch (e) {} this.setState({ moment: true, community: false, momentErr: '', celebrate: null, pendingStory: null, shareOpen: false, nudge: false }); },
+      openMoment: () => { clearTimeout(this.timer); try { window.scrollTo(0, 0); document.querySelectorAll('.m-mob').forEach((el) => { el.scrollLeft = 0; }); } catch (e) {} this.setState({ moment: true, community: false, momentErr: this.momentsClosed() ? 'The community card closed to new moments on December 31. Thanks to everyone who added one!' : '', celebrate: null, pendingStory: null, shareOpen: false, nudge: false }); },
       closeMoment: () => { try { window.scrollTo(0, 0); document.querySelectorAll('.m-mob').forEach((el) => { el.scrollLeft = 0; }); } catch (e) {} this.setState({ moment: false }); },
       openCommunity: () => { try { window.scrollTo(0, 0); document.querySelectorAll('.m-mob').forEach((el) => { el.scrollLeft = 0; }); } catch (e) {} this.setState({ moment: false, community: true, momentErr: '' }); },
       backToMoment: () => { try { window.scrollTo(0, 0); document.querySelectorAll('.m-mob').forEach((el) => { el.scrollLeft = 0; }); } catch (e) {} this.setState({ community: false, moment: true, momentErr: '' }); },
@@ -1417,36 +1449,42 @@ class Component extends DCLogic {
       teamButton: st.teamBusy ? 'Checking\u2026' : 'Unlock',
       teamMsg: st.teamMsg || '',
       showTeamMsg: !!st.teamMsg,
-      c0Text: ((st.communityItems||[])[0]||{}).text || '', c0Who: (st.communityItems||[])[0] ? '\u2014 ' + (st.communityItems||[])[0].who : '', c0Org: ((st.communityItems||[])[0]||{}).org ? ', ' + (st.communityItems||[])[0].org : '', c0On: !!(st.communityItems||[])[0], c0HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[0], c0Hide: () => this.hideMoment(0),
-      c1Text: ((st.communityItems||[])[1]||{}).text || '', c1Who: (st.communityItems||[])[1] ? '\u2014 ' + (st.communityItems||[])[1].who : '', c1Org: ((st.communityItems||[])[1]||{}).org ? ', ' + (st.communityItems||[])[1].org : '', c1On: !!(st.communityItems||[])[1], c1HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[1], c1Hide: () => this.hideMoment(1),
-      c2Text: ((st.communityItems||[])[2]||{}).text || '', c2Who: (st.communityItems||[])[2] ? '\u2014 ' + (st.communityItems||[])[2].who : '', c2Org: ((st.communityItems||[])[2]||{}).org ? ', ' + (st.communityItems||[])[2].org : '', c2On: !!(st.communityItems||[])[2], c2HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[2], c2Hide: () => this.hideMoment(2),
-      c3Text: ((st.communityItems||[])[3]||{}).text || '', c3Who: (st.communityItems||[])[3] ? '\u2014 ' + (st.communityItems||[])[3].who : '', c3Org: ((st.communityItems||[])[3]||{}).org ? ', ' + (st.communityItems||[])[3].org : '', c3On: !!(st.communityItems||[])[3], c3HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[3], c3Hide: () => this.hideMoment(3),
-      c4Text: ((st.communityItems||[])[4]||{}).text || '', c4Who: (st.communityItems||[])[4] ? '\u2014 ' + (st.communityItems||[])[4].who : '', c4Org: ((st.communityItems||[])[4]||{}).org ? ', ' + (st.communityItems||[])[4].org : '', c4On: !!(st.communityItems||[])[4], c4HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[4], c4Hide: () => this.hideMoment(4),
-      c5Text: ((st.communityItems||[])[5]||{}).text || '', c5Who: (st.communityItems||[])[5] ? '\u2014 ' + (st.communityItems||[])[5].who : '', c5Org: ((st.communityItems||[])[5]||{}).org ? ', ' + (st.communityItems||[])[5].org : '', c5On: !!(st.communityItems||[])[5], c5HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[5], c5Hide: () => this.hideMoment(5),
-      c6Text: ((st.communityItems||[])[6]||{}).text || '', c6Who: (st.communityItems||[])[6] ? '\u2014 ' + (st.communityItems||[])[6].who : '', c6Org: ((st.communityItems||[])[6]||{}).org ? ', ' + (st.communityItems||[])[6].org : '', c6On: !!(st.communityItems||[])[6], c6HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[6], c6Hide: () => this.hideMoment(6),
-      c7Text: ((st.communityItems||[])[7]||{}).text || '', c7Who: (st.communityItems||[])[7] ? '\u2014 ' + (st.communityItems||[])[7].who : '', c7Org: ((st.communityItems||[])[7]||{}).org ? ', ' + (st.communityItems||[])[7].org : '', c7On: !!(st.communityItems||[])[7], c7HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[7], c7Hide: () => this.hideMoment(7),
-      c8Text: ((st.communityItems||[])[8]||{}).text || '', c8Who: (st.communityItems||[])[8] ? '\u2014 ' + (st.communityItems||[])[8].who : '', c8Org: ((st.communityItems||[])[8]||{}).org ? ', ' + (st.communityItems||[])[8].org : '', c8On: !!(st.communityItems||[])[8], c8HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[8], c8Hide: () => this.hideMoment(8),
-      c9Text: ((st.communityItems||[])[9]||{}).text || '', c9Who: (st.communityItems||[])[9] ? '\u2014 ' + (st.communityItems||[])[9].who : '', c9Org: ((st.communityItems||[])[9]||{}).org ? ', ' + (st.communityItems||[])[9].org : '', c9On: !!(st.communityItems||[])[9], c9HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[9], c9Hide: () => this.hideMoment(9),
-      c10Text: ((st.communityItems||[])[10]||{}).text || '', c10Who: (st.communityItems||[])[10] ? '\u2014 ' + (st.communityItems||[])[10].who : '', c10Org: ((st.communityItems||[])[10]||{}).org ? ', ' + (st.communityItems||[])[10].org : '', c10On: !!(st.communityItems||[])[10], c10HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[10], c10Hide: () => this.hideMoment(10),
-      c11Text: ((st.communityItems||[])[11]||{}).text || '', c11Who: (st.communityItems||[])[11] ? '\u2014 ' + (st.communityItems||[])[11].who : '', c11Org: ((st.communityItems||[])[11]||{}).org ? ', ' + (st.communityItems||[])[11].org : '', c11On: !!(st.communityItems||[])[11], c11HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[11], c11Hide: () => this.hideMoment(11),
-      c12Text: ((st.communityItems||[])[12]||{}).text || '', c12Who: (st.communityItems||[])[12] ? '\u2014 ' + (st.communityItems||[])[12].who : '', c12Org: ((st.communityItems||[])[12]||{}).org ? ', ' + (st.communityItems||[])[12].org : '', c12On: !!(st.communityItems||[])[12], c12HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[12], c12Hide: () => this.hideMoment(12),
-      c13Text: ((st.communityItems||[])[13]||{}).text || '', c13Who: (st.communityItems||[])[13] ? '\u2014 ' + (st.communityItems||[])[13].who : '', c13Org: ((st.communityItems||[])[13]||{}).org ? ', ' + (st.communityItems||[])[13].org : '', c13On: !!(st.communityItems||[])[13], c13HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[13], c13Hide: () => this.hideMoment(13),
-      c14Text: ((st.communityItems||[])[14]||{}).text || '', c14Who: (st.communityItems||[])[14] ? '\u2014 ' + (st.communityItems||[])[14].who : '', c14Org: ((st.communityItems||[])[14]||{}).org ? ', ' + (st.communityItems||[])[14].org : '', c14On: !!(st.communityItems||[])[14], c14HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[14], c14Hide: () => this.hideMoment(14),
-      c15Text: ((st.communityItems||[])[15]||{}).text || '', c15Who: (st.communityItems||[])[15] ? '\u2014 ' + (st.communityItems||[])[15].who : '', c15Org: ((st.communityItems||[])[15]||{}).org ? ', ' + (st.communityItems||[])[15].org : '', c15On: !!(st.communityItems||[])[15], c15HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[15], c15Hide: () => this.hideMoment(15),
-      c16Text: ((st.communityItems||[])[16]||{}).text || '', c16Who: (st.communityItems||[])[16] ? '\u2014 ' + (st.communityItems||[])[16].who : '', c16Org: ((st.communityItems||[])[16]||{}).org ? ', ' + (st.communityItems||[])[16].org : '', c16On: !!(st.communityItems||[])[16], c16HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[16], c16Hide: () => this.hideMoment(16),
-      c17Text: ((st.communityItems||[])[17]||{}).text || '', c17Who: (st.communityItems||[])[17] ? '\u2014 ' + (st.communityItems||[])[17].who : '', c17Org: ((st.communityItems||[])[17]||{}).org ? ', ' + (st.communityItems||[])[17].org : '', c17On: !!(st.communityItems||[])[17], c17HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[17], c17Hide: () => this.hideMoment(17),
-      c18Text: ((st.communityItems||[])[18]||{}).text || '', c18Who: (st.communityItems||[])[18] ? '\u2014 ' + (st.communityItems||[])[18].who : '', c18Org: ((st.communityItems||[])[18]||{}).org ? ', ' + (st.communityItems||[])[18].org : '', c18On: !!(st.communityItems||[])[18], c18HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[18], c18Hide: () => this.hideMoment(18),
-      c19Text: ((st.communityItems||[])[19]||{}).text || '', c19Who: (st.communityItems||[])[19] ? '\u2014 ' + (st.communityItems||[])[19].who : '', c19Org: ((st.communityItems||[])[19]||{}).org ? ', ' + (st.communityItems||[])[19].org : '', c19On: !!(st.communityItems||[])[19], c19HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[19], c19Hide: () => this.hideMoment(19),
-      c20Text: ((st.communityItems||[])[20]||{}).text || '', c20Who: (st.communityItems||[])[20] ? '\u2014 ' + (st.communityItems||[])[20].who : '', c20Org: ((st.communityItems||[])[20]||{}).org ? ', ' + (st.communityItems||[])[20].org : '', c20On: !!(st.communityItems||[])[20], c20HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[20], c20Hide: () => this.hideMoment(20),
-      c21Text: ((st.communityItems||[])[21]||{}).text || '', c21Who: (st.communityItems||[])[21] ? '\u2014 ' + (st.communityItems||[])[21].who : '', c21Org: ((st.communityItems||[])[21]||{}).org ? ', ' + (st.communityItems||[])[21].org : '', c21On: !!(st.communityItems||[])[21], c21HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[21], c21Hide: () => this.hideMoment(21),
-      c22Text: ((st.communityItems||[])[22]||{}).text || '', c22Who: (st.communityItems||[])[22] ? '\u2014 ' + (st.communityItems||[])[22].who : '', c22Org: ((st.communityItems||[])[22]||{}).org ? ', ' + (st.communityItems||[])[22].org : '', c22On: !!(st.communityItems||[])[22], c22HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[22], c22Hide: () => this.hideMoment(22),
-      c23Text: ((st.communityItems||[])[23]||{}).text || '', c23Who: (st.communityItems||[])[23] ? '\u2014 ' + (st.communityItems||[])[23].who : '', c23Org: ((st.communityItems||[])[23]||{}).org ? ', ' + (st.communityItems||[])[23].org : '', c23On: !!(st.communityItems||[])[23], c23HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[23], c23Hide: () => this.hideMoment(23),
-      c24Text: ((st.communityItems||[])[24]||{}).text || '', c24Who: (st.communityItems||[])[24] ? '\u2014 ' + (st.communityItems||[])[24].who : '', c24Org: ((st.communityItems||[])[24]||{}).org ? ', ' + (st.communityItems||[])[24].org : '', c24On: !!(st.communityItems||[])[24], c24HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[24], c24Hide: () => this.hideMoment(24),
-      c25Text: ((st.communityItems||[])[25]||{}).text || '', c25Who: (st.communityItems||[])[25] ? '\u2014 ' + (st.communityItems||[])[25].who : '', c25Org: ((st.communityItems||[])[25]||{}).org ? ', ' + (st.communityItems||[])[25].org : '', c25On: !!(st.communityItems||[])[25], c25HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[25], c25Hide: () => this.hideMoment(25),
-      c26Text: ((st.communityItems||[])[26]||{}).text || '', c26Who: (st.communityItems||[])[26] ? '\u2014 ' + (st.communityItems||[])[26].who : '', c26Org: ((st.communityItems||[])[26]||{}).org ? ', ' + (st.communityItems||[])[26].org : '', c26On: !!(st.communityItems||[])[26], c26HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[26], c26Hide: () => this.hideMoment(26),
-      c27Text: ((st.communityItems||[])[27]||{}).text || '', c27Who: (st.communityItems||[])[27] ? '\u2014 ' + (st.communityItems||[])[27].who : '', c27Org: ((st.communityItems||[])[27]||{}).org ? ', ' + (st.communityItems||[])[27].org : '', c27On: !!(st.communityItems||[])[27], c27HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[27], c27Hide: () => this.hideMoment(27),
-      c28Text: ((st.communityItems||[])[28]||{}).text || '', c28Who: (st.communityItems||[])[28] ? '\u2014 ' + (st.communityItems||[])[28].who : '', c28Org: ((st.communityItems||[])[28]||{}).org ? ', ' + (st.communityItems||[])[28].org : '', c28On: !!(st.communityItems||[])[28], c28HideShow: !!st.teamMode && !!st.teamKeyOk && !!(st.communityItems||[])[28], c28Hide: () => this.hideMoment(28),
+      c0Text: (cPage[0]||{}).text || '', c0Who: cPage[0] ? '\u2014 ' + cPage[0].who : '', c0Org: (cPage[0]||{}).org ? ', ' + cPage[0].org : '', c0On: !!cPage[0], c0HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[0], c0Hide: () => this.hideMoment(0),
+      c1Text: (cPage[1]||{}).text || '', c1Who: cPage[1] ? '\u2014 ' + cPage[1].who : '', c1Org: (cPage[1]||{}).org ? ', ' + cPage[1].org : '', c1On: !!cPage[1], c1HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[1], c1Hide: () => this.hideMoment(1),
+      c2Text: (cPage[2]||{}).text || '', c2Who: cPage[2] ? '\u2014 ' + cPage[2].who : '', c2Org: (cPage[2]||{}).org ? ', ' + cPage[2].org : '', c2On: !!cPage[2], c2HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[2], c2Hide: () => this.hideMoment(2),
+      c3Text: (cPage[3]||{}).text || '', c3Who: cPage[3] ? '\u2014 ' + cPage[3].who : '', c3Org: (cPage[3]||{}).org ? ', ' + cPage[3].org : '', c3On: !!cPage[3], c3HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[3], c3Hide: () => this.hideMoment(3),
+      c4Text: (cPage[4]||{}).text || '', c4Who: cPage[4] ? '\u2014 ' + cPage[4].who : '', c4Org: (cPage[4]||{}).org ? ', ' + cPage[4].org : '', c4On: !!cPage[4], c4HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[4], c4Hide: () => this.hideMoment(4),
+      c5Text: (cPage[5]||{}).text || '', c5Who: cPage[5] ? '\u2014 ' + cPage[5].who : '', c5Org: (cPage[5]||{}).org ? ', ' + cPage[5].org : '', c5On: !!cPage[5], c5HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[5], c5Hide: () => this.hideMoment(5),
+      c6Text: (cPage[6]||{}).text || '', c6Who: cPage[6] ? '\u2014 ' + cPage[6].who : '', c6Org: (cPage[6]||{}).org ? ', ' + cPage[6].org : '', c6On: !!cPage[6], c6HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[6], c6Hide: () => this.hideMoment(6),
+      c7Text: (cPage[7]||{}).text || '', c7Who: cPage[7] ? '\u2014 ' + cPage[7].who : '', c7Org: (cPage[7]||{}).org ? ', ' + cPage[7].org : '', c7On: !!cPage[7], c7HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[7], c7Hide: () => this.hideMoment(7),
+      c8Text: (cPage[8]||{}).text || '', c8Who: cPage[8] ? '\u2014 ' + cPage[8].who : '', c8Org: (cPage[8]||{}).org ? ', ' + cPage[8].org : '', c8On: !!cPage[8], c8HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[8], c8Hide: () => this.hideMoment(8),
+      c9Text: (cPage[9]||{}).text || '', c9Who: cPage[9] ? '\u2014 ' + cPage[9].who : '', c9Org: (cPage[9]||{}).org ? ', ' + cPage[9].org : '', c9On: !!cPage[9], c9HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[9], c9Hide: () => this.hideMoment(9),
+      c10Text: (cPage[10]||{}).text || '', c10Who: cPage[10] ? '\u2014 ' + cPage[10].who : '', c10Org: (cPage[10]||{}).org ? ', ' + cPage[10].org : '', c10On: !!cPage[10], c10HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[10], c10Hide: () => this.hideMoment(10),
+      c11Text: (cPage[11]||{}).text || '', c11Who: cPage[11] ? '\u2014 ' + cPage[11].who : '', c11Org: (cPage[11]||{}).org ? ', ' + cPage[11].org : '', c11On: !!cPage[11], c11HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[11], c11Hide: () => this.hideMoment(11),
+      c12Text: (cPage[12]||{}).text || '', c12Who: cPage[12] ? '\u2014 ' + cPage[12].who : '', c12Org: (cPage[12]||{}).org ? ', ' + cPage[12].org : '', c12On: !!cPage[12], c12HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[12], c12Hide: () => this.hideMoment(12),
+      c13Text: (cPage[13]||{}).text || '', c13Who: cPage[13] ? '\u2014 ' + cPage[13].who : '', c13Org: (cPage[13]||{}).org ? ', ' + cPage[13].org : '', c13On: !!cPage[13], c13HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[13], c13Hide: () => this.hideMoment(13),
+      c14Text: (cPage[14]||{}).text || '', c14Who: cPage[14] ? '\u2014 ' + cPage[14].who : '', c14Org: (cPage[14]||{}).org ? ', ' + cPage[14].org : '', c14On: !!cPage[14], c14HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[14], c14Hide: () => this.hideMoment(14),
+      c15Text: (cPage[15]||{}).text || '', c15Who: cPage[15] ? '\u2014 ' + cPage[15].who : '', c15Org: (cPage[15]||{}).org ? ', ' + cPage[15].org : '', c15On: !!cPage[15], c15HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[15], c15Hide: () => this.hideMoment(15),
+      c16Text: (cPage[16]||{}).text || '', c16Who: cPage[16] ? '\u2014 ' + cPage[16].who : '', c16Org: (cPage[16]||{}).org ? ', ' + cPage[16].org : '', c16On: !!cPage[16], c16HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[16], c16Hide: () => this.hideMoment(16),
+      c17Text: (cPage[17]||{}).text || '', c17Who: cPage[17] ? '\u2014 ' + cPage[17].who : '', c17Org: (cPage[17]||{}).org ? ', ' + cPage[17].org : '', c17On: !!cPage[17], c17HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[17], c17Hide: () => this.hideMoment(17),
+      c18Text: (cPage[18]||{}).text || '', c18Who: cPage[18] ? '\u2014 ' + cPage[18].who : '', c18Org: (cPage[18]||{}).org ? ', ' + cPage[18].org : '', c18On: !!cPage[18], c18HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[18], c18Hide: () => this.hideMoment(18),
+      c19Text: (cPage[19]||{}).text || '', c19Who: cPage[19] ? '\u2014 ' + cPage[19].who : '', c19Org: (cPage[19]||{}).org ? ', ' + cPage[19].org : '', c19On: !!cPage[19], c19HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[19], c19Hide: () => this.hideMoment(19),
+      c20Text: (cPage[20]||{}).text || '', c20Who: cPage[20] ? '\u2014 ' + cPage[20].who : '', c20Org: (cPage[20]||{}).org ? ', ' + cPage[20].org : '', c20On: !!cPage[20], c20HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[20], c20Hide: () => this.hideMoment(20),
+      c21Text: (cPage[21]||{}).text || '', c21Who: cPage[21] ? '\u2014 ' + cPage[21].who : '', c21Org: (cPage[21]||{}).org ? ', ' + cPage[21].org : '', c21On: !!cPage[21], c21HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[21], c21Hide: () => this.hideMoment(21),
+      c22Text: (cPage[22]||{}).text || '', c22Who: cPage[22] ? '\u2014 ' + cPage[22].who : '', c22Org: (cPage[22]||{}).org ? ', ' + cPage[22].org : '', c22On: !!cPage[22], c22HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[22], c22Hide: () => this.hideMoment(22),
+      c23Text: (cPage[23]||{}).text || '', c23Who: cPage[23] ? '\u2014 ' + cPage[23].who : '', c23Org: (cPage[23]||{}).org ? ', ' + cPage[23].org : '', c23On: !!cPage[23], c23HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[23], c23Hide: () => this.hideMoment(23),
+      c24Text: (cPage[24]||{}).text || '', c24Who: cPage[24] ? '\u2014 ' + cPage[24].who : '', c24Org: (cPage[24]||{}).org ? ', ' + cPage[24].org : '', c24On: !!cPage[24], c24HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[24], c24Hide: () => this.hideMoment(24),
+      c25Text: (cPage[25]||{}).text || '', c25Who: cPage[25] ? '\u2014 ' + cPage[25].who : '', c25Org: (cPage[25]||{}).org ? ', ' + cPage[25].org : '', c25On: !!cPage[25], c25HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[25], c25Hide: () => this.hideMoment(25),
+      c26Text: (cPage[26]||{}).text || '', c26Who: cPage[26] ? '\u2014 ' + cPage[26].who : '', c26Org: (cPage[26]||{}).org ? ', ' + cPage[26].org : '', c26On: !!cPage[26], c26HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[26], c26Hide: () => this.hideMoment(26),
+      c27Text: (cPage[27]||{}).text || '', c27Who: cPage[27] ? '\u2014 ' + cPage[27].who : '', c27Org: (cPage[27]||{}).org ? ', ' + cPage[27].org : '', c27On: !!cPage[27], c27HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[27], c27Hide: () => this.hideMoment(27),
+      c28Text: (cPage[28]||{}).text || '', c28Who: cPage[28] ? '\u2014 ' + cPage[28].who : '', c28Org: (cPage[28]||{}).org ? ', ' + cPage[28].org : '', c28On: !!cPage[28], c28HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[28], c28Hide: () => this.hideMoment(28),
       communityPct: Math.min(100, Math.round((st.communityTotal != null ? st.communityTotal : (st.communityItems || []).length) / 29 * 100)),
+      cMulti: cp.cards > 1,
+      cCardLabel: 'Card ' + (cp.n + 1) + ' of ' + cp.cards,
+      cPrevOp: cp.n > 0 ? 1 : 0.35,
+      cNextOp: cp.n < cp.cards - 1 ? 1 : 0.35,
+      cPrev: () => { if (cp.n > 0) this.setState({ cCard: cp.n - 1 }); },
+      cNext: () => { if (cp.n < cp.cards - 1) this.setState({ cCard: cp.n + 1 === cp.cards - 1 ? null : cp.n + 1 }); },
       communityHasNew: (st.communityItems || []).some((it) => it.isNew),
       communityNoNew: !(st.communityItems || []).some((it) => it.isNew),
       backToCard: () => { try { window.scrollTo(0, 0); document.querySelectorAll('.m-mob').forEach((el) => { el.scrollLeft = 0; }); } catch (e) {} this.setState({ moment: false, community: false }); },
