@@ -1,7 +1,9 @@
 // Tests for field-tools/reimagination-lab/index.html (the Reimagination Lab) in a
 // simulated browser with jsdom. Since v10 the Lab is for one person: it walks a whole solo
 // session as it is live (the photos and logo beside the page, the plan over two screens with
-// a jump to each action, the big timer's Close), and, on a copy with team mode switched back
+// a jump to each action, the big timer's Close; since v11 the photos behind Judge it, the
+// stories, Share it and the finish, the logo at the top that goes back to the start, and the
+// changes from earlier tester rounds), and, on a copy with team mode switched back
 // on, a whole team session (in a room, then on a call), so the way back keeps working. Both
 // go through the six steps and the rail that fills with the group's own words, and it checks
 // the timers, the eye-roller vote revealed through Next, the why
@@ -130,7 +132,7 @@ function stored(w) { w.dispatchEvent(new w.Event("pagehide")); return JSON.parse
   check("page: no photos built in; the photos sit beside the page instead", !/data:image\/jpeg;base64/.test(HTML));
   check("page: team mode is switched off by one line, and the team walk's copy switches it back on", (HTML.match(/var SOLO_ONLY=true;/g) || []).length === 1 && TEAM_HTML !== HTML);
   check("page: the logo and photos are fetched by their full address beside the page", /var ASSET="https:\/\/ep\.github\.io\/pt\/field-tools\/reimagination-lab\/";/.test(HTML) && /ASSET\+"Background_"\+k\+"\.jpg"/.test(HTML) && /ASSET\+'ExperiencePoint_logo_light\.png"/.test(HTML));
-  for (const [f, magic, min, max] of [["Background_Splash.jpg", "ffd8ff", 40e3, 400e3], ["Background_BetterWay.jpg", "ffd8ff", 40e3, 400e3], ["Background_WhyExists.jpg", "ffd8ff", 40e3, 400e3], ["Background_DrawIt.jpg", "ffd8ff", 40e3, 400e3], ["ExperiencePoint_logo_light.png", "89504e47", 1e3, 60e3]]) {
+  for (const [f, magic, min, max] of [["Background_Splash.jpg", "ffd8ff", 40e3, 400e3], ["Background_BetterWay.jpg", "ffd8ff", 40e3, 400e3], ["Background_WhyExists.jpg", "ffd8ff", 40e3, 400e3], ["Background_DrawIt.jpg", "ffd8ff", 40e3, 400e3], ["Background_JudgeIt.jpg", "ffd8ff", 40e3, 400e3], ["Background_ReimagineIt.jpg", "ffd8ff", 40e3, 400e3], ["Background_ShareIt.jpg", "ffd8ff", 40e3, 400e3], ["Background_End.jpg", "ffd8ff", 40e3, 400e3], ["ExperiencePoint_logo_light.png", "89504e47", 1e3, 60e3]]) {
     const p = path.join(DIR, f), b = fs.existsSync(p) ? fs.readFileSync(p) : null;
     const key = f.replace(/^Background_|\.jpg$/g, "");
     const used = f.endsWith(".png") || new RegExp('photo:"' + key + '"').test(HTML);
@@ -154,7 +156,7 @@ const w = openLab(null, null, false, TEAM_HTML);
   check("start: the cover, with no errors", cur(w) === "cover" && w.__errors.length === 0, w.__errors.join(" | "));
   check("cover: plain words", /Bring one workflow that bugs you\.\s*Leave with a better one\./.test($(w, ".cover .sub").textContent));
   const T = w.EPKit && w.EPKit.tool;
-  check("kit hook: names the tool, its version and the screen", T && T.id === "reimagination-lab" && T.version === "v10" && T.screen() === "cover");
+  check("kit hook: names the tool, its version and the screen", T && T.id === "reimagination-lab" && T.version === "v11" && T.screen() === "cover");
   check("kit hook: reports a few settings and the step", T && T.state().mode === "team" && T.state().step === "1 of 19", JSON.stringify(T && T.state()));
   const secs = T && T.sections();
   check("kit hook: names its parts for the board: set up, the six steps, finish", secs && secs.map((s) => s.name).join("|") === "Set up|1. Better way|2. Why it exists|3. Draw it|4. Judge it|5. Reimagine it|6. Share it|Finish", secs && secs.map((s) => s.name).join("|"));
@@ -180,7 +182,7 @@ const w = openLab(null, null, false, TEAM_HTML);
   await at(w, "plan", L);
   check("who: picking a team moves on by itself", stored(w).mode === "team" && stored(w).place === "room");
   check("plan: the two questions first, each with what it leaves you with", $$(w, ".path6 .pc").length === 2 && $$(w, ".path6 .pc.q").length === 2 && $$(w, ".path6 .pdot").map((n) => n.textContent).join("") === "12" && /One eye-roller/.test($(w, ".path6").textContent));
-  check("plan: how it works, and about 30 minutes for a team", $(w, ".scene:last-child .ask").textContent === "How it works: two questions, four actions." && /This activity takes about 30 minutes\. First, two questions to pick your eye-roller\./.test(scene(w).textContent));
+  check("plan: how it works, and about 30 minutes for a team", $(w, ".scene:last-child .ask").textContent === "How it works: two questions, four actions." && /This activity takes about 30 minutes\. First, answer two questions to pick your eye-roller\./.test(scene(w).textContent));
   check("plan: one short line on what to grab, for a room", /^Before you start, grab sticky notes, markers/.test($(w, ".grab").textContent));
   check("plan: the workshop for people new to AI sits in the bottom bar, not on the plan", !$(w, "#goLink").hidden && $(w, "#goLink").textContent === "New to AI? Ask us about Building AI Confidence." && !scene(w).querySelector(".go"));
   check("plan: the workshop line opens ExperiencePoint's contact page in a new tab", $(w, "#goLink").getAttribute("href") === "https://www.experiencepoint.com/contact-us/" && $(w, "#goLink").getAttribute("target") === "_blank");
@@ -288,7 +290,7 @@ const w = openLab(null, null, false, TEAM_HTML);
   await next(w); await at(w, "capture", L);
   check("capture: each step is a frame in the strip, typed in place", !!$(w, ".strip8.edit[data-feedback-private]") && $$(w, ".strip8.edit .sf-in").length === 1 && !!$(w, ".strip8.edit .addf"));
   check("capture: the strip runs from where the workflow starts to where it ends, in the group's words", /It starts when\s*a sales leader asks for the pipeline view/.test($(w, ".strip8.edit .sf.cap.start").textContent) && /It ends when\s*the leader decides which deals to step into/.test($(w, ".strip8.edit .sf.cap.end").textContent) && $(w, ".strip8.edit").firstElementChild.classList.contains("start") && $(w, ".strip8.edit").lastElementChild.classList.contains("end"));
-  check("capture: a step can hold up to 200 characters", $(w, ".sf-in").getAttribute("maxlength") === "200");
+  check("capture: a step can hold up to 250 characters, room for a fuller step", $(w, ".sf-in").getAttribute("maxlength") === "250" && !/class="sf-in"[^>]*maxlength="200"/.test(HTML));
   const steps = ["Export opportunities", "Clean the data in Excel", XSS, "Build 14 slides", "Email the deck", "Walk through every slide", "Leaders ask for the riskiest deals"];
   for (const s of steps) {
     const f = w.document.activeElement && w.document.activeElement.hasAttribute && w.document.activeElement.hasAttribute("data-bstep") ? w.document.activeElement : $$(w, "[data-bstep]").pop();
@@ -343,6 +345,7 @@ const w = openLab(null, null, false, TEAM_HTML);
   check("inherit: necessary replaces inherited, seal and all", stored(w).frames[3].nec === "need" && !!$$(w, ".lift")[1].querySelector(".seal.need"));
   $$(w, ".lift")[1].querySelector('[data-v="inh"]').click(); await sleep(40);
   check("inherit: the two answers are explained in a key", $$(w, ".scene:last-child .nkey li").map((l) => l.textContent).join("|") === "Necessary: the real purpose needs it.|Inherited: it’s done because it always has been.");
+  check("inherit: the key and both answers carry the same two icons, hidden from screen readers", $$(w, ".scene:last-child .nkey .nk svg").length === 2 && $$(w, ".lift .nec button").every((b) => { const g = b.querySelector("svg"); return g && g.getAttribute("aria-hidden") === "true"; }) && $(w, ".lift .nec .need").textContent === "Necessary" && $(w, ".lift .nec .inh").textContent === "Inherited");
   check("inherit: the small strip says the group picks what to question, and each step in it is a button", /Select up to three steps to question\./.test($(w, ".qhint").textContent) && $$(w, ".mstrip.pick button.mt").length === 7 && $$(w, '.mstrip.pick .mt[aria-pressed="true"]').length === 3 && $(w, ".mstrip.pick").hasAttribute("data-feedback-private"));
   const qp = (i) => $(w, `.mstrip.pick .mt[data-id="${stored(w).frames[i].id}"]`);
   qp(6).click(); await sleep(60);
@@ -367,7 +370,8 @@ const w = openLab(null, null, false, TEAM_HTML);
   /* 5. reimagine it */
   check("stories: a captioned player, waiting behind a play button, nothing loaded yet", !!$(w, ".story .st-poster") && $$(w, ".still").length === 14 && w.__audio.length === 0);
   check("stories: the workshop line is in the bottom bar, not under the player", /Driving AI Innovation/.test($(w, "#goLink").textContent) && !$(w, ".storyscreen .go"));
-  check("stories: the line under the heading quotes the group's eye-roller", /Before you change “A report no one reads but everyone updates”, see how two organizations changed theirs\./.test(scene(w).textContent));
+  check("stories: Get inspired, with the two stories in the line under it", $(w, ".storyscreen .ask").textContent === "Get inspired." && /^Two stories, opposite endings\. Before you change /.test($(w, ".storyscreen .sub").textContent));
+  check("stories: the line under the heading quotes the group's eye-roller", /Before you change “A report no one reads but everyone updates”, see how two organizations changed their workflows\./.test(scene(w).textContent));
   $(w, "#soundBtn").click(); await sleep(20);
   $(w, ".st-poster").click(); await sleep(80);
   check("stories: with the sound off, it plays silently with captions and never fetches the voice", $(w, ".story").classList.contains("started") && $(w, ".still.on").getAttribute("data-i") === "0" && /Two stories\./.test($(w, ".st-cap").textContent) && w.__audio.length === 0);
@@ -395,8 +399,8 @@ const w = openLab(null, null, false, TEAM_HTML);
   $(w, '.spk[data-id="tesla"]').click(); await sleep(40);
   check("stories: the pick is marked and the other steps back", $(w, '.spk[data-id="tesla"]').classList.contains("sel") && $(w, ".spick").classList.contains("picked") && stored(w).story === "tesla");
   check("stories: then the Lab moves on to the four moves", await until(() => cur(w) === "moves", 5000), cur(w));
-  check("moves: a key of the four moves, each with the workbook's question, and nothing to arm", $$(w, ".mkey .mk").length === 4 && /What should disappear\?/.test($(w, ".mk.t-sub").textContent) && /What is newly possible with AI\?/.test($(w, ".mk.t-inv").textContent) && !$(w, ".tools8") && !$(w, ".mkey button"));
-  check("moves: the line under the heading says how, and where the group's story says to start, with its example", /Now that you’ve questioned “Build 14 slides”, change the work\. Select any step, then pick one of the four moves\. You said more Tesla, so start with Subtract\./.test(scene(w).textContent) && /Tesla deleted the mats/.test($(w, ".mhint .pencil").textContent));
+  check("moves: a key of the four moves beside the heading, each with the workbook's question, and nothing to arm", $$(w, ".stagel.moves .sh .shr .mkey .mk").length === 4 && !$(w, ".stagel.moves .sb .mkey") && $$(w, ".mkey .mk").length === 4 && /What should disappear\?/.test($(w, ".mk.t-sub").textContent) && /What is newly possible with AI\?/.test($(w, ".mk.t-inv").textContent) && !$(w, ".tools8") && !$(w, ".mkey button"));
+  check("moves: the line under the heading says how, and where the group's story says to start, with its example", /Now that you’ve questioned “Build 14 slides”, change the work\. Select any step, then pick one of the four moves\. You said more Tesla, so Subtract is a good place to start, but any move works\./.test(scene(w).textContent) && /Tesla deleted the mats/.test($(w, ".mhint .pencil").textContent));
   check("moves: today's steps are the frames to change, with what judging found on each", $$(w, ".strip8.moves .sf").length === 7 && $(w, ".strip8.moves").hasAttribute("data-feedback-private") && $$(w, ".strip8.moves .sf")[3].querySelector(".seal.inh") && $$(w, ".strip8.moves .sf")[1].querySelector(".sf-fe").textContent === "😤");
   check("moves: who does what in a line, and a 2:30 think timer that stays small", /Read them out\. The lead selects a step and picks a move\./.test($(w, ".scene:last-child .who1").textContent) && $(w, "[data-timer]").getAttribute("data-sec") === "150" && $(w, "[data-timer]").getAttribute("data-kind") === "think" && $(w, "[data-timer]").getAttribute("data-stay") === "1");
   const frameAt = (i) => $$(w, ".strip8.moves .sf")[i];
@@ -482,13 +486,11 @@ const w = openLab(null, null, false, TEAM_HTML);
   w.document.activeElement.blur();
   await next(w); await at(w, "workshops", L);
   check("rail: step 6 holds the first test", /^Send leaders a one-line list/.test(railText(w, 6)));
-  check("workshops: before the card, the whole path, with “offer”", /This lab is one activity\. Our workshops offer the whole path\./.test($(w, ".pathscreen .ask").textContent) && $$(w, ".phases .ws").length === 4);
-  check("workshops: the usage figure matches ExperiencePoint's site, 13% to 59%", /13% to 59%/.test(scene(w).textContent) && !/13% to 60%/.test(HTML));
-  check("workshops: Finding AI Use Cases builds on what the group did today", /Builds on what you did today/.test(scene(w).textContent));
+  check("workshops: before the card, just one activity, with “offer”", $(w, ".pathscreen .ask").textContent === "This lab is just one activity. Our workshops offer the whole path.");
+  check("workshops: the four boxes and the phases above them are gone", !$(w, ".phases") && !$(w, ".pathscreen .ws") && !/13% to 59%/.test(scene(w).textContent));
   check("workshops: no workshop line in the bar, since the page is the workshops", $(w, "#goLink").hidden);
   check("workshops: Next reads Finish", $(w, "#nextBtn").textContent === "Finish" && !/Get your card/.test(HTML));
-  check("workshops: the four boxes are there to read, not links into the website", $$(w, ".phases .ws").every((x) => x.tagName === "DIV") && !$(w, ".pathscreen a.ws") && !/ai-training/.test(scene(w).innerHTML));
-  check("workshops: one next step, Contact ExperiencePoint, which opens the contact page", $$(w, ".pathscreen .contact a").length === 1 && $(w, ".pathscreen .contact a").textContent === "Contact ExperiencePoint" && $(w, ".pathscreen .contact a").getAttribute("href") === "https://www.experiencepoint.com/contact-us/" && !$(w, ".pathscreen a[href^=mailto]"));
+  check("workshops: two next steps: Contact ExperiencePoint opens the contact page, and Learn more the AI training page", $$(w, ".pathscreen .contact a").length === 2 && $$(w, ".pathscreen .contact a").map((a) => a.textContent + ">" + a.getAttribute("href")).join("|") === "Contact ExperiencePoint>https://www.experiencepoint.com/contact-us/|Learn more>https://www.experiencepoint.com/ai-training/" && $$(w, ".pathscreen .contact a").every((a) => a.getAttribute("target") === "_blank" && /noopener/.test(a.getAttribute("rel"))) && $$(w, ".pathscreen .contact .btn:not(.sec):not(.ghost)").length === 0 && !$(w, ".pathscreen a[href^=mailto]"));
   await next(w); await at(w, "finish", L);
   check("finish: no timer left running", $(w, "#mini").hidden && !$(w, "#burn i").style.width.replace(/^0(px|%)?$/, ""), $(w, "#burn i").style.width);
   check("finish: with reduced motion, the card shows at once, with no animation to play again", $(w, ".finale").classList.contains("revealed") && $(w, ".finale .reveal").hidden && !$(w, "[data-act=again]"));
@@ -595,8 +597,10 @@ const w = openLab(null, null, false, TEAM_HTML);
   check("after the moves: no page errors", w8.__errors.length === 0, w8.__errors.join(" | "));
   const w9 = openLab({ "rlab-v3": JSON.stringify({ at: "capture", mode: "team", place: "room", eyeroll: "The Friday report", frames: [{ id: "a", t: "Pull the numbers", r: "f" }, { id: "b", t: "Build the slides" }], test: "Send one page", flowSeeded: true, flow: [{ id: "x1", src: "a", t: "Pull the numbers", mv: "sub", how: "" }, { id: "x2", src: "b", t: "Build the slides", mv: "", how: "" }] }) });
   await at(w9, "capture", "rail ahead");
-  type(w9, w9.document.querySelectorAll(".sf-in")[0], "a".repeat(180));
-  check("capture: near the 200-character limit, a quiet count says what's left", w9.document.querySelectorAll(".sf-cc")[0].textContent === "20 left");
+  type(w9, w9.document.querySelectorAll(".sf-in")[0], "a".repeat(215));
+  const cc1 = w9.document.querySelectorAll(".sf-cc")[0].textContent;
+  type(w9, w9.document.querySelectorAll(".sf-in")[0], "a".repeat(230));
+  check("capture: near the 250-character limit, a quiet count says what's left, and only then", cc1 === "" && w9.document.querySelectorAll(".sf-cc")[0].textContent === "20 left", cc1 + " / " + w9.document.querySelectorAll(".sf-cc")[0].textContent);
   type(w9, w9.document.querySelectorAll(".sf-in")[0], "Pull the numbers");
   check("rail: a step ahead of this one shows its name, never words from a later visit", railText(w9, 3) === "Drawn in 2 steps" && railText(w9, 5) === "Reimagine it" && railText(w9, 6) === "Share it" && w9.document.querySelector('#rail button[data-ch="5"]').classList.contains("ahead"));
   check("rail: steps ahead carry only their names, in the tooltip and for screen readers too", w9.document.querySelector('#rail button[data-ch="6"]').title === "Share it" && w9.document.querySelector('#rail button[data-ch="6"]').getAttribute("aria-label") === "Step 6, Share it");
@@ -646,7 +650,7 @@ const w = openLab(null, null, false, TEAM_HTML);
   const L = "solo";
   await at(s, "cover", L);
   const T = s.EPKit && s.EPKit.tool;
-  check("solo kit hook: names the tool, its version and the screen", T && T.id === "reimagination-lab" && T.version === "v10" && T.screen() === "cover");
+  check("solo kit hook: names the tool, its version and the screen", T && T.id === "reimagination-lab" && T.version === "v11" && T.screen() === "cover");
   check("solo kit hook: reports one person, and the step out of 17", T && T.state().mode === "solo" && T.state().step === "1 of 17", JSON.stringify(T && T.state()));
   const secs = T ? T.sections() : [], all = secs.reduce((a, x) => a.concat(x.screens), []);
   check("solo kit hook: names its parts, and lists only the screens one person sees", secs.map((x) => x.name).join("|") === "Set up|1. Better way|2. Why it exists|3. Draw it|4. Judge it|5. Reimagine it|6. Share it|Finish" && all.length === 17 && new Set(all).size === 17 && secs[0].screens.join() === "cover,plan,actions" && secs[1].screens.join() === "spin,b-solo" && !all.some((id) => ["who", "b-write", "b-vote"].includes(id)), all.join());
@@ -668,7 +672,7 @@ const w = openLab(null, null, false, TEAM_HTML);
   await at(s, "plan", L);
   check("plan: Begin goes straight to how it works, with no Who's here", cur(s) === "plan" && !$(s, ".choice"));
   check("plan: How it works: two questions, four actions", $(s, ".scene:last-child .ask").textContent === "How it works: two questions, four actions.");
-  check("plan: about 20 minutes, said in full, then two questions to pick your eye-roller", $(s, ".scene:last-child .sub").textContent === "This activity takes about 20 minutes. First, two questions to pick your eye-roller.", $(s, ".scene:last-child .sub").textContent);
+  check("plan: about 20 minutes, said in full, then answer two questions to pick your eye-roller", $(s, ".scene:last-child .sub").textContent === "This activity takes about 20 minutes. First, answer two questions to pick your eye-roller.", $(s, ".scene:last-child .sub").textContent);
   check("plan: only the two questions on this screen, to read", $$(s, ".path6 .pc").length === 2 && $$(s, ".path6 .pc.q").length === 2 && $$(s, ".path6 .pdot").map((n) => n.textContent).join("") === "12" && !$(s, ".path6 .pgo"));
   check("plan: what to grab, for one person: no “each”, nothing about sharing a screen", $(s, ".grab").textContent === "Before you start, grab paper and a pen, and your phone for photos.");
   check("plan: the rail stays hidden", $(s, "#rail").hidden);
@@ -727,7 +731,7 @@ const w = openLab(null, null, false, TEAM_HTML);
   }
   check("solo: reaches the finish screen", seen[seen.length - 1] === "finish", seen.join(" "));
   check("solo: 17 screens with the cover, and the team-only ones never show", seen.length + 1 === 17 && !seen.some((id) => ["who", "b-write", "b-vote"].includes(id)), seen.join(" "));
-  check("photos: the first screens of steps 1 to 3 each have their photo, on a dark screen in any theme", JSON.stringify(photos) === JSON.stringify({ spin: "BetterWay:night", why: "WhyExists:night", ends: "DrawIt:night" }), JSON.stringify(photos));
+  check("photos: the first screens of steps 1 to 6 and the finish each have their photo, on a dark screen in any theme", JSON.stringify(photos) === JSON.stringify({ spin: "BetterWay:night", why: "WhyExists:night", ends: "DrawIt:night", judge: "JudgeIt:night", stories: "ReimagineIt:night", share: "ShareIt:night", finish: "End:night" }), JSON.stringify(photos));
   check("spin: forget about AI in brackets, and the line for one person", words.spin === "Think of one thing at work that makes you roll your eyes (forget about AI for now). | Spin for ideas as often as you like. When you’re ready to write your own, press Next.", words.spin);
   check("purpose: which line speaks to your workflow's real purpose", words.purpose === "Which line speaks to your workflow’s real purpose?", words.purpose);
   check("ends: the bridge names your workflow's real purpose", words.ends === "Now that you know your workflow’s real purpose, “Keep everyone on the same priorities”, draw how the work gets done today. Where does it start and end?", words.ends);
@@ -744,6 +748,42 @@ const w = openLab(null, null, false, TEAM_HTML);
   check("solo: the finish says save your card for yourself", /Save your card so you can come back to it\./.test(scene(s).textContent));
   check("solo: the kit hook reports solo", s.EPKit.tool.state().mode === "solo");
   check("solo: no page errors", s.__errors.length === 0, s.__errors.join(" | "));
+}
+
+/* =================== v11: the logo at the top goes back to the start; the photos on the later screens =================== */
+{
+  const h = openLab({ "rlab-v3": JSON.stringify({ at: "why", eyeroll: "A meeting that could have been an email." }) });
+  await at(h, "why", "home");
+  const hb = $(h, "#top .lockup #homeBtn");
+  check("home: the logo at the top is a button that stays in the Lab, not a link out to the website", !!hb && hb.tagName === "BUTTON" && hb.getAttribute("type") === "button" && hb.getAttribute("data-act") === "home" && !$(h, "#top a.lockup") && !/ai-training/.test($(h, "#top").innerHTML));
+  check("home: its name starts with the words people see, and says where it goes", !!hb && hb.getAttribute("aria-label") === "ExperiencePoint Reimagination Lab, back to the start" && hb.getAttribute("title") === "Back to the start" && /ExperiencePoint/.test(hb.textContent) && /Lab/.test(hb.textContent));
+  check("home: only the logo is the target, while the bar keeps its left column", /\.lockup\{display:flex;[^}]*flex:1 1 0/.test(HTML) && /\.lockup \.home\{display:flex;align-items:center;gap:12px;min-width:0/.test(HTML));
+  hb.click(); await sleep(80);
+  check("home: selecting it goes back to the cover", await until(() => cur(h) === "cover", 3000), cur(h));
+  await sleep(400);
+  check("home: every answer stays saved, and the session now sits at the cover", stored(h).eyeroll === "A meeting that could have been an email." && stored(h).at === "cover", JSON.stringify(stored(h)));
+  check("home: the cover shows as it does when the Lab opens, with the rail and the logo out of the way", $(h, "#rail").hidden && h.document.body.classList.contains("on-cover") && /body\.on-cover \.lockup\{visibility:hidden\}/.test(HTML));
+  $(h, "[data-act=begin]").click();
+  check("home: Begin starts again from how it works", await until(() => cur(h) === "plan", 3000), cur(h));
+  /* from the finish too, while the change is still playing out */
+  const f = openLab({ "rlab-v3": JSON.stringify({ at: "finish", eyeroll: "A meeting that could have been an email." }) }, null, true);
+  await at(f, "finish", "home");
+  check("home: the finish has its photo", scene(f).classList.contains("bgphoto") && scene(f).classList.contains("finale"));
+  $(f, "#homeBtn").click(); await sleep(80);
+  check("home: works from the finish while the change plays", await until(() => cur(f) === "cover", 3000), cur(f));
+  check("home: no page errors", h.__errors.length === 0 && f.__errors.length === 0, h.__errors.concat(f.__errors).join(" | "));
+  check("finish: the photo sits behind the card with no panel, and the dawn fades to it once the change has played", /\.scene\.bgphoto:not\(\.cover\):not\(\.finale\)>\.frame\{background:/.test(HTML) && /\.scene\.bgphoto\.finale\.revealing\{background:var\(--night\)\}/.test(HTML) && /\.finale\.bgphoto\.revealed:not\(\.refreshed\) \.dawn\{animation:dawnOut/.test(HTML) && /\.finale\.bgphoto\.refreshed \.dawn\{opacity:0\}/.test(HTML));
+  check("stories: on its photo, the panel is as wide as the other steps', and the player sits in it with no second box", /\.storyscreen\.bgphoto>\.frame\{max-width:1240px\}/.test(HTML) && /\.storyscreen\.bgphoto \.story\{background:transparent;box-shadow:none\}/.test(HTML) && /\.storyscreen\.bgphoto \.story:not\(\.started\)>:not\(\.st-poster\)\{visibility:hidden\}/.test(HTML));
+}
+
+/* =================== v11, from earlier rounds: Share it starts in its first field, and its example says what it means =================== */
+{
+  const q = openLab({ "rlab-v3": JSON.stringify({ at: "share", eyeroll: "A meeting that could have been an email.", frames: [{ id: "a1", t: "Book the room" }, { id: "a2", t: "Read updates aloud" }] }) });
+  await at(q, "share", "share");
+  // jsdom counts as a touch screen, where the Lab never moves focus on its own, so this checks the screen asks for it; a real browser shows the cursor in the field
+  check("share: asks for the cursor in its first field, What can you test next week?", /\{id:"share", ch:6, chap:6, night:true, photo:"ShareIt", focusField:true,/.test(HTML) && !!$(q, ".stagel.share textarea.big#sh-test"));
+  check("share: the example says what the test is, every Monday for two weeks", /For example: Send leaders a one-page list of stuck deals every Monday for two weeks\./.test($(q, ".stagel.share .pencil").textContent) && !/two Mondays/.test(HTML));
+  check("share: no page errors", q.__errors.length === 0, q.__errors.join(" | "));
 }
 
 /* =================== the plan's actions jump to their step; empty fields say what to write =================== */

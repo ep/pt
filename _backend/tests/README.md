@@ -202,8 +202,10 @@ fifteen minutes to find, or miss entirely.
   Reimagination Lab) in a simulated browser. Since v10 the Lab is for one person, so it walks
   a whole solo session as it is live: the cover with its photo and ExperiencePoint's logo,
   how it works over two screens (the two questions, then the four actions, each a button that
-  jumps to its step), the photos behind the first screens of steps 1 to 3, the big timer's
-  Close button, and Back and Next together in the middle of the bottom bar. Team mode is
+  jumps to its step), the photos behind the first screens of steps 1 to 6 and the finish
+  (where the dawn gives way to the photo once the change has played), the logo at the top
+  that goes back to the start with every answer kept, the big timer's Close button, and Back
+  and Next together in the middle of the bottom bar. Team mode is
   switched off by one line rather than deleted, so it also walks a whole team session, in a
   room and then on a call, on a copy with that line switched back on: the plan, the rail that fills with the group's own words (and
   shows only the names of steps still ahead), timers that take 30 seconds off or on and end
@@ -226,7 +228,7 @@ fifteen minutes to find, or miss entirely.
   session, the Light and Dark setting, print, the outcome image, Email this with the real
   send kit, picking up after a reload (including sessions saved by earlier versions and
   screens that have since gone, and steps edited after the moves keeping their changes),
-  clear with undo, that the page stays well under 1 MB with the voice, the four photos and
+  clear with undo, that the page stays well under 1 MB with the voice, the eight photos and
   the logo in their own files beside it (`story.mp3`, `Background_*.jpg`,
   `ExperiencePoint_logo_light.png`), and the hooks the feedback board uses: its parts (every screen
   in exactly one) and opening any screen with made-up content.

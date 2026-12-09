@@ -87,6 +87,8 @@ body.is-night .bar.top::before{background:linear-gradient(to bottom,rgba(10,16,3
 body.is-night .bar.bottom::before{background:linear-gradient(to top,rgba(10,16,30,.7),rgba(10,16,30,0))}
 body.focus-on .bar{opacity:0;pointer-events:none}
 .lockup{display:flex;align-items:center;gap:12px;white-space:nowrap;text-decoration:none;flex:1 1 0;min-width:0}
+.lockup .home{display:flex;align-items:center;gap:12px;min-width:0;padding:8px 10px;margin:0 -10px;border-radius:10px;transition:background-color .2s}
+.lockup .home:hover{background:var(--line)}
 .lockup .ep{font-weight:650;font-size:13px;letter-spacing:.01em;opacity:.9}
 .lockup .ep sup{font-size:8px;margin-left:1px}
 .lockup .rule{width:1px;height:16px;background:currentColor;opacity:.28}
@@ -2126,18 +2128,51 @@ div.ws:hover{transform:none;box-shadow:inset 0 0 0 1.5px var(--nightLine)}
 .scene.bgphoto{background:linear-gradient(rgba(8,13,25,.34),rgba(8,13,25,.34)),var(--ph) center/cover no-repeat,var(--night)}
 .scene.bgphoto.cover{background:radial-gradient(ellipse 58% 52% at 50% 50%,rgba(8,13,25,.46),rgba(8,13,25,0) 74%),linear-gradient(180deg,rgba(8,13,25,.55),rgba(8,13,25,.06) 28%,rgba(8,13,25,.1) 72%,rgba(8,13,25,.72)),var(--ph) center/cover no-repeat,var(--night)}
 /* the work sits on one dark panel over the photo */
-.scene.bgphoto:not(.cover)>.frame{background:rgba(15,22,38,.78);-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1);border-radius:24px;padding:clamp(26px,5.4vh,60px) clamp(22px,4.4vw,64px);box-shadow:0 40px 90px -40px rgba(0,0,0,.75),inset 0 0 0 1px rgba(242,244,248,.08)}
+.scene.bgphoto:not(.cover):not(.finale)>.frame{background:rgba(15,22,38,.78);-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1);border-radius:24px;padding:clamp(26px,5.4vh,60px) clamp(22px,4.4vw,64px);box-shadow:0 40px 90px -40px rgba(0,0,0,.75),inset 0 0 0 1px rgba(242,244,248,.08)}
 .spinscreen.bgphoto>.frame{max-width:1040px}
+/* v11: the stories sit on a panel as wide as the other steps' panels, so the heading stays on one line; the player keeps its size */
+.storyscreen.bgphoto>.frame{max-width:1240px}
+.storyscreen.bgphoto .story{background:transparent;box-shadow:none}
+.storyscreen.bgphoto .st-poster{background:transparent}
+.storyscreen.bgphoto .story:not(.started)>:not(.st-poster){visibility:hidden}
 .spinscreen.bgphoto .reel-eg{margin-top:22px}
 .scene.bgphoto .split{gap:clamp(28px,4.6vw,80px)}
 @media (max-width:600px){
-  .scene.bgphoto:not(.cover)>.frame{border-radius:18px;padding:24px 18px 26px}
+  .scene.bgphoto:not(.cover):not(.finale)>.frame{border-radius:18px;padding:24px 18px 26px}
 }
 /* the cover: ExperiencePoint's logo, which opens experiencepoint.com */
 .cover .cover-ep{display:inline-block;margin:0 0 clamp(16px,2.6vh,26px);padding:6px;border-radius:8px;opacity:.92;transition:opacity .2s}
 .cover .cover-ep:hover{opacity:1}
 .cover .cover-ep img{width:clamp(148px,12.5vw,206px);height:auto}
 .cover .hero,.cover .lede{text-shadow:0 2px 28px rgba(5,9,18,.45)}
+/* v11: examples and tips in pencil get a little more room and size, so they read easily */
+.pencil{line-height:1.32}
+.pencil p{margin-bottom:12px}
+.pencil p:last-child{margin-bottom:0}
+@media (max-height:860px) and (min-width:761px){ .stagel .shr .pencil,.split .pencil{font-size:clamp(19px,1.45vw,21px)} }
+/* v11: necessary and inherited have icons, in the key and on the answers */
+.nkey .nk{width:22px;height:22px;margin-top:1px;border-radius:0;box-shadow:none;transform:none;display:grid;place-items:center}
+.nkey .nk svg{width:22px;height:22px}
+.nec button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.nec button svg{width:17px;height:17px;flex:0 0 auto}
+.nec button.need svg{color:var(--mAmp)} .nec button.inh svg{color:var(--mSub)}
+.nec button.on svg{color:inherit}
+/* v11: the four moves sit beside the heading as a key of two by two, not as headings over the frames */
+.stagel .shr .mkey{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px;margin:2px 0 0}
+.stagel .shr .who1+.mkey{margin-top:16px}
+.stagel .shr .mk .tg{width:32px;height:32px}
+/* v11: the workshops screen ends on two plain next steps */
+.pathscreen .contact{display:flex;gap:12px;flex-wrap:wrap;margin-top:clamp(22px,4vh,40px)}
+/* v11: the finish. The dawn rises while the change plays out, then fades to show the photo behind the card */
+.scene.bgphoto.finale{background:linear-gradient(90deg,rgba(8,13,25,.26),rgba(8,13,25,.08) 46%,rgba(8,13,25,0) 66%),linear-gradient(180deg,rgba(8,13,25,.22),rgba(8,13,25,0) 20%,rgba(8,13,25,0) 78%,rgba(8,13,25,.28)),var(--ph) center/cover no-repeat,var(--night)}
+.scene.bgphoto.finale.revealing{background:var(--night)}
+.finale.bgphoto.revealed:not(.refreshed) .dawn{animation:dawnOut 1.6s ease .1s both}
+.finale.bgphoto.refreshed .dawn{opacity:0}
+@keyframes dawnOut{from{opacity:1}to{opacity:0}}
+.finale.bgphoto .fin .hero,.finale.bgphoto .fin .lede,.finale.bgphoto .fin .btn.ghost{text-shadow:0 2px 22px rgba(5,9,18,.6)}
+.finale.bgphoto .fin .btn.ghost{color:var(--nightInk)}
+/* on a phone the words sit over the sun, so the photo is a little darker there */
+@media (max-width:760px){ .scene.bgphoto.finale{background:linear-gradient(180deg,rgba(8,13,25,.42),rgba(8,13,25,.3) 45%,rgba(8,13,25,.38)),var(--ph) center/cover no-repeat,var(--night)} }
 /* the plan's path, over two screens: as wide as its steps need */
 .path6{--n:6;max-width:calc(var(--n) * 198px)}
 .path6 ol{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
@@ -2186,10 +2221,12 @@ body{overflow:visible;background:#fff!important;color:#111;transition:none!impor
 <body>
 <!-- ExperiencePoint Reimagination Lab. Proprietary: please don't copy or redistribute. Copyright ExperiencePoint Inc. 2026. -->
 <header class="bar top" id="top">
-  <a class="lockup" href="https://www.experiencepoint.com/ai-training/" target="_blank" rel="noopener" aria-label="ExperiencePoint Reimagination Lab">
-    <span class="ep">ExperiencePoint<sup>&reg;</sup></span><span class="rule" aria-hidden="true"></span>
-    <span class="wm"><span class="nw">Re<span class="di">&#305;</span>magination</span> Lab</span>
-  </a>
+  <div class="lockup">
+    <button class="home" id="homeBtn" type="button" data-act="home" aria-label="ExperiencePoint Reimagination Lab, back to the start" title="Back to the start">
+      <span class="ep">ExperiencePoint<sup>&reg;</sup></span><span class="rule" aria-hidden="true"></span>
+      <span class="wm"><span class="nw">Re<span class="di">&#305;</span>magination</span> Lab</span>
+    </button>
+  </div>
   <nav class="rail" id="rail" aria-label="Your six steps" data-feedback-private hidden></nav>
   <div class="tools">
     <button class="tchip" id="mini" type="button" hidden aria-label="Timer running. Tap to see it"><i></i><span id="miniT">0:00</span></button>
@@ -2382,7 +2419,7 @@ var WHY_MAX=4;
 var S=load(); syncPurpose();
 /* Tells the shared feedback kit what it is looking at (assets/kit/feedback.js in pt). */
 (window.EPKit=window.EPKit||{}).tool={
-  id:"reimagination-lab", name:"Reimagination Lab", version:"v10", dot:"bottom-right",
+  id:"reimagination-lab", name:"Reimagination Lab", version:"v11", dot:"bottom-right",
   screen:function(){ return S.at; },
   /* The board groups comments by these, in this order: set up, the six steps, finish. */
   sections:function(){
@@ -2657,7 +2694,7 @@ var PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path 
    SMALL COMPONENTS
    ========================================================= */
 /* every next step with ExperiencePoint goes to one place: its contact page */
-var LINKS={contact:"https://www.experiencepoint.com/contact-us/",home:"https://www.experiencepoint.com/"};
+var LINKS={contact:"https://www.experiencepoint.com/contact-us/",home:"https://www.experiencepoint.com/",training:"https://www.experiencepoint.com/ai-training/"};
 /* the logo and the photos sit beside the page, like the story's voice, fetched by their full address */
 var ASSET="https://ep.github.io/pt/field-tools/reimagination-lab/";
 function photoSrc(k){ return ASSET+"Background_"+k+".jpg"; }
@@ -2944,7 +2981,7 @@ var EX={
   steps:["Export from three systems","Clean it up","Build 12 pages","Email the report","Leaders skim it","Monday call on stuck deals"],
   judge:"Delighted by the Monday call on the riskiest deals. Frustrated pulling numbers from three systems. Confused by 12 pages nobody discusses.",
   inherit:"Why 12 pages? “It’s always been 12.” Inherited.",
-  test:"Send a one-page list of stuck deals for two Mondays."
+  test:"Send leaders a one-page list of stuck deals every Monday for two weeks."
 };
 /* the sketch example: a sheet folded into six boxes, one step drawn in each */
 function sheetEx(){
@@ -3123,7 +3160,12 @@ var lastFx=null;   /* the frame that just changed, so its animation plays once *
 function fxOn(id,k){ return lastFx&&lastFx.id===id&&lastFx.k===k; }
 /* a short key, in plain words, for the marks a screen uses */
 function faceKey(){ return '<ul class="fkey">'+FACES.map(function(f){ return '<li><span class="fe" aria-hidden="true">'+f[1]+'</span><span><b>'+f[2]+':</b> '+FACE_DEF[f[0]]+'</span></li>'; }).join("")+'</ul>'; }
-function necKey(){ return '<ul class="fkey nkey"><li><span class="nk need" aria-hidden="true"></span><span><b>Necessary:</b> the real purpose needs it.</span></li><li><span class="nk inh" aria-hidden="true"></span><span><b>Inherited:</b> it’s done because it always has been.</span></li></ul>'; }
+/* necessary: a tick in a circle, the purpose needs it; inherited: a clock turning back, it's always been done */
+var NEC_ICON={
+  need:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.6 2.6 5-5.2"/></svg>',
+  inh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 13A8 8 0 1 0 6.6 6.3"/><path d="M3.6 4.6v4h4"/><path d="M12 8v4.2l2.8 1.8"/></svg>'
+};
+function necKey(){ return '<ul class="fkey nkey"><li><span class="nk need" aria-hidden="true">'+NEC_ICON.need+'</span><span><b>Necessary:</b> the real purpose needs it.</span></li><li><span class="nk inh" aria-hidden="true">'+NEC_ICON.inh+'</span><span><b>Inherited:</b> it’s done because it always has been.</span></li></ul>'; }
 
 /* ---------- Draw it: the steps become frames as they're typed, between where the workflow starts and ends ---------- */
 function capCell(k,text){ return '<div class="capc"><span class="cl">'+(k==="start"?"It starts when":"It ends when")+'</span><span class="ct">'+esc(clipWords(text,110))+'</span></div>'; }
@@ -3141,7 +3183,7 @@ function captureStrip(){
     if(c.k==="add"){ h+='<li class="sf addf re"><button type="button" class="sf-add" data-act="sadd" data-path="frames"><span class="pl" aria-hidden="true">+</span>Add a step</button></li>'; return; }
     var f=c.f, i=c.i, lab='step '+(i+1);
     h+='<li class="sf'+(seen[f.id]?'':' fresh')+(movedId===f.id?' moved':'')+re+'" data-fid="'+esc(f.id)+'"><div class="sf-card">'+fNum(i+1)+
-      '<textarea class="sf-in" rows="2" maxlength="200" data-bstep="frames" data-id="'+esc(f.id)+'" placeholder="What happens at this step?" aria-label="Step '+(i+1)+'">'+esc(f.t)+'</textarea>'+
+      '<textarea class="sf-in" rows="2" maxlength="250" data-bstep="frames" data-id="'+esc(f.id)+'" placeholder="What happens at this step?" aria-label="Step '+(i+1)+'">'+esc(f.t)+'</textarea>'+
       '<span class="sf-ctl"><span class="sf-cc" aria-hidden="true">'+(f.t.length>=170?(200-f.t.length)+" left":"")+'</span>'+
         '<button type="button" data-act="sup" data-path="frames" data-id="'+esc(f.id)+'" aria-label="Move '+lab+' earlier"'+(i?'':' disabled')+'>'+ICON.left+'</button>'+
         '<button type="button" data-act="sdown" data-path="frames" data-id="'+esc(f.id)+'" aria-label="Move '+lab+' later"'+(i<arr.length-1?'':' disabled')+'>'+ICON.right+'</button>'+
@@ -3178,7 +3220,7 @@ function inheritView(){
     return '<div class="lift'+(x.nec?' nec-'+x.nec:'')+'" data-fid="'+esc(x.id)+'"><div class="sf-card"><div class="sf-top">'+fNum(n)+fSeal(x.nec,fxOn(x.id,"seal"))+'</div>'+fFace(x.r)+
       '<h3 class="sf-t" id="hh-'+esc(x.id)+'">'+esc(x.t)+'</h3>'+
       '<textarea class="big why" rows="1" maxlength="300" data-bwhy="'+esc(x.id)+'" placeholder="Why does it happen?" aria-label="Why does it happen?" aria-describedby="hh-'+esc(x.id)+'">'+esc(x.why)+'</textarea>'+
-      '<div class="nec" role="radiogroup" aria-label="Necessary or inherited?">'+[["need","Necessary"],["inh","Inherited"]].map(function(o,k){ var on=x.nec===o[0], tab=x.nec?on:k===0; return '<button type="button" role="radio" class="'+o[0]+(on?' on':'')+'" data-act="nec" data-id="'+esc(x.id)+'" data-v="'+o[0]+'" aria-checked="'+on+'"'+(tab?'':' tabindex="-1"')+'>'+o[1]+'</button>'; }).join("")+'</div>'+
+      '<div class="nec" role="radiogroup" aria-label="Necessary or inherited?">'+[["need","Necessary"],["inh","Inherited"]].map(function(o,k){ var on=x.nec===o[0], tab=x.nec?on:k===0; return '<button type="button" role="radio" class="'+o[0]+(on?' on':'')+'" data-act="nec" data-id="'+esc(x.id)+'" data-v="'+o[0]+'" aria-checked="'+on+'"'+(tab?'':' tabindex="-1"')+'>'+NEC_ICON[o[0]]+o[1]+'</button>'; }).join("")+'</div>'+
       '</div></div>';
   }).join("")+'</div>';
   return mini+cards;
@@ -3234,17 +3276,18 @@ function mvMenu(x,lab,end){
   }
   return '<div class="mvmenu'+(end?' end':'')+'" role="menu" aria-label="Change '+lab+'">'+h.join("")+'</div>';
 }
+/* the four moves, as a key beside the heading, so it never reads as headings over the frames (v11) */
+function moveKey(){ return '<ul class="mkey" aria-label="The four moves">'+MOVES.map(function(m){ return '<li class="mk t-'+m.k+'"><span class="tg">'+GLYPH[m.k]+'</span><span class="tx"><b>'+m.name+'</b><span>'+m.q+'</span></span></li>'; }).join("")+'</ul>'; }
 function movesView(){
   flowSync();
   var from=storyMove();
-  var key='<ul class="mkey" aria-label="The four moves">'+MOVES.map(function(m){ return '<li class="mk t-'+m.k+'"><span class="tg">'+GLYPH[m.k]+'</span><span class="tx"><b>'+m.name+'</b><span>'+m.q+'</span></span></li>'; }).join("")+'</ul>';
   var hint=from?'<div class="mhint">'+pencil([eg(MV[from].ex)])+'</div>':'';
   var n=0, N=S.flow.length, mx=stripMax(), per=balance(N,mx), frames=S.flow.map(function(x,i){
     var f=x.src?frameOf(x.src):null, num=x.src?(++n):'+', lab=x.src?"step "+n:"the new step", open=mvOpen===x.id;
     var cls='sf mv-'+(x.mv||'none')+(x.src?'':' isnew')+(f&&f.r?' r-'+f.r:'')+rowEnd(i,N,mx)+(x.mv&&fxOn(x.id,x.mv)?' play':'')+(fxOn(x.id,"back")?' back':'')+(open?' open':'');
     var badge=x.mv?'<span class="mvb b-'+x.mv+'" aria-hidden="true">'+GLYPH[x.mv]+'</span>':'';
     var body;
-    if(!x.src) body='<textarea class="sf-in" rows="2" maxlength="200" data-ftext="'+esc(x.id)+'" placeholder="'+MV.inv.how+'" aria-label="The new step">'+esc(x.t)+'</textarea>';
+    if(!x.src) body='<textarea class="sf-in" rows="2" maxlength="250" data-ftext="'+esc(x.id)+'" placeholder="'+MV.inv.how+'" aria-label="The new step">'+esc(x.t)+'</textarea>';
     else body=fText(x.t)+((x.mv==="shr"||x.mv==="amp")?'<textarea class="sf-how" rows="2" maxlength="200" data-fhow="'+esc(x.id)+'" placeholder="'+MV[x.mv].how+'" aria-label="'+MV[x.mv].how+'">'+esc(x.how)+'</textarea>':'');
     var state=x.src?(x.mv?", "+MV[x.mv].done:""):"";
     var hit='<button type="button" class="sf-hit" data-act="mvopen" data-id="'+esc(x.id)+'" aria-haspopup="menu" aria-expanded="'+open+'" aria-label="Change '+lab+state+'"></button>';
@@ -3252,7 +3295,7 @@ function movesView(){
       (x.src?'':'<button type="button" class="sf-x" data-act="mv" data-v="del" data-id="'+esc(x.id)+'" aria-label="Remove the new step">'+ICON.x+'</button>')+'</div>';
     return '<li class="'+cls+'" data-fid="'+esc(x.id)+'"><div class="sf-card">'+top+badge+body+hit+'</div>'+(open?mvMenu(x,lab,(i%per)>=per/2):'')+'</li>';
   });
-  return key+hint+stripOpen("moves",frames.length,mx)+frames.join("")+'</ol>';
+  return hint+stripOpen("moves",frames.length,mx)+frames.join("")+'</ol>';
 }
 var MOVE_SFX={sub:"snip",shr:"shrink",amp:"grow",inv:"spark"};
 function bring(sel){ var x=sel&&$(sel,curEl); if(x&&x.scrollIntoView){ try{ x.scrollIntoView({block:"nearest"}); }catch(e){} } }
@@ -3474,7 +3517,7 @@ var SCREENS=[
 /* the framework, drawn as one path over two screens: first the two questions, then the four actions */
 {id:"plan", ch:0, night:true, center:true, noRail:true, cls:"planscreen", go:"plan",
   html:function(){
-    return '<h2 class="ask">How it works: two questions, four actions.</h2><p class="sub">'+T("This activity takes about 30 minutes.","This activity takes about 20 minutes.")+' First, two questions to pick your eye-roller.</p>'+
+    return '<h2 class="ask">How it works: two questions, four actions.</h2><p class="sub">'+T("This activity takes about 30 minutes.","This activity takes about 20 minutes.")+' First, answer two questions to pick your eye-roller.</p>'+
       planPath([1,2],false)+'<p class="grab">'+grabLine()+'</p>';
   },
   notes:["Read the two questions out loud. It sets expectations.","Ask someone to keep time, and someone to speak for the people this work affects who aren’t here."]
@@ -3583,7 +3626,7 @@ var SCREENS=[
 },
 
 /* ---------- 4 JUDGE IT ---------- */
-{id:"judge", ch:4, chap:4,
+{id:"judge", ch:4, chap:4, night:true, photo:"JudgeIt",
   html:function(){
     return stageL(head("Judge it.",(has(S.purpose)?"Now that the workflow is drawn, judge each step against its real purpose, "+own(S.purpose)+".":"Now that the workflow is drawn, look at each step through the eyes of the people who live it.")+" Does it help, or get in the way?")+
       (team()?whoList([["Lead","read each step out."],["Everyone",P("point to the face that fits.","react with the face that fits.")],["Lead","select the face most people chose."]]):""),
@@ -3608,9 +3651,9 @@ var SCREENS=[
 },
 
 /* ---------- 5 REIMAGINE IT ---------- */
-{id:"stories", ch:5, chap:5, grand:true, night:true, center:true, cls:"storyscreen",
+{id:"stories", ch:5, chap:5, grand:true, night:true, center:true, cls:"storyscreen", photo:"ReimagineIt",
   html:function(){
-    return '<h2 class="ask">Two stories, opposite endings.</h2><p class="sub"'+(has(S.eyeroll)?' data-feedback-private':'')+'>Before you change '+(has(S.eyeroll)?own(S.eyeroll,44):"yours")+', see how two organizations changed theirs.</p>'+storyHTML();
+    return '<h2 class="ask">Get inspired.</h2><p class="sub"'+(has(S.eyeroll)?' data-feedback-private':'')+'>Two stories, opposite endings. Before you change '+(has(S.eyeroll)?own(S.eyeroll,44):"yours")+', see how two organizations changed their workflows.</p>'+storyHTML();
   },
   mount:function(el){ initStory(el); },
   notes:["Press play and let it run, under two minutes. Don’t narrate over it.","On a call, check people can hear it. Share sound needs to be on.","At the end, ask which story sounds more like us, then select the group’s answer."]
@@ -3619,8 +3662,8 @@ var SCREENS=[
   html:function(){
     var h=hotFirst();
     var from=storyMove();
-    return stageL(head("Reimagine it.",(h?"Now that you’ve questioned "+own(h.t,48)+", change the work.":"Now that you know what to question, change the work.")+" Select any step, then pick one of the four moves."+(from?" You said more "+(S.story==="tesla"?"Tesla":"MLB")+", so start with "+MV[from].name+".":" Use them in any order.")),
-      (team()?timerHTML("t-moves",150,"think","Alone first. As many ideas as you can.",{stay:true})+'<p class="who1">'+P("Jot ideas alone on sticky notes. Read them out. The lead selects a step and picks a move.","Jot ideas alone. Read them out. The lead selects a step and picks a move.")+'</p>':""),
+    return stageL(head("Reimagine it.",(h?"Now that you’ve questioned "+own(h.t,48)+", change the work.":"Now that you know what to question, change the work.")+" Select any step, then pick one of the four moves."+(from?" You said more "+(S.story==="tesla"?"Tesla":"MLB")+", so "+MV[from].name+" is a good place to start, but any move works.":" Use them in any order.")),
+      (team()?timerHTML("t-moves",150,"think","Alone first. As many ideas as you can.",{stay:true})+'<p class="who1">'+P("Jot ideas alone on sticky notes. Read them out. The lead selects a step and picks a move.","Jot ideas alone. Read them out. The lead selects a step and picks a move.")+'</p>':"")+moveKey(),
       movesView(),"moves");
   },
   mount:function(el){ placeMv(el); },
@@ -3629,7 +3672,7 @@ var SCREENS=[
 },
 
 /* ---------- 6 SHARE IT ---------- */
-{id:"share", ch:6, chap:6,
+{id:"share", ch:6, chap:6, night:true, photo:"ShareIt", focusField:true,
   html:function(){
     var lead=(has(S.eyeroll)?"Now that you’ve reimagined "+own(S.eyeroll,56)+",":"Now that you have a new workflow,")+" get feedback from at least three people it affects. Then pick the smallest piece you could try next week.";
     return stageL(head("Share it.",lead),
@@ -3646,18 +3689,12 @@ var SCREENS=[
 /* ---------- FINISH ---------- */
 {id:"workshops", ch:7, night:true, center:true, cls:"pathscreen", next:"Finish",
   html:function(){
-    var ws=function(n,d,p,c){ return '<div class="ws c'+c+'"><b>'+n+'</b><span>'+d+'</span><em>'+p+'</em></div>'; };
-    return '<section class="path"><h2 class="ask">This lab is one activity. Our workshops offer the whole path.</h2><p class="sub">Wherever your teams are, from early friction to reimagination.</p><div class="phases">'+
-      '<div class="phase p1"><h4>Early friction</h4></div><div class="phase p2"><h4>Optimization</h4></div><div class="phase p3"><h4>Reimagination</h4></div>'+
-      ws("Building AI Confidence","A low-stakes, hands-on crash course in the fundamental tools and frameworks.","After one session with senior leaders, daily AI usage went from 13% to 59%.",1)+
-      ws("Communicating AI Strategy","Make sense of what AI means for roles and workflows, and leave with a communication plan.","Over 90% report improved change capability in 2 hours.",2)+
-      ws("Finding AI Use Cases","Builds on what you did today: find where value is shifting and build working AI agents.","70% arrive new to AI agents. 100% leave having built one.",3)+
-      ws("Driving AI Innovation","Human-centered innovation methods applied to real strategic challenges.","94% of workshop buyers recommend ExperiencePoint.",4)+
-      '</div><div class="contact"><a class="btn sec" href="'+LINKS.contact+'" target="_blank" rel="noopener">Contact ExperiencePoint</a></div></section>';
+    return '<section class="path"><h2 class="ask">This lab is just one activity. Our workshops offer the whole path.</h2><p class="sub">Wherever your teams are, from early friction to reimagination.</p>'+
+      '<div class="contact"><a class="btn sec" href="'+LINKS.contact+'" target="_blank" rel="noopener">Contact ExperiencePoint</a><a class="btn ghost" href="'+LINKS.training+'" target="_blank" rel="noopener">Learn more</a></div></section>';
   },
-  notes:["Point to the workshop that fits what the group just did. Then press Finish and let the change play out."]
+  notes:["Say which workshop fits what you just did. Then press Finish and let the change play out."]
 },
-{id:"finish", ch:7, night:true, cls:"finale", noNext:true, noRail:true,
+{id:"finish", ch:7, night:true, cls:"finale", photo:"End", noNext:true, noRail:true,
   /* the change plays out over the whole stage, outside the frame, so a redraw never interrupts it */
   pre:function(){ return '<div class="dawn" aria-hidden="true"><i></i></div>'+revealHTML(); },
   html:function(){
@@ -4144,6 +4181,8 @@ document.addEventListener("click",function(e){
   if(movedId&&a!=="sup"&&a!=="sdown") unmark();
   switch(a){
     case "begin": go(1); break;
+    /* the logo at the top goes back to the start; every answer stays saved */
+    case "home": if(S.at!=="cover"){ sfx("select"); jumpTo("cover"); } break;
     case "jumpch": var jc=firstOfCh(+b.getAttribute("data-v")); if(jc){ sfx("select"); jumpTo(jc); } break;
     case "who":
       var wv=b.getAttribute("data-v"); S.mode=wv==="solo"?"solo":"team"; if(wv!=="solo") S.place=wv==="team-room"?"room":"virtual"; save();
@@ -4254,7 +4293,7 @@ document.addEventListener("input",function(e){
   var ps=t.getAttribute&&t.getAttribute("data-bstep");
   if(ps){ var sid=t.getAttribute("data-id"); if(movedId&&movedId!==sid) unmark(); (getP(ps)||[]).forEach(function(x){ if(x.id===sid) x.t=t.value; }); save(); if(t.tagName==="TEXTAREA") autoGrow(t);
     /* near the limit, a quiet count of what's left */
-    var cc=t.parentNode&&t.parentNode.querySelector(".sf-cc"); if(cc){ var left=(+t.getAttribute("maxlength")||200)-t.value.length; cc.textContent=t.value.length>=170?left+" left":""; }
+    var cc=t.parentNode&&t.parentNode.querySelector(".sf-cc"); if(cc){ var left=(+t.getAttribute("maxlength")||250)-t.value.length; cc.textContent=left<=30?left+" left":""; }
     return; }
   var pw=t.getAttribute&&t.getAttribute("data-bwhy");
   if(pw){ S.frames.forEach(function(x){ if(x.id===pw) x.why=t.value; }); save(); autoGrow(t); return; }
