@@ -16,6 +16,76 @@ window.BINGO = {
   CLOSES: "2027-01-01T00:00:00-05:00",
   pollMs: 10000
 };
+/* Community card: every square keeps the EP card's text size and spacing. A moment too long for its square shows the
+   whole lines that fit and ends with "…"; hovering a square (a tap on phones) opens a small card with the full moment
+   and who shared it. Re-checks when a square's words or size change. */
+(function () {
+  function clampMoments() {
+    var spans = document.querySelectorAll('.c-cell > span:not([aria-hidden])');
+    for (var i = 0; i < spans.length; i++) {
+      var s = spans[i], c = s.parentNode;
+      var key = s.textContent + '|' + c.clientWidth + 'x' + c.clientHeight;
+      if (s.getAttribute('data-fit') === key) continue;
+      s.classList.remove('c-clamp'); s.style.removeProperty('-webkit-line-clamp');
+      if (s.clientHeight > 0) {
+        // leave a line of breathing room, like the EP card's squares: show at most one line fewer than the square holds
+        var cs = getComputedStyle(s), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
+        var room = Math.floor((c.clientHeight - parseFloat(getComputedStyle(c).paddingTop) - parseFloat(getComputedStyle(c).paddingBottom) + 1) / lh);
+        var cap = Math.max(2, room - 1), lines = Math.round(s.scrollHeight / lh);
+        if (lines > cap) { s.classList.add('c-clamp'); s.style.setProperty('-webkit-line-clamp', String(cap)); }
+      }
+      s.setAttribute('data-fit', key);
+    }
+  }
+  setInterval(clampMoments, 400);
+  window.addEventListener('resize', function () { setTimeout(clampMoments, 60); hide(); });
+
+  var pop = null, popFor = null;
+  function words(root, skip) {
+    var out = '', tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = tw.nextNode())) if (!(skip && n.parentElement.closest(skip))) out += n.nodeValue;
+    return out.replace(/\s+/g, ' ').trim();
+  }
+  function details(c) {
+    var s = c.querySelector(':scope > span:not([aria-hidden])'), who = c.querySelector('.c-who'), org = c.querySelector('.c-org');
+    return { t: s ? words(s, '.c-who') : '', n: who ? words(who, '.c-org') : '', o: org ? words(org) : '' };
+  }
+  function show(c) {
+    var d = details(c); if (!d.t) { hide(); return; }
+    if (!pop) {
+      pop = document.createElement('div'); pop.className = 'c-pop'; pop.setAttribute('role', 'tooltip');
+      pop.innerHTML = '<p class="c-pop-t"></p><p class="c-pop-n"></p><p class="c-pop-o"></p>';
+      document.body.appendChild(pop);
+    }
+    pop.querySelector('.c-pop-t').textContent = d.t;
+    pop.querySelector('.c-pop-n').textContent = d.n;
+    var o = pop.querySelector('.c-pop-o'); o.textContent = d.o; o.style.display = d.o ? '' : 'none';
+    var r = c.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    var w = Math.min(300, vw - 24); pop.style.width = w + 'px';
+    pop.classList.add('on');
+    var ph = pop.offsetHeight;
+    pop.style.left = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), vw - w - 12) + 'px';
+    pop.style.top = Math.min(Math.max(12, r.top + r.height / 2 - ph / 2), vh - ph - 12) + 'px';
+    popFor = c;
+  }
+  function hide() { if (pop) pop.classList.remove('on'); popFor = null; }
+  document.addEventListener('pointerover', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var c = e.target && e.target.closest ? e.target.closest('.c-cell') : null;
+    if (c && c !== popFor) show(c);
+  }, true);
+  document.addEventListener('pointerout', function (e) {
+    if (e.pointerType !== 'mouse' || !popFor) return;
+    var to = e.relatedTarget; if (!to || !popFor.contains(to)) hide();
+  }, true);
+  document.addEventListener('pointerup', function (e) {
+    if (e.pointerType === 'mouse') return;
+    var c = e.target && e.target.closest ? e.target.closest('.c-cell') : null;
+    if (!c || c === popFor) hide(); else show(c);
+  }, true);
+  window.addEventListener('scroll', function () { if (popFor) hide(); }, true);
+})();
+
 /* For the feedback kit and its board: which screen is showing, and how to rebuild each one. */
 (function () {
   var SECTIONS = [
@@ -105,7 +175,7 @@ a{color:#D5D9E3}a:hover{color:#FFFFFF}
 .m-desk .b-pills{flex-direction:column !important;align-items:flex-start !important;flex-wrap:nowrap !important}
 .m-card label{padding-left:0;margin-left:0;text-indent:0}
 .m-card input{display:block;margin-left:0 !important;margin-right:0 !important}
-.m-mob .scr-m{width:100% !important;height:auto !important;min-height:100vh;padding:112px 20px 50px !important}.m-mob .scr-m > div[style*="max-width: 600px"]{max-width:100% !important}.cell.c-cell,.cell.c-cell *{cursor:default !important}.cell.c-cell:hover{background:transparent !important}.cell.c-cell .c-hide{cursor:pointer !important}.cell.c-cell > span:not([aria-hidden]){max-width:100%;max-height:100%;overflow:hidden;overflow-wrap:anywhere}.m-desk .cell.c-cell > span:not([aria-hidden]){font-size:16px !important;line-height:1.22 !important}.m-mob .c-team{flex:1 1 100%;max-width:none !important}.m-dots > .deco-off{visibility:hidden !important}.m-mob .scr-m > .m-back{top:64px !important;left:20px !important}.m-mob .c-note{flex:1 1 100%;max-width:none !important;padding:0 2px}.m-mob .c-screen .b-ep{font-size:19px !important}.m-mob .c-note p:first-child{font-size:14px !important}@media (orientation: portrait){.m-mob .cx-f3{left:110px !important;width:1280px !important;flex-wrap:wrap !important;row-gap:28px}.m-mob .cx-f3 > *{white-space:nowrap}}.b-pills{flex-wrap:wrap !important;row-gap:10px}.b-pills > *{white-space:nowrap}.b-pills > .b-add{order:3}.m-mob .c-screen .b-pills > .b-add{order:0}.m-mob .c-org{display:none}
+.m-mob .scr-m{width:100% !important;height:auto !important;min-height:100vh;padding:112px 20px 50px !important}.m-mob .scr-m > div[style*="max-width: 600px"]{max-width:100% !important}.cell.c-cell,.cell.c-cell *{cursor:default !important}.cell.c-cell:hover{background:transparent !important}.cell.c-cell .c-hide{cursor:pointer !important}.cell.c-cell > span:not([aria-hidden]){max-width:100%;max-height:100%;overflow:hidden;overflow-wrap:anywhere}.m-mob .c-team{flex:1 1 100%;max-width:none !important}.m-dots > .deco-off{visibility:hidden !important}.m-mob .scr-m > .m-back{top:64px !important;left:20px !important}.m-mob .c-note{flex:1 1 100%;max-width:none !important;padding:0 2px}.m-mob .c-screen .b-ep{font-size:19px !important}.m-mob .c-note p:first-child{font-size:14px !important}@media (orientation: portrait){.m-mob .cx-f3{left:110px !important;width:1280px !important;flex-wrap:wrap !important;row-gap:28px}.m-mob .cx-f3 > *{white-space:nowrap}}.b-pills{flex-wrap:wrap !important;row-gap:10px}.b-pills > *{white-space:nowrap}.b-pills > .b-add{order:3}.m-mob .c-screen .b-pills > .b-add{order:0}
 .m-mob .b-side{width:auto !important;height:auto !important;flex-direction:row !important;flex-wrap:wrap !important;justify-content:space-between !important;align-items:flex-start !important;gap:14px !important;padding:0 12px}
 .m-mob .b-title{flex:1 1 150px;position:relative;top:22px}
 .m-mob .b-tr{font-size:19px !important}
@@ -125,6 +195,9 @@ a{color:#D5D9E3}a:hover{color:#FFFFFF}
 .m-mob .b-foot{flex:1 1 100%;margin-top:28px !important;flex-direction:row !important;flex-wrap:wrap !important;align-items:center !important;justify-content:space-between !important;gap:12px !important}
 .m-mob .b-logo{display:none !important}
 .m-mob .b-home1{display:none !important}
+.b-links{display:contents}
+.m-mob .b-pills > .b-links{display:flex;flex-direction:column;align-items:flex-start;gap:0;order:-1;margin-right:auto}
+.m-mob .b-links > .b-tocomm-m{display:inline-flex !important;font-size:13px !important}
 .m-mob .b-pills{flex:1 1 100%;width:100%;align-items:center !important;justify-content:flex-end !important}
 .m-mob .b-home2{display:inline-flex !important;order:-1;margin-right:auto !important;font-size:13px !important}
 .m-mob .b-pills > [aria-pressed]{order:2}
@@ -251,6 +324,24 @@ a{color:#D5D9E3}a:hover{color:#FFFFFF}
 .start{cursor:pointer;box-shadow:0 10px 0 #C79E00}
 .pill{cursor:pointer}
 .pill:hover{border-color:#FFFFFF !important;color:#FFFFFF !important}
+.c-hint-tap{display:none}
+@media (hover: none){.c-hint-hover{display:none}.c-hint-tap{display:inline}}
+.pill.b-add-gold:hover{background:#FFDB4D !important;border-color:#FFDB4D !important;color:#1F2A40 !important}
+/* community card: the words look exactly like the EP card's squares (same size, spacing, whole words) with the dabber stamp
+   behind them. A long moment shows a short preview ending in "…", with a line of breathing room; hovering (a tap on phones) opens a card
+   with the full moment and who shared it. The see-through dab keeps every square easy to read. */
+.c-cell{isolation:isolate}
+.c-cell > span:not([aria-hidden]){position:static !important;-webkit-hyphens:manual !important;hyphens:manual !important;overflow-wrap:break-word !important}
+.c-cell > span.c-clamp{display:-webkit-box !important;-webkit-box-orient:vertical;overflow:hidden}
+.c-cell span[aria-hidden]{z-index:-1 !important;opacity:0.38}
+.c-cell .c-who{display:none !important}
+.c-pop{position:fixed;z-index:2147483000;left:0;top:0;box-sizing:border-box;padding:14px 16px 13px;background:#FFFFFF;border-top:5px solid #FFCC00;border-radius:12px;box-shadow:0 12px 32px rgba(20,30,52,0.38);color:#293851;text-align:left;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .14s ease,transform .14s ease,visibility 0s linear .14s;pointer-events:none}
+.c-pop.on{opacity:1;visibility:visible;transform:none;transition:opacity .14s ease,transform .14s ease}
+.c-pop p{margin:0}
+.c-pop .c-pop-t{font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.32;color:#293851;overflow-wrap:break-word}
+.c-pop .c-pop-n{margin-top:10px;font-family:'Caveat',cursive;font-size:21px;font-weight:700;line-height:1.05;color:#293851}
+.c-pop .c-pop-o{margin-top:3px;font-family:'Montserrat',Arial,sans-serif;font-size:12px;font-weight:600;line-height:1.3;color:#586A90}
+@media (prefers-reduced-motion: reduce){.c-pop,.c-pop.on{transition:none}}
 .howto{cursor:pointer}
 .howto:hover{color:#FFFFFF !important}
 .howto:focus-visible{outline:3px solid #68BFBD;outline-offset:3px}
@@ -315,6 +406,7 @@ a{color:#D5D9E3}a:hover{color:#FFFFFF}
 <svg class="b-sq" aria-hidden="true" width="226" height="16" viewBox="0 0 330 20" style="display: block; margin-top: 8px"><path d="M4 12 C 30 2, 50 2, 72 11 S 116 20, 140 10 S 186 1, 210 10 S 256 19, 280 9 S 316 4, 326 9" fill="none" stroke="#FFCC00" stroke-width="5" stroke-linecap="round"></path></svg>
 <span class="b-ep" style="margin-top: 10px; font-family: 'Caveat', cursive; font-size: 27px; font-weight: 700; line-height: 1; color: #68BFBD; transform: rotate(-2deg)">EP’s 30th holiday edition</span>
 <button type="button" class="howto b-home1" onClick="{{backToStart}}" style="display: inline-flex; align-items: center; gap: 4px; min-height: 40px; margin: 12px 0 0; padding: 4px 0; background: transparent; border: 0; font-family: 'Montserrat', Arial, sans-serif; font-size: 16px; font-weight: 700; color: #D5D9E3"><svg aria-hidden="true" width="10" height="18" viewBox="7 0 10 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg><span style="text-decoration: underline; text-underline-offset: 3px">Back to home</span></button>
+<sc-if value="{{showBackToCommunity}}" hint-placeholder-val="{{ false }}"><button type="button" class="howto b-home1 b-tocomm" onClick="{{openCommunity}}" style="display: inline-flex; align-items: center; gap: 4px; min-height: 40px; margin: 0; padding: 4px 0; background: transparent; border: 0; font-family: 'Montserrat', Arial, sans-serif; font-size: 16px; font-weight: 700; color: #D5D9E3"><span style="text-decoration: underline; text-underline-offset: 3px">Back to community card</span><svg aria-hidden="true" width="10" height="18" viewBox="7 0 10 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg></button></sc-if>
 </div>
 
 <div class="b-prog" style="position: relative; margin-top: 40px">
@@ -333,9 +425,9 @@ a{color:#D5D9E3}a:hover{color:#FFFFFF}
 
 <div class="b-foot" style="display: flex; flex-direction: column; gap: 22px">
 <div class="b-pills" style="display: flex; flex-wrap: nowrap; gap: 8px">
-<button type="button" class="howto b-home2" onClick="{{backToStart}}" style="display: none; align-items: center; gap: 4px; min-height: 36px; margin: 0 4px 0 0; padding: 4px 0; background: transparent; border: 0; font-family: 'Montserrat', Arial, sans-serif; font-size: 14px; font-weight: 700; color: #D5D9E3"><svg aria-hidden="true" width="10" height="18" viewBox="7 0 10 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg><span style="text-decoration: underline; text-underline-offset: 3px">Back to home</span></button>
+<div class="b-links"><button type="button" class="howto b-home2" onClick="{{backToStart}}" style="display: none; align-items: center; gap: 4px; min-height: 36px; margin: 0 4px 0 0; padding: 4px 0; background: transparent; border: 0; font-family: 'Montserrat', Arial, sans-serif; font-size: 14px; font-weight: 700; color: #D5D9E3"><svg aria-hidden="true" width="10" height="18" viewBox="7 0 10 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg><span style="text-decoration: underline; text-underline-offset: 3px">Back to home</span></button><sc-if value="{{showBackToCommunity}}" hint-placeholder-val="{{ false }}"><button type="button" class="howto b-tocomm-m" onClick="{{openCommunity}}" style="display: none; align-items: center; gap: 4px; min-height: 36px; margin: 0; padding: 4px 0; background: transparent; border: 0; font-family: 'Montserrat', Arial, sans-serif; font-size: 13px; font-weight: 700; color: #D5D9E3"><span style="text-decoration: underline; text-underline-offset: 3px">Back to community card</span><svg aria-hidden="true" width="10" height="18" viewBox="7 0 10 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg></button></sc-if></div>
 <button type="button" class="pill" onClick="{{toggleSound}}" aria-pressed="{{soundOn}}" style="display: inline-flex; align-items: center; gap: 7px; min-height: 36px; margin: 0; padding: 6px 12px; background: transparent; border: 1.5px solid rgba(213,217,227,0.35); border-radius: 999px; font-family: 'Montserrat', Arial, sans-serif; font-size: 13px; font-weight: 700; color: #D5D9E3"><sc-if value="{{soundOn}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>Sound on</sc-if><sc-if value="{{soundOff}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"></path><path d="M22 9l-6 6"></path><path d="M16 9l6 6"></path></svg>Sound off</sc-if></button>
-<sc-if value="{{showWipe}}" hint-placeholder-val="{{ false }}"><button type="button" class="pill" onClick="{{wipe}}" style="display: inline-flex; align-items: center; gap: 7px; min-height: 36px; margin: 0; padding: 6px 12px; background: transparent; border: 1.5px solid rgba(213,217,227,0.35); border-radius: 999px; font-family: 'Montserrat', Arial, sans-serif; font-size: 13px; font-weight: 700; color: #D5D9E3"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h10"></path><path d="M5.6 15.4 14.8 6.2a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L11 20H7.4l-1.8-1.8a2 2 0 0 1 0-2.8Z"></path><path d="m10 11 5 5"></path></svg>Wipe the card</button></sc-if><button type="button" class="pill b-add" onClick="{{openMoment}}" style="display: inline-flex; align-items: center; gap: 7px; min-height: 36px; margin: 0; padding: 6px 12px; background: transparent; border: 1.5px solid #FFCC00; border-radius: 999px; font-family: 'Montserrat', Arial, sans-serif; font-size: 13px; font-weight: 700; color: #FFCC00; white-space: nowrap"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>Add your moment</button>
+<sc-if value="{{showWipe}}" hint-placeholder-val="{{ false }}"><button type="button" class="pill" onClick="{{wipe}}" style="display: inline-flex; align-items: center; gap: 7px; min-height: 36px; margin: 0; padding: 6px 12px; background: transparent; border: 1.5px solid rgba(213,217,227,0.35); border-radius: 999px; font-family: 'Montserrat', Arial, sans-serif; font-size: 13px; font-weight: 700; color: #D5D9E3"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h10"></path><path d="M5.6 15.4 14.8 6.2a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L11 20H7.4l-1.8-1.8a2 2 0 0 1 0-2.8Z"></path><path d="m10 11 5 5"></path></svg>Wipe the card</button></sc-if><button type="button" class="pill b-add b-add-gold" onClick="{{openMoment}}" style="display: inline-flex; align-items: center; gap: 7px; min-height: 36px; margin: 0; padding: 6px 14px; background: #FFCC00; border: 1.5px solid #FFCC00; border-radius: 999px; font-family: 'Montserrat', Arial, sans-serif; font-size: 13px; font-weight: 800; color: #293851; white-space: nowrap"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>Add your moment</button>
 </div>
 <img src="assets/438e478adf8c64c7397e797da6386290.png" alt="ExperiencePoint" class="b-logo" style="display: block; width: 196px; height: auto">
 </div>
@@ -472,7 +564,7 @@ a{color:#D5D9E3}a:hover{color:#FFFFFF}
 <img src="assets/438e478adf8c64c7397e797da6386290.png" alt="ExperiencePoint" class="b-logo2" style="display: none; width: 130px; height: auto">
 </div></sc-if>
 
-<sc-if value="{{showMoment}}" hint-placeholder-val="{{ false }}"><div class="screen scr-m" style="position: relative; z-index: 2; width: 1500px; height: 1150px; box-sizing: border-box; padding: 100px 80px 70px; display: flex; flex-direction: column; align-items: center; text-align: center; overflow-y: auto"><button type="button" class="m-back" onClick="{{closeMoment}}" style="position: absolute; left: 60px; top: 124px; display: inline-flex; align-items: center; gap: 6px; min-height: 0; margin: 0; padding: 0; background: transparent; border: 0; font-family: 'Montserrat', Arial, sans-serif; font-size: 15px; font-weight: 700; color: #D5D9E3; cursor: pointer">← <span style="text-decoration: underline; text-underline-offset: 3px">Back to EP’s Card</span></button><span class="w-tr" style="font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -0.01em">Workshop</span><h1 class="w-h1" style="margin: 0; font-size: 104px; font-weight: 800; line-height: 0.92; letter-spacing: 0; text-shadow: 7px 7px 0 {{orange}}">BINGO</h1><svg class="w-sq" aria-hidden="true" width="300" height="20" viewBox="0 0 330 20" style="display: block; margin-top: 4px"><path d="M4 12 C 30 2, 50 2, 72 11 S 116 20, 140 10 S 186 1, 210 10 S 256 19, 280 9 S 316 4, 326 9" fill="none" stroke="#FFCC00" stroke-width="5" stroke-linecap="round"></path></svg><span class="w-ep" style="margin-top: 10px; font-family: 'Caveat', cursive; font-size: 28px; font-weight: 700; line-height: 1; color: #68BFBD; transform: rotate(-2deg)">EP’s 30th holiday edition</span><p style="margin: 16px 0 0; max-width: 700px; font-family: 'Montserrat', Arial, sans-serif; font-size: 19px; font-weight: 600; line-height: 1.4; color: #D5D9E3">Thought of something we missed? Add your moment to our community card below and explore others, too.</p><div class="m-card" style="margin-top: 26px; width: 100%; max-width: 600px; box-sizing: border-box; padding: 32px 34px 28px; background: #FFFFFF; border: 4px solid #293851; border-radius: 8px; box-shadow: 10px 10px 0 {{orange}}; text-align: left; color: #293851"><h2 style="margin: 0 0 16px; font-family: 'Montserrat', Arial, sans-serif; font-size: 22px; font-weight: 800">Share your own relatable workshop moment!</h2><label style="display:block;font-family:'Montserrat',Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#586A90;margin:0 0 6px">Your workshop moment</label><input type="text" aria-label="Your workshop moment" value="{{momentDraft}}" onChange="{{onMomentDraft}}" maxlength="60" placeholder="Chasing IT for my laptop charger" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #D5D9E3;border-radius:8px;font-family:'Montserrat',Arial,sans-serif;font-size:15px;font-weight:600;color:#293851"><div style="font-family:'Montserrat',Arial,sans-serif;font-size:12px;color:#9AA4B8;font-weight:700;margin-top:6px;text-align:right">{{momentCount}}/60</div><label style="display:block;font-family:'Montserrat',Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#586A90;margin:14px 0 6px">Full name</label><input type="text" aria-label="Full name" value="{{momentName}}" onChange="{{onMomentName}}" maxlength="60" placeholder="Jane Smith" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #D5D9E3;border-radius:8px;font-family:'Montserrat',Arial,sans-serif;font-size:15px;font-weight:600;color:#293851"><label style="display:block;font-family:'Montserrat',Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#586A90;margin:14px 0 6px">Organization</label><input type="text" aria-label="Organization" value="{{momentOrg}}" onChange="{{onMomentOrg}}" maxlength="60" placeholder="Acme Corp" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #D5D9E3;border-radius:8px;font-family:'Montserrat',Arial,sans-serif;font-size:15px;font-weight:600;color:#293851"><sc-if value="{{showMomentErr}}" hint-placeholder-val="{{ false }}"><div style="margin-top:10px;padding:10px 12px;background:#FDECEA;border:1.5px solid #E8998E;border-radius:8px;color:#B3261E;font-family:'Montserrat',Arial,sans-serif;font-size:13px;font-weight:700">{{momentErr}}</div></sc-if><button type="button" onClick="{{addMoment}}" disabled="{{momentSending}}" style="display:block;margin:16px auto 0;min-height:46px;padding:12px 26px;background:#293851;color:#fff;border:0;border-radius:999px;font-family:'Montserrat',Arial,sans-serif;font-size:15px;font-weight:700;cursor:pointer"><sc-if value="{{momentIdle}}" hint-placeholder-val="{{ true }}">Add to card</sc-if><sc-if value="{{momentSending}}" hint-placeholder-val="{{ false }}">Adding…</sc-if></button><p style="margin:14px 0 0;font-family:'Montserrat',Arial,sans-serif;font-size:12px;line-height:1.5;color:#6B7690">By adding your moment, you’re giving ExperiencePoint permission to share your submission on social media or other marketing channels.</p></div><button type="button" class="c-see" onClick="{{openCommunity}}" style="display: inline-flex; align-items: center; gap: 10px; min-height: 56px; margin: 40px 0 0; padding: 14px 32px; background: transparent; border: 2px solid #FFCC00; border-radius: 999px; font-family: 'Montserrat', Arial, sans-serif; font-size: 18px; font-weight: 700; color: #FFCC00; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>See the live community card</button></div></sc-if><sc-if value="{{showCommunity}}" hint-placeholder-val="{{ false }}"><div class="screen scr-b c-screen" style="position: relative; z-index: 2; width: 1500px; height: 1150px; box-sizing: border-box; padding: 106px 0 0; display: flex; justify-content: center; align-items: flex-start; gap: 44px">
+<sc-if value="{{showMoment}}" hint-placeholder-val="{{ false }}"><div class="screen scr-m" style="position: relative; z-index: 2; width: 1500px; height: 1150px; box-sizing: border-box; padding: 100px 80px 70px; display: flex; flex-direction: column; align-items: center; text-align: center; overflow-y: auto"><button type="button" class="m-back" onClick="{{closeMoment}}" style="position: absolute; left: 60px; top: 124px; display: inline-flex; align-items: center; gap: 6px; min-height: 0; margin: 0; padding: 0; background: transparent; border: 0; font-family: 'Montserrat', Arial, sans-serif; font-size: 15px; font-weight: 700; color: #D5D9E3; cursor: pointer">← <span style="text-decoration: underline; text-underline-offset: 3px">Back to EP’s Card</span></button><span class="w-tr" style="font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -0.01em">Workshop</span><h1 class="w-h1" style="margin: 0; font-size: 104px; font-weight: 800; line-height: 0.92; letter-spacing: 0; text-shadow: 7px 7px 0 {{orange}}">BINGO</h1><svg class="w-sq" aria-hidden="true" width="300" height="20" viewBox="0 0 330 20" style="display: block; margin-top: 4px"><path d="M4 12 C 30 2, 50 2, 72 11 S 116 20, 140 10 S 186 1, 210 10 S 256 19, 280 9 S 316 4, 326 9" fill="none" stroke="#FFCC00" stroke-width="5" stroke-linecap="round"></path></svg><span class="w-ep" style="margin-top: 10px; font-family: 'Caveat', cursive; font-size: 28px; font-weight: 700; line-height: 1; color: #68BFBD; transform: rotate(-2deg)">EP’s 30th holiday edition</span><p style="margin: 16px 0 0; max-width: 700px; font-family: 'Montserrat', Arial, sans-serif; font-size: 19px; font-weight: 600; line-height: 1.4; color: #D5D9E3">Thought of something we missed? Add your moment to our community card below and explore others, too.</p><div class="m-card" style="margin-top: 26px; width: 100%; max-width: 600px; box-sizing: border-box; padding: 32px 34px 28px; background: #FFFFFF; border: 4px solid #293851; border-radius: 8px; box-shadow: 10px 10px 0 {{orange}}; text-align: left; color: #293851"><h2 style="margin: 0 0 16px; font-family: 'Montserrat', Arial, sans-serif; font-size: 22px; font-weight: 800">Share your own relatable workshop moment!</h2><label style="display:block;font-family:'Montserrat',Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#586A90;margin:0 0 6px">Your workshop moment</label><input type="text" aria-label="Your workshop moment" value="{{momentDraft}}" onChange="{{onMomentDraft}}" maxlength="100" placeholder="Chasing IT for my laptop charger" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #D5D9E3;border-radius:8px;font-family:'Montserrat',Arial,sans-serif;font-size:15px;font-weight:600;color:#293851"><div style="font-family:'Montserrat',Arial,sans-serif;font-size:12px;color:#9AA4B8;font-weight:700;margin-top:6px;text-align:right">{{momentCount}}/100</div><label style="display:block;font-family:'Montserrat',Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#586A90;margin:14px 0 6px">Name</label><input type="text" aria-label="Name" value="{{momentName}}" onChange="{{onMomentName}}" maxlength="60" placeholder="Jane Smith" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #D5D9E3;border-radius:8px;font-family:'Montserrat',Arial,sans-serif;font-size:15px;font-weight:600;color:#293851"><label style="display:block;font-family:'Montserrat',Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#586A90;margin:14px 0 6px">Organization</label><input type="text" aria-label="Organization" value="{{momentOrg}}" onChange="{{onMomentOrg}}" maxlength="60" placeholder="Acme Corp" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #D5D9E3;border-radius:8px;font-family:'Montserrat',Arial,sans-serif;font-size:15px;font-weight:600;color:#293851"><sc-if value="{{showMomentErr}}" hint-placeholder-val="{{ false }}"><div style="margin-top:10px;padding:10px 12px;background:#FDECEA;border:1.5px solid #E8998E;border-radius:8px;color:#B3261E;font-family:'Montserrat',Arial,sans-serif;font-size:13px;font-weight:700">{{momentErr}}</div></sc-if><button type="button" onClick="{{addMoment}}" disabled="{{momentSending}}" style="display:block;margin:16px auto 0;min-height:46px;padding:12px 26px;background:#293851;color:#fff;border:0;border-radius:999px;font-family:'Montserrat',Arial,sans-serif;font-size:15px;font-weight:700;cursor:pointer"><sc-if value="{{momentIdle}}" hint-placeholder-val="{{ true }}">Add to card</sc-if><sc-if value="{{momentSending}}" hint-placeholder-val="{{ false }}">Adding…</sc-if></button><p style="margin:14px 0 0;font-family:'Montserrat',Arial,sans-serif;font-size:12px;line-height:1.5;color:#6B7690">By adding your moment, you’re giving ExperiencePoint permission to share your submission on social media or other marketing channels.</p></div><button type="button" class="c-see" onClick="{{openCommunity}}" style="display: inline-flex; align-items: center; gap: 10px; min-height: 56px; margin: 40px 0 0; padding: 14px 32px; background: transparent; border: 2px solid #FFCC00; border-radius: 999px; font-family: 'Montserrat', Arial, sans-serif; font-size: 18px; font-weight: 700; color: #FFCC00; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>See the live community card</button></div></sc-if><sc-if value="{{showCommunity}}" hint-placeholder-val="{{ false }}"><div class="screen scr-b c-screen" style="position: relative; z-index: 2; width: 1500px; height: 1150px; box-sizing: border-box; padding: 106px 0 0; display: flex; justify-content: center; align-items: flex-start; gap: 44px">
 
 <div class="b-side" style="width: 256px; height: 980px; flex: none; display: flex; flex-direction: column; justify-content: space-between">
 <div class="b-title" style="display: flex; flex-direction: column; align-items: flex-start">
@@ -497,11 +589,11 @@ a{color:#D5D9E3}a:hover{color:#FFFFFF}
 </div>
 
 <div class="b-foot" style="display: flex; flex-direction: column; gap: 22px">
-<div class="c-note" style="display: flex; flex-direction: column; gap: 6px; max-width: 256px"><p style="margin: 0; font-family: 'Montserrat', Arial, sans-serif; font-size: 15px; font-weight: 600; line-height: 1.4; color: #D5D9E3">This card is live. It fills in as more people add their stories.</p></div>
+<div class="c-note" style="display: flex; flex-direction: column; gap: 6px; max-width: 256px"><p style="margin: 0; font-family: 'Montserrat', Arial, sans-serif; font-size: 15px; font-weight: 600; line-height: 1.4; color: #D5D9E3">This card is live. It fills in as more people add their stories. <span class="c-hint-hover">Hover over a square to read the full moment and who shared it.</span><span class="c-hint-tap">Tap a square to read the full moment and who shared it.</span></p></div>
 <sc-if value="{{cMulti}}" hint-placeholder-val="{{ false }}"><div class="c-pager" style="display: flex; align-items: center; gap: 12px"><button type="button" aria-label="Previous card" onClick="{{cPrev}}" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: 0; padding: 0; background: transparent; border: 1.5px solid rgba(213,217,227,0.6); border-radius: 999px; color: #FFFFFF; cursor: pointer; opacity: {{cPrevOp}}"><svg aria-hidden="true" width="10" height="18" viewBox="7 0 10 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></button><span aria-live="polite" style="font-family: 'Montserrat', Arial, sans-serif; font-size: 15px; font-weight: 700; color: #FFFFFF">{{cCardLabel}}</span><button type="button" aria-label="Next card" onClick="{{cNext}}" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: 0; padding: 0; background: transparent; border: 1.5px solid rgba(213,217,227,0.6); border-radius: 999px; color: #FFFFFF; cursor: pointer; opacity: {{cNextOp}}"><svg aria-hidden="true" width="10" height="18" viewBox="7 0 10 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg></button></div></sc-if>
 <div class="b-pills" style="display: flex; flex-wrap: nowrap; gap: 8px">
 <button type="button" class="howto b-home2" onClick="{{backToCard}}" style="display: none; align-items: center; gap: 4px; min-height: 36px; margin: 0 4px 0 0; padding: 4px 0; background: transparent; border: 0; font-family: 'Montserrat', Arial, sans-serif; font-size: 14px; font-weight: 700; color: #D5D9E3"><svg aria-hidden="true" width="10" height="18" viewBox="7 0 10 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg><span style="text-decoration: underline; text-underline-offset: 3px">Back to EP’s Card</span></button>
-<button type="button" class="pill b-add" onClick="{{backToMoment}}" style="display: inline-flex; align-items: center; gap: 7px; min-height: 36px; margin: 0; padding: 6px 12px; background: transparent; border: 1.5px solid #FFCC00; border-radius: 999px; font-family: 'Montserrat', Arial, sans-serif; font-size: 13px; font-weight: 700; color: #FFCC00; white-space: nowrap"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg><sc-if value="{{communityHasNew}}" hint-placeholder-val="{{ true }}">Add another moment</sc-if><sc-if value="{{communityNoNew}}" hint-placeholder-val="{{ false }}">Add your moment</sc-if></button>
+<button type="button" class="pill b-add b-add-gold" onClick="{{backToMoment}}" style="display: inline-flex; align-items: center; gap: 7px; min-height: 36px; margin: 0; padding: 6px 14px; background: #FFCC00; border: 1.5px solid #FFCC00; border-radius: 999px; font-family: 'Montserrat', Arial, sans-serif; font-size: 13px; font-weight: 800; color: #293851; white-space: nowrap"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg><sc-if value="{{communityHasNew}}" hint-placeholder-val="{{ true }}">Add another moment</sc-if><sc-if value="{{communityNoNew}}" hint-placeholder-val="{{ false }}">Add your moment</sc-if></button>
 </div>
 <img src="assets/438e478adf8c64c7397e797da6386290.png" alt="ExperiencePoint" class="b-logo" style="display: block; width: 196px; height: auto">
 </div>
@@ -1199,6 +1291,16 @@ class Component extends DCLogic {
     const n = st.cCard == null ? cards - 1 : Math.min(Math.max(0, st.cCard), cards - 1);
     return { items: all.slice(n * 29, n * 29 + 29), n: n, cards: cards };
   }
+  // "Back to community card" on the EP card shows once this visitor has opened the community card (remembered in this browser)
+  seenCommunityBefore() {
+    if (this.seenC === undefined) { try { this.seenC = localStorage.getItem('bingo-seen-community-' + ((window.BINGO || {}).CODE || '')) === '1'; } catch (e) { this.seenC = false; } }
+    return this.seenC;
+  }
+  markSeenCommunity() {
+    this.seenC = true;
+    try { localStorage.setItem('bingo-seen-community-' + ((window.BINGO || {}).CODE || ''), '1'); } catch (e) {}
+    if (!(this.state || {}).seenCommunity) this.setState({ seenCommunity: true });
+  }
   momentsClosed() {
     try { const c = Date.parse((window.BINGO || {}).CLOSES || ''); return !isNaN(c) && Date.now() >= c; } catch (e) { return false; }
   }
@@ -1280,13 +1382,13 @@ class Component extends DCLogic {
       const words = text.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/);
       return BLOCKLIST.some((w) => words.includes(w));
     };
-    const t = (st.momentDraft || '').trim().slice(0, 60);
+    const t = (st.momentDraft || '').trim().slice(0, 100);
     const who = (st.momentName || '').trim().slice(0, 60);
     const org = (st.momentOrg || '').trim().slice(0, 60);
     const live = this.liveOn();
     const submitted = live ? this.mine().length : (st.momentSubmitted || 0);
     if (!t) { this.setState({ momentErr: 'Add a moment first.' }); return; }
-    if (!who) { this.setState({ momentErr: 'Your full name is required.' }); return; }
+    if (!who) { this.setState({ momentErr: 'Your name is required.' }); return; }
     if (!org) { this.setState({ momentErr: 'Your organization is required.' }); return; }
     if (submitted >= CAP) { this.setState({ momentErr: 'You’ve added ' + CAP + ' moments already. Thanks for sharing!' }); return; }
     if (LINK_RE.test(t) || LINK_RE.test(who) || LINK_RE.test(org)) { this.setState({ momentErr: 'Links aren’t allowed. Take it out and try again.' }); return; }
@@ -1300,7 +1402,7 @@ class Component extends DCLogic {
       const items = (st.communityItems || []).slice();
       items.push({ text: t, who: shortName, org: org, isNew: true });
       toCard();
-      this.setState({ communityItems: items, momentSubmitted: submitted + 1, momentDraft: '', momentName: '', momentOrg: '', momentErr: '', moment: false, community: true, cCard: null });
+      this.setState({ communityItems: items, momentSubmitted: submitted + 1, momentDraft: '', momentName: '', momentOrg: '', momentErr: '', moment: false, community: true, cCard: null, seenCommunity: true }); this.markSeenCommunity();
       return;
     }
     const abc = 'abcdefghijkmnpqrstuvwxyz23456789';
@@ -1314,7 +1416,7 @@ class Component extends DCLogic {
         if (r.status === 200 && r.data.ok) {
           this.addMine(id);
           toCard();
-          this.setState({ momentSending: false, momentDraft: '', momentName: '', momentOrg: '', momentErr: '', moment: false, community: true, cCard: null });
+          this.markSeenCommunity(); this.setState({ momentSending: false, momentDraft: '', momentName: '', momentOrg: '', momentErr: '', moment: false, community: true, cCard: null });
           this.loadCommunity();
         } else if (r.status === 401) {
           this.setState({ momentSending: false, momentErr: 'We couldn’t add your moment just now. Try again in a minute.' });
@@ -1424,7 +1526,8 @@ class Component extends DCLogic {
       showCommunity: !!st.community,
       openMoment: () => { clearTimeout(this.timer); try { window.scrollTo(0, 0); document.querySelectorAll('.m-mob').forEach((el) => { el.scrollLeft = 0; }); } catch (e) {} this.setState({ moment: true, community: false, momentErr: this.momentsClosed() ? 'The community card closed to new moments on December 31. Thanks to everyone who added one!' : '', celebrate: null, pendingStory: null, shareOpen: false, nudge: false }); },
       closeMoment: () => { try { window.scrollTo(0, 0); document.querySelectorAll('.m-mob').forEach((el) => { el.scrollLeft = 0; }); } catch (e) {} this.setState({ moment: false }); },
-      openCommunity: () => { try { window.scrollTo(0, 0); document.querySelectorAll('.m-mob').forEach((el) => { el.scrollLeft = 0; }); } catch (e) {} this.setState({ moment: false, community: true, momentErr: '' }); },
+      openCommunity: () => { try { window.scrollTo(0, 0); document.querySelectorAll('.m-mob').forEach((el) => { el.scrollLeft = 0; }); } catch (e) {} this.markSeenCommunity(); this.setState({ moment: false, community: true, momentErr: '' }); },
+      showBackToCommunity: !!st.seenCommunity || this.seenCommunityBefore(),
       backToMoment: () => { try { window.scrollTo(0, 0); document.querySelectorAll('.m-mob').forEach((el) => { el.scrollLeft = 0; }); } catch (e) {} this.setState({ community: false, moment: true, momentErr: '' }); },
       momentDraft: st.momentDraft || '',
       momentName: st.momentName || '',
@@ -1449,35 +1552,35 @@ class Component extends DCLogic {
       teamButton: st.teamBusy ? 'Checking\u2026' : 'Unlock',
       teamMsg: st.teamMsg || '',
       showTeamMsg: !!st.teamMsg,
-      c0Text: (cPage[0]||{}).text || '', c0Who: cPage[0] ? '\u2014 ' + cPage[0].who : '', c0Org: (cPage[0]||{}).org ? ', ' + cPage[0].org : '', c0On: !!cPage[0], c0HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[0], c0Hide: () => this.hideMoment(0),
-      c1Text: (cPage[1]||{}).text || '', c1Who: cPage[1] ? '\u2014 ' + cPage[1].who : '', c1Org: (cPage[1]||{}).org ? ', ' + cPage[1].org : '', c1On: !!cPage[1], c1HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[1], c1Hide: () => this.hideMoment(1),
-      c2Text: (cPage[2]||{}).text || '', c2Who: cPage[2] ? '\u2014 ' + cPage[2].who : '', c2Org: (cPage[2]||{}).org ? ', ' + cPage[2].org : '', c2On: !!cPage[2], c2HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[2], c2Hide: () => this.hideMoment(2),
-      c3Text: (cPage[3]||{}).text || '', c3Who: cPage[3] ? '\u2014 ' + cPage[3].who : '', c3Org: (cPage[3]||{}).org ? ', ' + cPage[3].org : '', c3On: !!cPage[3], c3HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[3], c3Hide: () => this.hideMoment(3),
-      c4Text: (cPage[4]||{}).text || '', c4Who: cPage[4] ? '\u2014 ' + cPage[4].who : '', c4Org: (cPage[4]||{}).org ? ', ' + cPage[4].org : '', c4On: !!cPage[4], c4HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[4], c4Hide: () => this.hideMoment(4),
-      c5Text: (cPage[5]||{}).text || '', c5Who: cPage[5] ? '\u2014 ' + cPage[5].who : '', c5Org: (cPage[5]||{}).org ? ', ' + cPage[5].org : '', c5On: !!cPage[5], c5HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[5], c5Hide: () => this.hideMoment(5),
-      c6Text: (cPage[6]||{}).text || '', c6Who: cPage[6] ? '\u2014 ' + cPage[6].who : '', c6Org: (cPage[6]||{}).org ? ', ' + cPage[6].org : '', c6On: !!cPage[6], c6HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[6], c6Hide: () => this.hideMoment(6),
-      c7Text: (cPage[7]||{}).text || '', c7Who: cPage[7] ? '\u2014 ' + cPage[7].who : '', c7Org: (cPage[7]||{}).org ? ', ' + cPage[7].org : '', c7On: !!cPage[7], c7HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[7], c7Hide: () => this.hideMoment(7),
-      c8Text: (cPage[8]||{}).text || '', c8Who: cPage[8] ? '\u2014 ' + cPage[8].who : '', c8Org: (cPage[8]||{}).org ? ', ' + cPage[8].org : '', c8On: !!cPage[8], c8HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[8], c8Hide: () => this.hideMoment(8),
-      c9Text: (cPage[9]||{}).text || '', c9Who: cPage[9] ? '\u2014 ' + cPage[9].who : '', c9Org: (cPage[9]||{}).org ? ', ' + cPage[9].org : '', c9On: !!cPage[9], c9HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[9], c9Hide: () => this.hideMoment(9),
-      c10Text: (cPage[10]||{}).text || '', c10Who: cPage[10] ? '\u2014 ' + cPage[10].who : '', c10Org: (cPage[10]||{}).org ? ', ' + cPage[10].org : '', c10On: !!cPage[10], c10HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[10], c10Hide: () => this.hideMoment(10),
-      c11Text: (cPage[11]||{}).text || '', c11Who: cPage[11] ? '\u2014 ' + cPage[11].who : '', c11Org: (cPage[11]||{}).org ? ', ' + cPage[11].org : '', c11On: !!cPage[11], c11HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[11], c11Hide: () => this.hideMoment(11),
-      c12Text: (cPage[12]||{}).text || '', c12Who: cPage[12] ? '\u2014 ' + cPage[12].who : '', c12Org: (cPage[12]||{}).org ? ', ' + cPage[12].org : '', c12On: !!cPage[12], c12HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[12], c12Hide: () => this.hideMoment(12),
-      c13Text: (cPage[13]||{}).text || '', c13Who: cPage[13] ? '\u2014 ' + cPage[13].who : '', c13Org: (cPage[13]||{}).org ? ', ' + cPage[13].org : '', c13On: !!cPage[13], c13HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[13], c13Hide: () => this.hideMoment(13),
-      c14Text: (cPage[14]||{}).text || '', c14Who: cPage[14] ? '\u2014 ' + cPage[14].who : '', c14Org: (cPage[14]||{}).org ? ', ' + cPage[14].org : '', c14On: !!cPage[14], c14HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[14], c14Hide: () => this.hideMoment(14),
-      c15Text: (cPage[15]||{}).text || '', c15Who: cPage[15] ? '\u2014 ' + cPage[15].who : '', c15Org: (cPage[15]||{}).org ? ', ' + cPage[15].org : '', c15On: !!cPage[15], c15HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[15], c15Hide: () => this.hideMoment(15),
-      c16Text: (cPage[16]||{}).text || '', c16Who: cPage[16] ? '\u2014 ' + cPage[16].who : '', c16Org: (cPage[16]||{}).org ? ', ' + cPage[16].org : '', c16On: !!cPage[16], c16HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[16], c16Hide: () => this.hideMoment(16),
-      c17Text: (cPage[17]||{}).text || '', c17Who: cPage[17] ? '\u2014 ' + cPage[17].who : '', c17Org: (cPage[17]||{}).org ? ', ' + cPage[17].org : '', c17On: !!cPage[17], c17HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[17], c17Hide: () => this.hideMoment(17),
-      c18Text: (cPage[18]||{}).text || '', c18Who: cPage[18] ? '\u2014 ' + cPage[18].who : '', c18Org: (cPage[18]||{}).org ? ', ' + cPage[18].org : '', c18On: !!cPage[18], c18HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[18], c18Hide: () => this.hideMoment(18),
-      c19Text: (cPage[19]||{}).text || '', c19Who: cPage[19] ? '\u2014 ' + cPage[19].who : '', c19Org: (cPage[19]||{}).org ? ', ' + cPage[19].org : '', c19On: !!cPage[19], c19HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[19], c19Hide: () => this.hideMoment(19),
-      c20Text: (cPage[20]||{}).text || '', c20Who: cPage[20] ? '\u2014 ' + cPage[20].who : '', c20Org: (cPage[20]||{}).org ? ', ' + cPage[20].org : '', c20On: !!cPage[20], c20HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[20], c20Hide: () => this.hideMoment(20),
-      c21Text: (cPage[21]||{}).text || '', c21Who: cPage[21] ? '\u2014 ' + cPage[21].who : '', c21Org: (cPage[21]||{}).org ? ', ' + cPage[21].org : '', c21On: !!cPage[21], c21HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[21], c21Hide: () => this.hideMoment(21),
-      c22Text: (cPage[22]||{}).text || '', c22Who: cPage[22] ? '\u2014 ' + cPage[22].who : '', c22Org: (cPage[22]||{}).org ? ', ' + cPage[22].org : '', c22On: !!cPage[22], c22HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[22], c22Hide: () => this.hideMoment(22),
-      c23Text: (cPage[23]||{}).text || '', c23Who: cPage[23] ? '\u2014 ' + cPage[23].who : '', c23Org: (cPage[23]||{}).org ? ', ' + cPage[23].org : '', c23On: !!cPage[23], c23HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[23], c23Hide: () => this.hideMoment(23),
-      c24Text: (cPage[24]||{}).text || '', c24Who: cPage[24] ? '\u2014 ' + cPage[24].who : '', c24Org: (cPage[24]||{}).org ? ', ' + cPage[24].org : '', c24On: !!cPage[24], c24HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[24], c24Hide: () => this.hideMoment(24),
-      c25Text: (cPage[25]||{}).text || '', c25Who: cPage[25] ? '\u2014 ' + cPage[25].who : '', c25Org: (cPage[25]||{}).org ? ', ' + cPage[25].org : '', c25On: !!cPage[25], c25HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[25], c25Hide: () => this.hideMoment(25),
-      c26Text: (cPage[26]||{}).text || '', c26Who: cPage[26] ? '\u2014 ' + cPage[26].who : '', c26Org: (cPage[26]||{}).org ? ', ' + cPage[26].org : '', c26On: !!cPage[26], c26HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[26], c26Hide: () => this.hideMoment(26),
-      c27Text: (cPage[27]||{}).text || '', c27Who: cPage[27] ? '\u2014 ' + cPage[27].who : '', c27Org: (cPage[27]||{}).org ? ', ' + cPage[27].org : '', c27On: !!cPage[27], c27HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[27], c27Hide: () => this.hideMoment(27),
-      c28Text: (cPage[28]||{}).text || '', c28Who: cPage[28] ? '\u2014 ' + cPage[28].who : '', c28Org: (cPage[28]||{}).org ? ', ' + cPage[28].org : '', c28On: !!cPage[28], c28HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[28], c28Hide: () => this.hideMoment(28),
+      c0Text: (cPage[0]||{}).text || '', c0Who: cPage[0] ? cPage[0].who : '', c0Org: (cPage[0]||{}).org ? cPage[0].org : '', c0On: !!cPage[0], c0HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[0], c0Hide: () => this.hideMoment(0),
+      c1Text: (cPage[1]||{}).text || '', c1Who: cPage[1] ? cPage[1].who : '', c1Org: (cPage[1]||{}).org ? cPage[1].org : '', c1On: !!cPage[1], c1HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[1], c1Hide: () => this.hideMoment(1),
+      c2Text: (cPage[2]||{}).text || '', c2Who: cPage[2] ? cPage[2].who : '', c2Org: (cPage[2]||{}).org ? cPage[2].org : '', c2On: !!cPage[2], c2HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[2], c2Hide: () => this.hideMoment(2),
+      c3Text: (cPage[3]||{}).text || '', c3Who: cPage[3] ? cPage[3].who : '', c3Org: (cPage[3]||{}).org ? cPage[3].org : '', c3On: !!cPage[3], c3HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[3], c3Hide: () => this.hideMoment(3),
+      c4Text: (cPage[4]||{}).text || '', c4Who: cPage[4] ? cPage[4].who : '', c4Org: (cPage[4]||{}).org ? cPage[4].org : '', c4On: !!cPage[4], c4HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[4], c4Hide: () => this.hideMoment(4),
+      c5Text: (cPage[5]||{}).text || '', c5Who: cPage[5] ? cPage[5].who : '', c5Org: (cPage[5]||{}).org ? cPage[5].org : '', c5On: !!cPage[5], c5HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[5], c5Hide: () => this.hideMoment(5),
+      c6Text: (cPage[6]||{}).text || '', c6Who: cPage[6] ? cPage[6].who : '', c6Org: (cPage[6]||{}).org ? cPage[6].org : '', c6On: !!cPage[6], c6HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[6], c6Hide: () => this.hideMoment(6),
+      c7Text: (cPage[7]||{}).text || '', c7Who: cPage[7] ? cPage[7].who : '', c7Org: (cPage[7]||{}).org ? cPage[7].org : '', c7On: !!cPage[7], c7HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[7], c7Hide: () => this.hideMoment(7),
+      c8Text: (cPage[8]||{}).text || '', c8Who: cPage[8] ? cPage[8].who : '', c8Org: (cPage[8]||{}).org ? cPage[8].org : '', c8On: !!cPage[8], c8HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[8], c8Hide: () => this.hideMoment(8),
+      c9Text: (cPage[9]||{}).text || '', c9Who: cPage[9] ? cPage[9].who : '', c9Org: (cPage[9]||{}).org ? cPage[9].org : '', c9On: !!cPage[9], c9HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[9], c9Hide: () => this.hideMoment(9),
+      c10Text: (cPage[10]||{}).text || '', c10Who: cPage[10] ? cPage[10].who : '', c10Org: (cPage[10]||{}).org ? cPage[10].org : '', c10On: !!cPage[10], c10HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[10], c10Hide: () => this.hideMoment(10),
+      c11Text: (cPage[11]||{}).text || '', c11Who: cPage[11] ? cPage[11].who : '', c11Org: (cPage[11]||{}).org ? cPage[11].org : '', c11On: !!cPage[11], c11HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[11], c11Hide: () => this.hideMoment(11),
+      c12Text: (cPage[12]||{}).text || '', c12Who: cPage[12] ? cPage[12].who : '', c12Org: (cPage[12]||{}).org ? cPage[12].org : '', c12On: !!cPage[12], c12HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[12], c12Hide: () => this.hideMoment(12),
+      c13Text: (cPage[13]||{}).text || '', c13Who: cPage[13] ? cPage[13].who : '', c13Org: (cPage[13]||{}).org ? cPage[13].org : '', c13On: !!cPage[13], c13HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[13], c13Hide: () => this.hideMoment(13),
+      c14Text: (cPage[14]||{}).text || '', c14Who: cPage[14] ? cPage[14].who : '', c14Org: (cPage[14]||{}).org ? cPage[14].org : '', c14On: !!cPage[14], c14HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[14], c14Hide: () => this.hideMoment(14),
+      c15Text: (cPage[15]||{}).text || '', c15Who: cPage[15] ? cPage[15].who : '', c15Org: (cPage[15]||{}).org ? cPage[15].org : '', c15On: !!cPage[15], c15HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[15], c15Hide: () => this.hideMoment(15),
+      c16Text: (cPage[16]||{}).text || '', c16Who: cPage[16] ? cPage[16].who : '', c16Org: (cPage[16]||{}).org ? cPage[16].org : '', c16On: !!cPage[16], c16HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[16], c16Hide: () => this.hideMoment(16),
+      c17Text: (cPage[17]||{}).text || '', c17Who: cPage[17] ? cPage[17].who : '', c17Org: (cPage[17]||{}).org ? cPage[17].org : '', c17On: !!cPage[17], c17HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[17], c17Hide: () => this.hideMoment(17),
+      c18Text: (cPage[18]||{}).text || '', c18Who: cPage[18] ? cPage[18].who : '', c18Org: (cPage[18]||{}).org ? cPage[18].org : '', c18On: !!cPage[18], c18HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[18], c18Hide: () => this.hideMoment(18),
+      c19Text: (cPage[19]||{}).text || '', c19Who: cPage[19] ? cPage[19].who : '', c19Org: (cPage[19]||{}).org ? cPage[19].org : '', c19On: !!cPage[19], c19HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[19], c19Hide: () => this.hideMoment(19),
+      c20Text: (cPage[20]||{}).text || '', c20Who: cPage[20] ? cPage[20].who : '', c20Org: (cPage[20]||{}).org ? cPage[20].org : '', c20On: !!cPage[20], c20HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[20], c20Hide: () => this.hideMoment(20),
+      c21Text: (cPage[21]||{}).text || '', c21Who: cPage[21] ? cPage[21].who : '', c21Org: (cPage[21]||{}).org ? cPage[21].org : '', c21On: !!cPage[21], c21HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[21], c21Hide: () => this.hideMoment(21),
+      c22Text: (cPage[22]||{}).text || '', c22Who: cPage[22] ? cPage[22].who : '', c22Org: (cPage[22]||{}).org ? cPage[22].org : '', c22On: !!cPage[22], c22HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[22], c22Hide: () => this.hideMoment(22),
+      c23Text: (cPage[23]||{}).text || '', c23Who: cPage[23] ? cPage[23].who : '', c23Org: (cPage[23]||{}).org ? cPage[23].org : '', c23On: !!cPage[23], c23HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[23], c23Hide: () => this.hideMoment(23),
+      c24Text: (cPage[24]||{}).text || '', c24Who: cPage[24] ? cPage[24].who : '', c24Org: (cPage[24]||{}).org ? cPage[24].org : '', c24On: !!cPage[24], c24HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[24], c24Hide: () => this.hideMoment(24),
+      c25Text: (cPage[25]||{}).text || '', c25Who: cPage[25] ? cPage[25].who : '', c25Org: (cPage[25]||{}).org ? cPage[25].org : '', c25On: !!cPage[25], c25HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[25], c25Hide: () => this.hideMoment(25),
+      c26Text: (cPage[26]||{}).text || '', c26Who: cPage[26] ? cPage[26].who : '', c26Org: (cPage[26]||{}).org ? cPage[26].org : '', c26On: !!cPage[26], c26HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[26], c26Hide: () => this.hideMoment(26),
+      c27Text: (cPage[27]||{}).text || '', c27Who: cPage[27] ? cPage[27].who : '', c27Org: (cPage[27]||{}).org ? cPage[27].org : '', c27On: !!cPage[27], c27HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[27], c27Hide: () => this.hideMoment(27),
+      c28Text: (cPage[28]||{}).text || '', c28Who: cPage[28] ? cPage[28].who : '', c28Org: (cPage[28]||{}).org ? cPage[28].org : '', c28On: !!cPage[28], c28HideShow: !!st.teamMode && !!st.teamKeyOk && !!cPage[28], c28Hide: () => this.hideMoment(28),
       communityPct: Math.min(100, Math.round((st.communityTotal != null ? st.communityTotal : (st.communityItems || []).length) / 29 * 100)),
       cMulti: cp.cards > 1,
       cCardLabel: 'Card ' + (cp.n + 1) + ' of ' + cp.cards,

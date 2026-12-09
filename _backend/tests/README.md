@@ -134,22 +134,25 @@ fifteen minutes to find, or miss entirely.
   doesn't hold up the next one, pictures downloaded once and fetched fresh when their contents change, fonts,
   the list the page sends, a new version clearing the old one, a taken-down page deleting its copy, the OFF
   switch, and everything the script must never touch (the worker, anything sent, other pt pages, other sites).
-- `qa-first-contact.mjs` tests `../../field-tools/first-contact/index.html` (First Contact, Leg 1) in a simulated browser.
+- `qa-first-contact.mjs` tests `../../field-tools/first-contact/index.html` (First Contact, stage 1) in a simulated browser.
   The game is one file with no backend. The suite checks the file itself (nothing loaded from outside pt, no calls, no
-  analytics, fonts inside the file, no type under 14px), then the rules directly: fifteen tactics on three shelves that
-  cost far more than a crew has; four tests that check the board's idea, where counting (a survey, a sign-up page) may
-  also check a guess and building (the bench, a demo) waits for evidence; a rough mock-up that always teaches; the three
-  rings and the lock; the free app landing when week 4 ends, what it takes and what it leaves (a sign-up page that said
-  no); the question at three sizes and its two-part verdict; powers that work once; the score; when Dr. Vane rings, and
-  that he never says the intern's punchline first; damaged saves; and scripted crews (eight different routes are funded
-  and finish first, a crew that only pleases the board finishes last, and 400 random crews never break a rule).
-  Then it plays whole sessions through the page's own buttons: the launch site, a ship's name that changes without the
-  patch being drawn again, the launch, the briefing, one card for what each tactic brings back with what landed on the
-  radar, calls that are answered, declined, left to ring and called back from the phone, the free app, the lock, the
-  question, the verdict, the result, the flight log, Earth in three steps and the end; the other endings (the board's
-  own idea, a question the free app overtook); the menu; a saved game; a browser that blocks storage; typed names shown
-  as text and marked private; every one of the 37 screens the feedback board can open; and the clear strip the stage
-  leaves under itself for a tester's comment bar.
+  analytics, fonts inside the file, no type under 14px), then the rules directly: twelve cards on three shelves that
+  cost far more than a crew has; a plan made in order and held to its days and its money; cards that bring back a
+  guess or evidence; tests that check whatever the crew believes when they run, and the board's idea when the crew has
+  nothing to go on; a card run twice on the same people; the three rings and the lock; the free app landing once
+  day 20 has passed, what it takes and what it leaves (a sign-up page that said no); the question at three sizes;
+  the crew's own cards, which work once; the score; a verdict for every card in the flight log and what each group
+  still needed; and scripted plans (five different routes are funded and finish ahead of Vane Labs, four that please
+  the board or build first do not, and every winning plan outscores every losing one).
+  Then it plays whole sessions through the page's own buttons: the film and the call at the end of it that has to be
+  answered, the crew, a ship's name, the briefing with the sensor moved over a plate, the plan table (reading a card,
+  adding, moving, taking out, the two meters, the crew's cards, the clock), the launch and its way back, the flight
+  one card at a time (who a card is for, what a test will check, a call answered and a call declined, the file of
+  reports, the lock, the Designer's change of plan), the news and the new plan, the board, the flight log, the score,
+  Earth in three steps and the end with its two things to copy; a short plan that meets the news on the way to the
+  board; saved games, including ones that no longer add up; the menu; a browser that blocks storage; the clock running
+  out at the plan table; typed names shown as text and marked private; every one of the 42 screens the feedback board
+  can open; and the clear strip the stage leaves under itself for a tester's comment bar.
 - `qa-report-builder.mjs` tests `../../wbwai201/report-builder/index.html` (the WBWAI 201
   report builder) in a simulated browser. It loads made-up sessions built inside the file
   (no CSV files in the repo), and covers the highlights and their numbers, one organization
@@ -271,7 +274,10 @@ fifteen minutes to find, or miss entirely.
   moments and seeing each other's arrive without a reload, newest last, the 3-per-visitor limit, the link
   and word checks, what nobody can do from outside (hide, clear, set the room up again), a moment hidden on
   the worker (it leaves every card, and the row is kept), more than 29 moments (they fill card 1, then card
-  2, the newest card shows first, arrows flip between them, the counter keeps the total), the card closing
+  2, the newest card shows first, arrows flip between them, the counter keeps the total), a moment of up to
+  100 characters stored whole, the small card that opens over a square on hover or tap (the full moment, the
+  short name and the organization, shown as text and never as HTML, with the name hidden on the square
+  itself), the "Back to community card" link that appears after a first visit, the card closing
   to new moments at midnight on January 1, 2027 in Toronto and staying readable, the keep-alive row, the
   canvas copy sending nothing, and every screen the feedback board rebuilds (the one-page coverage check
   can't load the runtime, so it skips that rule for this page).

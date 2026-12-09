@@ -5,8 +5,10 @@
    first visitor with a key nobody keeps, no team panel, visitors adding moments and seeing each other's appear
    without a reload, the 3-per-visitor limit, the link and word checks, what nobody can do from the page (hide,
    clear, set up again), a moment hidden on the worker leaving every card, more than 29 moments spilling onto a
-   second card with arrows, the card closing to new moments at the end of the year, the room staying alive, the
-   canvas copy saving nothing, and the feedback board rebuilding every screen.
+   second card with arrows, a moment of up to 100 characters, the small card that opens over a square with the
+   full moment, the short name and the organization, the "Back to community card" link, the card closing to new
+   moments at the end of the year, the room staying alive, the canvas copy saving nothing, and the feedback
+   board rebuilding every screen.
    Run: node _backend/tests/qa-holiday-bingo.mjs   (needs: npm install jsdom) */
 import { JSDOM, VirtualConsole } from 'jsdom';
 import fs from 'fs';
@@ -184,15 +186,43 @@ await toCommunity(c);
 await until(() => $(c, '.c-screen .c-pager') && squares(c).length === 4, 3000);
 const pager = () => $(c, '.c-screen .c-pager');
 check('the counter keeps the full total, without "of 29"', count(c) === '33' && !/\/ 29/.test($(c, '.c-screen .b-prog').textContent), count(c));
-check('past 29, the newest card shows first: card 2 of 2 with the last four', !!pager() && /Card 2 of 2/.test(pager().textContent) && squares(c).length === 4 && squares(c).some((s) => /A cat joined/.test(s)) && squares(c).some((s) => /Seeded moment 29\b/.test(s)), squares(c));
+check('past 29, the newest card shows first: card 2 of 2 with the last four', !!pager() && /Card 2 of 2/.test(pager().textContent) && squares(c).length === 4 && squares(c).some((s) => /A cat joined/.test(s)) && squares(c).some((s) => /^Seeded moment 29(?!\d)/.test(s)), squares(c));
 click(c, pager().querySelector('button[aria-label="Previous card"]'));
 await until(() => squares(c).length === 29, 3000);
-check('the back arrow shows card 1 with the first 29', /Card 1 of 2/.test(pager().textContent) && squares(c).length === 29 && /Seeded moment 0\b/.test(squares(c)[0]) && /Seeded moment 28\b/.test(squares(c)[28]), [pager().textContent, squares(c).length]);
+check('the back arrow shows card 1 with the first 29', /Card 1 of 2/.test(pager().textContent) && squares(c).length === 29 && /^Seeded moment 0(?!\d)/.test(squares(c)[0]) && /^Seeded moment 28(?!\d)/.test(squares(c)[28]), [pager().textContent, squares(c).length]);
 click(c, pager().querySelector('button[aria-label="Previous card"]')); await sleep(60);
 check('the back arrow stops at card 1', /Card 1 of 2/.test(pager().textContent));
 click(c, pager().querySelector('button[aria-label="Next card"]'));
 await until(() => squares(c).length === 4, 3000);
 check('the forward arrow returns to the newest card', /Card 2 of 2/.test(pager().textContent) && squares(c).length === 4, [pager().textContent, squares(c).length]);
+
+/* ---- a moment can run to 100 characters, and a square opens a small card with all of it ---- */
+const LONG = 'The facilitator said two more minutes, and forty minutes later we were still on the same sticky note';
+check('the test moment is exactly 100 characters', LONG.length === 100, LONG.length);
+const d = load(SITE); await boot(d);
+check('before visiting the community card, there is no link back to it', $$(d, '.b-tocomm, .b-tocomm-m').length === 0);
+await toForm(d);
+check('the moment field takes 100 characters, the name and organization 60', JSON.stringify($$(d, '.scr-m input').map((i) => i.getAttribute('maxlength'))) === '["100","60","60"]');
+await addMoment(d, LONG + ' and this part is past the limit', 'Morgan Diaz', 'Harbour & Sons <b>');
+check('a 100-character moment is stored whole, and nothing past it', Object.values(rows('m/')).some((v) => v.t === LONG && v.s === 'Morgan D.'), Object.values(rows('m/')).map((v) => v.t.length));
+await until(() => squares(d).some((s) => s.includes(LONG)), 3000);
+const cell = $$(d, '.c-screen .c-cell').find((x) => x.textContent.includes(LONG));
+check('the name is hidden on the square itself', /\.c-cell \.c-who\{display:none !important\}/.test(RAW) && !!cell.querySelector('.c-who'));
+const ptr = (el, type, kind, related) => { const e = new d.Event(type, { bubbles: true, cancelable: true }); Object.defineProperty(e, 'pointerType', { value: kind }); Object.defineProperty(e, 'relatedTarget', { value: related || null }); el.dispatchEvent(e); };
+ptr(cell, 'pointerover', 'mouse'); await sleep(30);
+const pop = () => $(d, '.c-pop');
+check('hovering a square opens a card with the full moment, the short name and the organization', !!pop() && pop().classList.contains('on') && pop().querySelector('.c-pop-t').textContent === LONG && pop().querySelector('.c-pop-n').textContent === 'Morgan D.' && pop().querySelector('.c-pop-o').textContent === 'Harbour & Sons <b>', pop() && pop().textContent);
+check('what a visitor typed shows as text there, never as HTML', pop().querySelectorAll('b').length === 0 && !/Morgan Diaz/.test(pop().textContent));
+ptr(cell, 'pointerout', 'mouse'); await sleep(30);
+check('moving off the square closes it', !pop().classList.contains('on'));
+ptr(cell, 'pointerup', 'touch'); await sleep(30);
+check('on a phone, a tap opens it', pop().classList.contains('on') && pop().querySelector('.c-pop-t').textContent === LONG);
+ptr(cell, 'pointerup', 'touch'); await sleep(30);
+check('and a second tap closes it', !pop().classList.contains('on'));
+click(d, $$(d, '.c-screen button').find((x) => /Back to EP.s Card/.test(x.textContent))); await until(() => $$(d, '.b-tocomm, .b-tocomm-m').length > 0, 3000);
+check('after a visit, the EP card carries a link back to the community card', $$(d, '.b-tocomm, .b-tocomm-m').some((x) => /Back to community card/.test(x.textContent)));
+click(d, $$(d, '.b-tocomm, .b-tocomm-m')[0]); await until(() => $(d, '.c-screen'), 3000);
+check('and the link opens it', !!$(d, '.c-screen'));
 
 /* ---- at the end of the year the card closes to new moments, and can still be read ---- */
 check('the page carries the closing time: midnight on January 1, 2027 in Toronto', /CLOSES:\s*"2027-01-01T00:00:00-05:00"/.test(RAW));
@@ -203,8 +233,8 @@ const stored = Object.keys(rows('m/')).length;
 await addMoment(late, 'Too late for this year', 'Riley Chen', 'Oakline');
 check('after closing, a new moment is refused with a plain reason', /closed to new moments/.test(formError(late)), formError(late));
 check('and nothing is stored or sent for it', Object.keys(rows('m/')).length === stored && !late.calls.some((x) => /^POST .*\/api\/(set|create)/.test(x) && !/here/.test(x)), late.calls);
-click(late, btn(late, 'See the live community card')); await until(() => $(late, '.c-screen') && squares(late).length === 4, 3000);
-check('the closed card can still be read', squares(late).length === 4, squares(late).length);
+click(late, btn(late, 'See the live community card')); await until(() => $(late, '.c-screen') && squares(late).length === 5, 3000);
+check('the closed card can still be read', squares(late).length === 5, squares(late).length);
 
 /* ---- in Claude's canvas (any address that isn't ep.github.io) nothing leaves the page ---- */
 const canvas = load('https://claude.ai/design/holiday', { net: false }); await boot(canvas);
