@@ -277,7 +277,8 @@ fifteen minutes to find, or miss entirely.
   2, the newest card shows first, arrows flip between them, the counter keeps the total), a moment of up to
   100 characters stored whole, the small card that opens over a square on hover or tap (the full moment, the
   short name and the organization, shown as text and never as HTML, with the name hidden on the square
-  itself), the "Back to community card" link that appears after a first visit, the card closing
+  itself), the "Back to community card" link that appears after a first visit, the ?test address (the same
+  page in a practice room, marked TEST COPY, with nothing reaching the real card), the card closing
   to new moments at midnight on January 1, 2027 in Toronto and staying readable, the keep-alive row, the
   canvas copy sending nothing, and every screen the feedback board rebuilds (the one-page coverage check
   can't load the runtime, so it skips that rule for this page).

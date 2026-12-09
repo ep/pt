@@ -6,7 +6,7 @@
    without a reload, the 3-per-visitor limit, the link and word checks, what nobody can do from the page (hide,
    clear, set up again), a moment hidden on the worker leaving every card, more than 29 moments spilling onto a
    second card with arrows, a moment of up to 100 characters, the small card that opens over a square with the
-   full moment, the short name and the organization, the "Back to community card" link, the card closing to new
+   full moment, the short name and the organization, the "Back to community card" link, the ?test practice room, the card closing to new
    moments at the end of the year, the room staying alive, the canvas copy saving nothing, and the feedback
    board rebuilding every screen.
    Run: node _backend/tests/qa-holiday-bingo.mjs   (needs: npm install jsdom) */
@@ -37,7 +37,7 @@ async function until(fn, ms) { const t0 = Date.now(); while (Date.now() - t0 < (
 
 const env = { DB: FakeDB() };
 const errors = [], doms = [];
-const TOOL = 'bingo', CODE = 'HOLIDAYS';
+const TOOL = 'bingo', CODE = 'HOLIDAY';
 function load(url, o) {
   o = o || {};
   const vc = new VirtualConsole();
@@ -223,6 +223,23 @@ click(d, $$(d, '.c-screen button').find((x) => /Back to EP.s Card/.test(x.textCo
 check('after a visit, the EP card carries a link back to the community card', $$(d, '.b-tocomm, .b-tocomm-m').some((x) => /Back to community card/.test(x.textContent)));
 click(d, $$(d, '.b-tocomm, .b-tocomm-m')[0]); await until(() => $(d, '.c-screen'), 3000);
 check('and the link opens it', !!$(d, '.c-screen'));
+
+/* ---- ?test: the same page in a practice room, with a badge, and nothing reaches the real card ---- */
+const realBefore = Object.keys(rows('m/')).length;
+const testRows = () => [...env.DB._rows.keys()].filter((k) => k.startsWith(TOOL + ':HOLITEST|m/'));
+const tp = load(SITE + '?test'); await boot(tp);
+check('with ?test the page marks itself as a test copy', tp.document.documentElement.classList.contains('is-test') && /TEST COPY/.test(tp.document.title) && /html\.is-test::after\{content:"TEST COPY/.test(RAW));
+check('without ?test there is no mark', !a.document.documentElement.classList.contains('is-test') && !/TEST COPY/.test(a.document.title) && a.BINGO.CODE === 'HOLIDAY');
+check('a card link such as ?card=holiday is not a test', !load(SITE + '?card=holiday&x=latest').BINGO.TEST);
+await toForm(tp);
+await addMoment(tp, 'Trying the card before clients do', 'Sam Okafor', 'ExperiencePoint');
+await until(() => squares(tp).length === 1, 3000);
+check('a test moment is saved in the practice room', testRows().length === 1, testRows());
+check('the practice card shows only practice moments', squares(tp).length === 1 && /Trying the card/.test(squares(tp)[0]), squares(tp));
+check('and nothing reaches the real card', Object.keys(rows('m/')).length === realBefore && !Object.values(rows('m/')).some((v) => /Trying the card/.test(v.t)));
+const tp2 = load(SITE + '?test'); await boot(tp2);
+await toCommunity(tp2); await until(() => squares(tp2).length === 1, 3000);
+check('a second browser on ?test sees the practice moment', squares(tp2).length === 1, squares(tp2));
 
 /* ---- at the end of the year the card closes to new moments, and can still be read ---- */
 check('the page carries the closing time: midnight on January 1, 2027 in Toronto', /CLOSES:\s*"2027-01-01T00:00:00-05:00"/.test(RAW));

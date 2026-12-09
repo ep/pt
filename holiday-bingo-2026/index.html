@@ -4,18 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<style>html.is-test::after{content:"TEST COPY \00B7  not for clients";position:fixed;left:10px;bottom:10px;z-index:2147483647;padding:7px 12px;border-radius:999px;background:#C0392B;color:#FFFFFF;font:700 12px/1 Montserrat,Arial,sans-serif;letter-spacing:.02em;pointer-events:none}</style>
 <script src="https://ep.github.io/pt/assets/kit/feedback.js" defer></script>
 <script>
 /* The community card's shared store: PT's worker, one room for everyone. */
 window.BINGO = {
   TOOL_ID: "bingo",
   API: "https://pt.armand-khambatta.workers.dev",
-  CODE: "HOLIDAYS",
+  /* Add ?test to the address to try the card in a practice room: nothing reaches the real card. */
+  TEST: /[?&]test(=|&|$)/.test(location.search),
+  CODE: /[?&]test(=|&|$)/.test(location.search) ? "HOLITEST" : "HOLIDAY",
   OPEN: ["m", "here"],
   /* No new moments from this moment on (midnight Jan 1, 2027, Toronto). The card can still be read until the page comes down. */
   CLOSES: "2027-01-01T00:00:00-05:00",
   pollMs: 10000
 };
+if (window.BINGO.TEST) { document.documentElement.classList.add('is-test'); document.title = 'TEST COPY - Workshop Bingo'; }
 /* Community card: every square keeps the EP card's text size and spacing. A moment too long for its square shows the
    whole lines that fit and ends with "…"; hovering a square (a tap on phones) opens a small card with the full moment
    and who shared it. Re-checks when a square's words or size change. */
@@ -1232,7 +1236,7 @@ class Component extends DCLogic {
   }
   // ---- the community card -------------------------------------------------------------------
   // On PT (ep.github.io) every moment saves to PT's worker, in one room that everyone shares:
-  // tool "bingo", room HOLIDAYS. Anyone can add (rows m/<id>) and read; the room stays alive while
+  // tool "bingo", room HOLIDAY (HOLITEST with ?test). Anyone can add (rows m/<id>) and read; the room stays alive while
   // people visit (here/beat). There is no team key: nobody can hide a moment (h/<id>) or clear the room
   // from the page; Armand removes moments on the worker. New moments stop at BINGO.CLOSES.
   // Anywhere else (Claude's canvas, the feedback board's rebuilds) nothing leaves the page.
