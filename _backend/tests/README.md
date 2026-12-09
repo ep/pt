@@ -105,25 +105,34 @@ fifteen minutes to find, or miss entirely.
   monkey, a team's stake capped at three lights and never on its own bet, one light always being one light, the
   standing, the data file (with anything that starts like a spreadsheet formula made plain text), and the report
   with everything typed escaped. Then it runs a whole session with a stage and seven phones in three teams: the
-  three-step setup with its three ways of forming teams, setup links, a worker that doesn't gate the tool (no
+  three-step setup (two questions about teams: at random or assigned, and one room or a video call; a choice
+  redraws nothing), setup links, a worker that doesn't gate the tool (no
   live session starts), the closed session and its key, the join slide's QR and Join info (both decoded with
-  jsQR), joining with a first name only, the facilitator mixing everyone into teams, then every slide and every
+  jsQR), joining with a first name only, names on the join slide set out by their width so none overlap, the
+  facilitator mixing everyone into teams, a team with no name given a late one, then every slide and every
   step in order. Robot participants do each activity through the page's own buttons and fields, in each way of
   working: on your own, a team talk with no phones (every phone dark and asking for nothing), and a team talk
-  followed by one answer for the team (one phone types, every phone on the team shows it, anyone on the team can
-  change it). It checks every reveal on the stage (guesses landing before the answer, every team's answer on the
+  followed by one answer for the team (one person takes the keys with “I’ll type!”, teammates see who is typing
+  and the words so far and can touch nothing, anyone can take over with those words, and asking to change a sent
+  answer takes the keys). It checks every reveal on the stage (guesses landing before the answer, every team's answer on the
   slide, one answer put up large, the museum, the split, the scoreboards, the stakes), what each phone shows
   after each reveal, the spotlight reaching only that team's phones, the sponsor's answers and backing, the
   ten-minute break, the drum roll and the lantern on every phone. It covers what people keep (the Ready List on
   every phone with the team's entries marked, the participant's download, the facilitator's report and data
-  file), the clock (starts on its own, pause, a minute up or down, no Eyes up, and nothing locking at zero),
-  typing that is never wiped by a teammate's or another team's answer, a late arrival who picks a team, a phone
+  file), the clock (starts on its own, pause, a minute up or down, no Eyes up, nothing locking at zero, and the
+  same end chime however the clock reaches zero),
+  typing that is never wiped by a teammate's or another team's answer, a late arrival who picks a team by its
+  number and name, a phone
   with no network that keeps its answer, reloads of a phone and of the stage, two facilitator windows (the one
-  that acted last leads, the other follows and writes nothing), the notes, the gate screens and ending with
-  undo. Two short sessions cover the other ways teams form: breakout rooms on a call (the slide says how many
+  that acted last leads, the other follows and writes nothing), the notes (only ever in their own window, which
+  names the closest team and its average guess), the gate screens and ending with undo. Two short sessions cover the other ways teams form: breakout rooms on a call (the slide says how many
   rooms to make, each phone asks for its room number, a wrong pick can be changed, an empty room is no team) and
-  teams people already know (numbers open as the slide arrives). The test drive runs with practice people and
-  no network, and the same slides are rebuilt for rooms of 6, 30 and 100. The feedback hook rebuilds every one
+  teams people already know (numbers open as the slide arrives). A third session has five teams: two teammates
+  taking the keys at the same moment end with one typist, then the room votes on what the teams spotted (up to
+  three picks each, never your own team's, no counts until the vote closes, a tie for third, and only the top
+  answers on the Watch list; with three answers or fewer the deck passes over the vote). The test drive runs with practice people and
+  no network, and the same slides are rebuilt for rooms of 6, 30 and 100 (twenty teams at most; more than twelve
+  answers scroll at a size people can read). The feedback hook rebuilds every one
   of its screens. It covers a session without internet too: every picture asked for as the stage opens, a stage
   reloaded with no connection coming back on its slide from what the tab remembered and sending its change
   once the connection returns, a stage or a phone opened with no connection waiting and trying again (never

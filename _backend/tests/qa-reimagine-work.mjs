@@ -48,7 +48,7 @@ function load(url, opts){
   doms.push(d); return d;
 }
 /* everything runs fast: short polls, no waits for motion */
-function fast(d){ const w = d.window; w.eval('App.anim=false; App.retryMs=20; App.endMs=250; App.optMs=40; App.botMs=0.004;'); if (w.Host.on){ w.clearInterval(w.Host.pollT); w.clearInterval(w.Host.tickT); w.Host.pollT = w.setInterval(w.hostPoll, 25); w.Host.tickT = w.setInterval(w.hostTick, 25); } if (w.Pax.on && w.Pax.root === w.document.body){ w.clearInterval(w.Pax.pollT); w.clearInterval(w.Pax.tickT); w.Pax.pollT = w.setInterval(w.paxPoll, 25); w.Pax.tickT = w.setInterval(w.paxTick, 25); } }
+function fast(d){ const w = d.window; w.eval('App.anim=false; App.retryMs=20; App.endMs=250; App.optMs=40; App.botMs=0.004; App.holdMs=30;'); if (w.Host.on){ w.clearInterval(w.Host.pollT); w.clearInterval(w.Host.tickT); w.Host.pollT = w.setInterval(w.hostPoll, 25); w.Host.tickT = w.setInterval(w.hostTick, 25); } if (w.Pax.on && w.Pax.root === w.document.body){ w.clearInterval(w.Pax.pollT); w.clearInterval(w.Pax.tickT); w.Pax.pollT = w.setInterval(w.paxPoll, 25); w.Pax.tickT = w.setInterval(w.paxTick, 25); } }
 function click(win, el){ el.dispatchEvent(new win.MouseEvent('click', { bubbles:true })); }
 function type(win, el, value){ el.value = value; el.dispatchEvent(new win.Event('input', { bubbles:true })); }
 function key(win, k){ win.document.dispatchEvent(new win.KeyboardEvent('keydown', { key:k, bubbles:true })); }
@@ -87,14 +87,15 @@ const DRIVER = `window.__drive = async function (k, opts) {
   const go = () => { const b = q('.go'); if (b && !b.disabled) { b.click(); return true; } return false; };
   const inputs = () => qa('input[type=text]'), areas = () => qa('textarea');
   const picks = () => qa('.pick:not([disabled])');
-  const scr = Pax.scr, t = Pax.team, T = opts.types;
+  let scr = Pax.scr; const t = Pax.team, T = opts.types;
+  /* the one who types for a team takes the keys first: “I’ll type!” */
+  if (T && /-free$/.test(scr) && !(scr === 'phone-tn-free' && t === opts.late)) { const b = q('[data-act="ill-type"]'); if (b) { b.click(); scr = Pax.scr; } }
   const SIG = ['A rival that quotes in an hour', 'Interns arriving fluent in AI', 'Finance built its own forecasting tool', 'Clients sending AI-written briefs'];
   switch (scr) {
     case 'phone-join': type(inputs()[0], opts.name || ('Pax' + k)); go(); break;
     case 'phone-team-pick': { const n = qa('.num'); const b = n[(opts.team != null ? opts.team : k) % n.length]; if (b) b.click(); break; }
-    case 'phone-tn': if (T && inputs().length) { type(inputs()[0], ['Oat milk lattes', 'Video doorbells', 'Rideshare', 'Air fryers'][t % 4]); go(); } break;
+    case 'phone-tn': if (T && t !== opts.late && inputs().length) { type(inputs()[0], ['Oat milk lattes', 'Video doorbells', 'Rideshare', 'Air fryers'][t % 4]); go(); } break;
     case 'phone-pond': { const w = qa('.wheel'); if (w.length) { w[0].children[(8 + k) % 12].click(); w[1].children[(k * 5) % 28].click(); go(); } break; }
-    case 'phone-trav2': { const d = q('.track'); if (d) { for (let i = 0; i < 20 + k * 9; i++) key(d, 'ArrowLeft'); go(); } break; }
     case 'phone-spot': if (T && areas().length) { type(areas()[0], SIG[t % SIG.length]); go(); } break;
     case 'phone-dial': if (T && areas().length) { type(areas()[0], 'What opens up, from team ' + t); go(); } break;
     case 'phone-plac': if (T && areas().length > 1) { type(areas()[0], 'The weekly status meeting, notes from team ' + t); if (t !== 2) type(areas()[1], 'The Status Meeting ' + t + '\\n\\nFor decades teams met weekly to read a page aloud.'); go(); } break;
@@ -123,7 +124,6 @@ const drive = (d, k, o) => d.window.__drive(k, Object.assign({ wait: 0.04 }, o |
     a: {
       tn: { a1: { v: 'Old name', ts: 10 }, a2: { v: 'Rideshare', ts: 20 }, b1: { v: 'Podcasts', ts: 11 } },
       pond: { a1: { d: 300 }, a2: { d: 340 }, b1: { d: 358 }, b2: { d: 362 }, c1: { d: 200 }, z1: { d: 359 } },
-      trav2: { a1: { b: 10000 }, a2: { b: 20000 }, b1: { b: 100 }, c1: { b: 13750 } },
       spot: { a1: { v: 'signal A old', ts: 5 }, a2: { v: 'signal A', ts: 9 }, b1: { v: 'signal B', ts: 7 } },
       dial: { a1: { v: 'dial zero', ts: 1 }, c1: { v: '=SUM(A1)', ts: 2 } },
       plac: { a1: { r: 'rough notes', f: '## The Status Meeting\n\nFor decades teams met.', ts: 3 }, b1: { r: 'only rough', f: '', ts: 4 } },
@@ -143,7 +143,7 @@ const drive = (d, k, o) => d.window.__drive(k, Object.assign({ wait: 0.04 }, o |
   const R = w.digest(S);
   check('the room counts people, drops a blank name, and keeps anyone with no team, or a team that does not exist, off every team', R.n === 7 && R.N === 3 && R.loose.join() === 'z1,far' && R.teams.map(t => t.m.length).join() === '2,2,1', [R.n, R.loose, R.teams.map(t => t.m.length)]);
   check('a team takes its latest name, from whoever on it typed last', R.teams[0].name === 'Rideshare' && R.teams[1].name === 'Podcasts' && R.teams[2].name === 'Team 3' && !R.teams[2].named);
-  check('a team\'s guess is the average of its people, and the closest team wins', R.avg.pond.join() === '320,360,200' && R.win.pond.t === 1 && R.win.pond.n === 6 && R.avg.trav2[0] === 14142 && R.win.trav2.t === 2, [R.avg, R.win]);
+  check('a team\'s guess is the average of its people, and the closest team wins', R.avg.pond.join() === '320,360,200' && R.win.pond.t === 1 && R.win.pond.n === 6, [R.avg, R.win]);
   check('a team\'s answer is the latest one any of its people sent', R.items.spot.find(x => x.t === 0).v === 'signal A' && R.items.spot.find(x => x.t === 0).who === 'Al' && R.bets[0].b === 'newer bet.' && R.bets[0].by === 'Al');
   check('what the facilitator put up for everyone leads its list', R.items.spot[0].t === 1 && R.items.spot[0].star && R.lists.Watch[0].v === 'signal B');
   check('each team turns one of the four dials, by its number', R.items.dial.map(x => x.t + ':' + x.k).sort().join() === '0:0,2:2');
@@ -156,12 +156,12 @@ const drive = (d, k, o) => d.window.__drive(k, Object.assign({ wait: 0.04 }, o |
   check('the first bets lead with the one the sponsor backs, each with its crew and closing date', R.lists.Bets.length === 2 && R.lists.Bets[0].bet.t === 1 && R.bets[0].crew.join() === 'Sam,Lee' && R.bets[0].checker === 'Pat' && /^[A-Z][a-z]+ \d+$/.test(R.bets[0].closes), [R.lists.Bets.map(b => b.bet.t), R.bets[0].crew, R.bets[0].closes]);
   /* lights. One light is one light: no part pays more than another. */
   const sc = R.sc.map(x => x.join());
-  check('the opener: one light to the closest team on each guess', sc[0] === '0,1,1', sc[0]);
+  check('the opener: one light to the team with the closest guess', sc[0] === '0,1,0', sc[0]);
   check('Spot it: one light to each team that sent what it spotted', sc[1] === '1,1,0', sc[1]);
   check('Stretch it: one light for a placard and one for a first sign, and none for the dial', sc[2] === '2,1,1', sc[2]);
   check('Keep it, Cut it and Create it: one light to each team that finished', sc[3] === '1,1,0' && sc[4] === '1,1,1' && sc[5] === '1,1,0', [sc[3], sc[4], sc[5]]);
   check('Bet it: a bet, a crew, a monkey another team took, each light staked, and three for the sponsor\'s backing', sc[6] === '6,8,0', sc[6]);
-  check('the standing adds every part, and a scoreboard counts only the parts so far', R.total.join() === '12,14,3' && R.standing().map(x => x.t).join() === '1,0,2' && R.upTo(1).join() === '3,3,2' && R.upTo(-1).join() === '0,1,1', [R.total, R.upTo(1)]);
+  check('the standing adds every part, and a scoreboard counts only the parts so far', R.total.join() === '12,14,2' && R.standing().map(x => x.t).join() === '1,0,2' && R.upTo(1).join() === '3,3,1' && R.upTo(-1).join() === '0,1,0', [R.total, R.upTo(1)]);
   check('names beside a picked item', R.picks.wt0.join() === 'Ann');
   check('the split and the private check are shares of everyone who answered', R.mind.pct.join() === '100,50,100,50,50,0,50,0' && R.ped.pct.join() === '25,25,50', [R.mind.pct, R.ped.pct]);
   const fin = w.finalList(R);
@@ -176,7 +176,7 @@ const drive = (d, k, o) => d.window.__drive(k, Object.assign({ wait: 0.04 }, o |
   check('every cue names a slide in the deck, and every activity and reveal has a phone screen', w.DECK.every(x => !x.cue || !x.cue.a || x.cue.a === 'join' || typeof w.ACT[x.cue.a] === 'function') && w.DECK.every(x => !x.cue || !x.cue.rv || typeof w.RV[x.cue.rv] === 'function'));
   check('every activity says who is working: on your own, or with your team', w.DECK.every(x => { const c = x.cue || {}; if (!c.a || c.a === 'join' || c.a === 'team') return true; const band = /class="band act" data-who="(solo|team)"/.exec(x.h); return !!band && (c.who === 'solo') === (band[1] === 'solo') && (c.who === 'each' || !!w.TEAM_ACTS[c.a] === (c.who === 'team')); }), w.DECK.filter(x => (x.cue || {}).a && !/class="band act"/.test(x.h)).map(x => x.id));
   check('no activity is left for pairs, a vote or a borrowed answer', !/\b(your neighbou?r|your partner|in pairs|pair up|votes? (are|is) in|borrow)/i.test(w.DECK.map(x => x.h).join(' ')) && !w.ACT.spotv && !w.ACT.keepb && !w.ACT.cutv && !w.ACT.peakb && !w.ACT.dinner && !w.ACT.used && typeof w.MULT === 'undefined');
-  check('the deck opens with the game, the join slide and the team slide, and has a break after Keep it', w.DECK[1].id === 'game' && w.DECK[2].id === 'join' && w.DECK[3].id === 'find-team' && w.DECK[w.IX['keep-say'] + 1].id === 'break' && w.DECK.length === 80, w.DECK.length);
+  check('the deck opens with the game, the join slide and the team slide, and has a break after Keep it', w.DECK[1].id === 'game' && w.DECK[2].id === 'join' && w.DECK[3].id === 'find-team' && w.DECK[w.IX['keep-say'] + 1].id === 'break' && w.DECK.length === 78 && !w.DECK.some(x => /1750/.test(x.h + x.say.join(' '))), w.DECK.length);
 }
 
 /* ================= 2. the studio ================= */
@@ -184,25 +184,34 @@ let hostDom, code, key0, joinUrl;
 {
   const d = load(HOSTED), w = d.window, doc = w.document;
   check('the studio opens on its first step, with nothing fetched', w.App.role === 'studio' && w.fbScreen() === 'setup-room' && !!q(d, '#stu-main h1'));
-  check('it asks how teams will form, and starts on mixing people at random', doc.querySelectorAll('#stu-main [data-act^="form-"]').length === 3 && w.Stu.cfg.form === 'mix' && q(d, '[data-act=form-mix]').getAttribute('aria-checked') === 'true' && !q(d, '[data-act=teams-more]'));
+  const hid = sel => q(d, sel).classList.contains('hide'), on = a => q(d, '[data-act=' + a + ']').getAttribute('aria-checked') === 'true';
+  check('it asks two things about teams: at random or assigned, and for random teams, one room or a video call. It starts on random, in one room', doc.querySelectorAll('#stu-main [role=radiogroup]').length === 2 && doc.querySelectorAll('#stu-main [role=radio]').length === 4 && w.Stu.cfg.form === 'mix' && on('form-random') && on('form-mix') && !on('form-pick') && !on('form-rooms') && !hid('[data-id=step-size]') && hid('[data-id=step-teams]'));
+  check('a switched-off button looks switched off: the entrance motion no longer holds every part of a device screen at full strength', /@keyframes p-rise\{from\{opacity:0;transform:translateY\(14px\)\}\}/.test(html) && /\.ph \.go\[disabled\]\{opacity:\.38/.test(html));
+  check('the set up card has no blurred glass behind it', !/\.studio \.ph-col\{[^}]*backdrop-filter/.test(html));
   for (let i = 0; i < 9; i++) click(w, q(d, '[data-act=size-less]'));
   check('a team has at least two people', w.Stu.cfg.size === 2);
   for (let i = 0; i < 9; i++) click(w, q(d, '[data-act=size-more]'));
   check('and at most eight', w.Stu.cfg.size === 8 && q(d, '.num b').textContent === '8');
+  const kept = [q(d, '#stu-main h1'), q(d, '#stu-main input'), q(d, '[data-act=form-mix]'), q(d, '[data-id=step-size]')];
   click(w, q(d, '[data-act=form-pick]'));
-  check('teams people already know: it asks how many teams, up to twenty-five', w.Stu.cfg.form === 'pick' && !!q(d, '[data-act=teams-more]') && !q(d, '[data-act=size-more]'));
+  check('assigned teams: it asks how many teams, and never how many people on each', w.Stu.cfg.form === 'pick' && on('form-pick') && !on('form-random') && !hid('[data-id=step-teams]') && hid('[data-id=step-size]') && hid('[aria-label="Where everyone is"]') && /Latecomers tap their team’s number too/.test(q(d, '#stu-main').textContent));
+  check('a choice redraws nothing: every part of the card is the same element as before, so nothing flashes', kept.every((el, i) => el === [q(d, '#stu-main h1'), q(d, '#stu-main input'), q(d, '[data-act=form-mix]'), q(d, '[data-id=step-size]')][i] && el.isConnected));
   for (let i = 0; i < 30; i++) click(w, q(d, '[data-act=teams-more]'));
-  check('teams stop at twenty-five', w.Stu.cfg.teams === 25);
+  check('teams stop at twenty', w.Stu.cfg.teams === 20 && w.MAXT === 20 && q(d, '[data-id=step-teams] .num b').textContent === '20');
+  click(w, q(d, '[data-act=form-random]'));
+  check('back to random remembers where everyone is', w.Stu.cfg.form === 'mix' && on('form-random') && on('form-mix') && !hid('[data-id=step-size]') && hid('[data-id=step-teams]'));
   click(w, q(d, '[data-act=form-rooms]'));
-  check('breakout rooms on a call: it asks how many people in each', w.Stu.cfg.form === 'rooms' && !!q(d, '[data-act=size-more]'));
+  check('random on a video call: it asks how many people in each room', w.Stu.cfg.form === 'rooms' && on('form-rooms') && !on('form-mix') && !hid('[data-id=step-size]') && hid('[data-id=step-teams]'));
+  click(w, q(d, '[data-act=form-pick]')); click(w, q(d, '[data-act=form-random]'));
+  check('and a trip through assigned comes back to the video call', w.Stu.cfg.form === 'rooms' && on('form-rooms'));
   click(w, q(d, '[data-act=form-mix]'));
   for (let i = 0; i < 5; i++) click(w, q(d, '[data-act=size-less]'));
   type(w, q(d, '#stu-main input'), 'Leadership offsite');
   click(w, q(d, '[data-act=next]'));
-  check('the second step asks about the sponsor, and says where their answers show up', w.fbScreen() === 'setup-sponsor' && /stamped there, shown on that team’s phones and saved in the report/.test(q(d, '#stu-main').textContent));
+  check('the second step asks about the sponsor, and says where their answers show up', w.fbScreen() === 'setup-sponsor' && /stamped there, shown on that team’s devices and saved in the report/.test(q(d, '#stu-main').textContent));
   const ins = doc.querySelectorAll('#stu-main input'); type(w, ins[0], 'Dana'); type(w, ins[1], 'The list goes to the leadership team on Friday.');
   click(w, q(d, '[data-act=next]'));
-  check('the review step shows each choice', w.fbScreen() === 'setup-review' && q(d, '.rev').textContent.includes('Leadership offsite') && q(d, '.rev').textContent.includes('Dana') && q(d, '.rev').textContent.includes('Mixed at random, about 3 on each team'), q(d, '.rev').textContent);
+  check('the review step shows each choice', w.fbScreen() === 'setup-review' && q(d, '.rev').textContent.includes('Leadership offsite') && q(d, '.rev').textContent.includes('Dana') && q(d, '.rev').textContent.includes('At random in one room, about 3 on each team'), q(d, '.rev').textContent);
   click(w, q(d, '[data-act=edit-teams]'));
   check('a review row jumps back to its step', w.fbScreen() === 'setup-room'); w.Stu.step = 2; w.studioDraw();
   const link = w.setupLink();
@@ -257,6 +266,13 @@ const nextLabel = () => q(hostDom, '#b-next').textContent;
   await until(() => H.Host.R && H.Host.R.n === 7, 3000);
   check('everyone who joins is in, and on no team yet', H.Host.R.n === 7 && H.Host.R.loose.length === 7 && H.Host.R.N === 0 && row(code, 'r/' + phones[0].window.Pax.me).t === -1);
   check('each arrival is a light with a name on the join slide', H.document.querySelectorAll('.stg .rise[data-k=join] em').length === 7 && q(hostDom, '.stg .qrnote').textContent === '7 people are in');
+  { const sec = H.document.createElement('section'), names = Array.from({ length: 60 }, (x, i) => i % 3 ? 'Maximiliano-Jose' : 'Al'), box = [140, 486, 1030, 790];
+    H.lanterns(sec, 'tst', 20, names, box, H.SKY); H.lanterns(sec, 'tst', 60, names, box, H.SKY);
+    const L = Array.from(sec.querySelectorAll('.rise')).map(e => ({ x: parseFloat(e.style.left), y: parseFloat(e.style.top), w: +e.getAttribute('data-w') || 0, nm: e.querySelector('em') ? e.querySelector('em').textContent : '' }));
+    const named = L.filter(o => o.nm), rowsOf = {}; named.forEach(o => { const r = Math.floor((o.y - box[1]) / 54); (rowsOf[r] = rowsOf[r] || []).push(o); });
+    const clear = Object.values(rowsOf).every(r => r.sort((p, q) => p.x - q.x).every((o, i) => o.x + 30 + o.nm.length * 15.5 <= (r[i + 1] ? r[i + 1].x : box[2] + 40)));
+    const loose = L.filter(o => !o.nm), inBox = o => o.x >= box[0] - 30 && o.x <= box[2] && o.y >= box[1] - 20 && o.y <= box[3];
+    check('names on the join slide are set out by how wide each one is, so a long name never runs into the next, and arrivals after the rows are full are lights with no name, away from the names', L.length === 60 && named.length >= 12 && named.length < 60 && clear && Object.keys(rowsOf).length === 5 && loose.length === 60 - named.length && loose.every(o => !inBox(o)) && named.map(o => o.nm).join() === names.slice(0, named.length).join(), [named.length, clear, loose.filter(inBox).length]); }
   check('a phone\'s address now carries who it is', /&me=[a-z0-9]{8}$/.test(phones[0].window.location.hash) && phones[0].window.Pax.scr === 'phone-in');
   check('the bar counts who has joined', q(hostDom, '#b-chip').textContent === '7 joined');
   check('the lights and the Ready List stay off a phone\'s foot until there is a team', q(phones[0], '#p-lights').classList.contains('hide') && txt(phones[0], '#p-who') === 'Priya');
@@ -297,15 +313,23 @@ const AT = {
   },
   'teams:0': async () => {
     const R = H.Host.R, m = mate(0), t0 = ph(0);
-    check('one phone on each team names it, and the name is the team\'s', R.teams.every(t => t.named) && counts.tn === 3 && sAll('.tcell b').map(b => b.textContent).join() === R.teams.map(t => t.name).join(), R.teams.map(t => t.name));
+    check('one device on a team names it, and the name is the team\'s; a team that types nothing has no name yet', R.teams[0].named && R.teams[1].named && !R.teams[2].named && counts.tn === 2 && sAll('.tcell b').map(b => b.textContent).join() === R.teams.map(t => t.name).join() && R.teams[2].name === 'Team 3' && nextLabel() === 'Name the late teams', R.teams.map(t => t.name));
     await until(() => /Your team is /.test(txt(m)), 2500);
     check('a teammate\'s phone shows the name the team sent, with a way to change it', txt(m).includes('Your team is ' + R.teams[0].name + '.') && !!q(m, '#p-main [data-act=change]') && !q(m, '#p-main input'), txt(m));
     click(m.window, q(m, '#p-main [data-act=change]')); type(m.window, q(m, '#p-main input'), 'Contactless'); click(m.window, q(m, '#p-main .go'));
     await until(() => H.Host.R.teams[0].name === 'Contactless' && /Your team is Contactless/.test(txt(t0)), 3000);
-    check('anyone on a team can change its answer, and every phone on the team follows', H.Host.R.teams[0].name === 'Contactless' && /Your team is Contactless/.test(txt(t0)) && /Your team is Contactless/.test(txt(m)) && H.Host.R.count('tn') === 3, [H.Host.R.teams[0].name, txt(t0)]);
+    check('anyone on a team can change its answer, and every phone on the team follows', H.Host.R.teams[0].name === 'Contactless' && /Your team is Contactless/.test(txt(t0)) && /Your team is Contactless/.test(txt(m)) && H.Host.R.count('tn') === 2, [H.Host.R.teams[0].name, txt(t0)]);
     check('the strip under the top bar says who is working, with the team\'s name', txt(t0, '#p-mode-a') === 'With your team' && /\bw-team\b/.test(pcls(t0)) && shown(q(t0, '#p-mode')));
   },
-  'promise:0': () => check('the promise slide shows a sample Ready List, and lights up the Ready List button on every phone', !!s1('.board.ready.eg .slot .eg') && sAll('.board .slot.in').length === 0 && phones.every(p => p.window.Pax.scr === 'phone-rv-promise' && q(p, '#p-list').classList.contains('lit'))),
+  'teams:1': async () => {
+    const R = H.Host.R, late = pub('late') || {}, nm = R.teams[2].name;
+    check('closing the naming gives a team with no name a late one, from the list, and leaves the others alone', R.teams.every(t => t.named) && R.teams[2].late && !R.teams[0].late && H.LATE.includes(nm) && late[2] === nm && Object.keys(late).length === 1 && R.teams[0].name === 'Contactless', [R.teams.map(t => t.name), late]);
+    check('the late name is on the slide with the others', sAll('.tcell.late').length === 1 && sAll('.tcell.late b')[0].textContent === nm && nextLabel() === 'Next');
+    await until(() => onTeam(2).every(p => /Time’s up/.test(txt(p))), 2500);
+    check('the late team\'s devices say so, gently, and carry the name from then on', onTeam(2).every(p => p.window.Pax.scr === 'phone-tn-after' && txt(p).includes('Your team didn’t land on a name, so you’re now ' + nm + '.') && txt(p, '#p-who').includes(nm)) && onTeam(0).every(p => /Your team is Contactless\./.test(txt(p)) && !/Time’s up/.test(txt(p))), onTeam(2).map(p => txt(p)));
+    check('every late name fits a team name, and there is one for each of twenty teams', H.LATE.length >= 20 && new Set(H.LATE.map(x => x.toLowerCase())).size === H.LATE.length && H.LATE.every(x => x.length <= H.LIM.name && x === H.clip(x, H.LIM.name)) && !H.LATE.some(x => /quit/i.test(x)));
+  },
+  'promise:0': () => check('the promise slide shows an empty Ready List with numbered slots and no sample lines, and lights up the Ready List button on every device', !s1('.board.ready.eg .slot .eg') && sAll('.board.ready.eg .slot').length === 12 && sAll('.betrow .slot').length === 3 && sAll('.slot').every(x => !x.textContent) && /\.slot:not\(\.in\):not\(\.f\)::before\{content:counter\(slot\)/.test(html) && sAll('.board .slot.in').length === 0 && phones.every(p => p.window.Pax.scr === 'phone-rv-promise' && q(p, '#p-list').classList.contains('lit'))),
   'pond-ask:0': () => {
     const p = phones[0];
     check('a guess is made alone: the slide and the phone both say so', s1('.band.act').getAttribute('data-who') === 'solo' && s1('.band .who').textContent === 'On your own.' && nextLabel() === 'Show the answers');
@@ -323,16 +347,15 @@ const AT = {
     await until(() => txt(ph(w), '#p-ln') === '1', 2500);
     check('the closest team has its first light, on every one of its phones', onTeam(w).every(p => txt(p, '#p-ln') === '1') && phones.filter(p => p.window.Pax.team !== w).every(p => txt(p, '#p-ln') === '0'));
   },
-  'trav-ask:0': () => check('a talk with no phones: every phone goes dark and still and says so', phones.every(p => p.window.Pax.scr === 'phone-talk' && /\bw-talk\b/.test(pcls(p)) && /\bnight\b/.test(pcls(p)) && txt(p, '#p-mode-a') === 'With your team. Phones down.' && !q(p, '#p-main input, #p-main textarea, #p-main .go')) && s1('.band .who').textContent === 'With your team. No phones.'),
-  'trav-guess:1': () => check('the second guess lands as lights along a line of time, with the recent end on the right', sAll('.guess.years .gs-dot').length === 7 && sAll('.gs-tick')[0].textContent === '100,000 years back' && sAll('.gs-tick')[4].textContent === '10 years back' && (() => { const xs = sAll('.gs-dot').map(e => parseFloat(e.style.left)); const far = Math.max(...phones.map(p => row(code, 'a/trav2/' + p.window.Pax.me).b)); return Math.min(...xs) < Math.max(...xs) && far > 1000; })()),
+  'stretch-play:0': () => check('a talk with no devices: every device goes dark and still and says so', phones.every(p => p.window.Pax.scr === 'phone-talk' && /\bw-talk\b/.test(pcls(p)) && /\bnight\b/.test(pcls(p)) && txt(p, '#p-mode-a') === 'With your team. Devices down.' && !q(p, '#p-main input, #p-main textarea, #p-main .go')) && s1('.band .who').textContent === 'With your team. No devices.'),
   'spot-hunt:0': () => {
     const p = phones[1];
-    check('a team talks before any phone opens: the slide says so, and Next opens the phones', s1('.band .who').textContent === 'With your team.' && s1('.band .do').textContent === 'Talk first. Four minutes.' && nextLabel() === 'Open the phones' && H.Host.run && !s1('.band').classList.contains('open'));
+    check('a team talks before any phone opens: the slide says so, and Next opens the phones', s1('.band .who').textContent === 'With your team.' && s1('.band .do').textContent === 'Talk first. Four minutes.' && nextLabel() === 'Open the devices' && H.Host.run && !s1('.band').classList.contains('open') && s1('.band .wic').getAttribute('data-k') === 'talk');
     check('while a team talks, its phones are dark, show the question and ask for nothing', phones.every(x => x.window.Pax.scr === 'phone-spot-talk' && /\bw-talk\b/.test(pcls(x)) && !q(x, '#p-main textarea, #p-main input, #p-main .go')) && /What in your business is at 1%\?/.test(txt(p)) && /^(4:00|3:5\d)$/.test(txt(p, '#p-time')), [txt(p), txt(p, '#p-time')]);
   },
   'spot-hunt:1': async () => {
     const m = mate(1), t = ph(1);
-    check('when the phones open, the slide\'s band changes colour and says what one phone does', s1('.band').classList.contains('open') && s1('.band .do').textContent === 'Now one phone: type your team’s top one.' && nextLabel() === 'Show the answers');
+    check('when the phones open, the slide\'s band changes colour and says what one phone does', s1('.band').classList.contains('open') && s1('.band .do').textContent === 'Now one device: type your team’s top one.' && nextLabel() === 'Show the answers' && s1('.band .wic').getAttribute('data-k') === 'type' && !!s1('.band .wic svg'));
     check('one answer for each team, counted by team, with a light beside the clock for each', counts.spot === 3 && s1('.lv-in').textContent === '3 of 3 teams in' && sAll('.lv-lans i').length === 3 && rowsWith(code, 'a/spot/') === 3, [s1('.lv-in').textContent, rowsWith(code, 'a/spot/')]);
     await until(() => /It’s on the horizon/.test(txt(m)), 2500);
     check('a teammate sees what the team sent and who typed it', /It’s on the horizon/.test(txt(m)) && txt(m).includes(H.Host.R.items.spot.find(x => x.t === 1).v) && txt(m).includes(t.window.Pax.name + ' typed it.') && /You typed it\./.test(txt(t)) && /\bw-team\b/.test(pcls(m)) && /\bday\b/.test(pcls(m)), txt(m));
@@ -467,10 +490,10 @@ while (steps++ < 700) {
     seen[tag] = 1;
     if (c.a || c.rv || c.talk) { const ok = await until(() => inStep(i, st), 3000); if (!ok) check('phones follow the stage to ' + tag, false, phones.map(p => p.window.Pax.cur)); }
     if (c.a && c.a !== 'join' && c.a !== 'team' && st === cap) {
-      const want = c.a === 'rel' ? 1 : H.Host.R.outOf(c.a); let got = false;
+      const want = c.a === 'rel' ? 1 : c.a === 'tn' ? H.Host.R.outOf(c.a) - 1 : H.Host.R.outOf(c.a); let got = false;   /* one team never names itself, so it is given a late name */
       for (let tries = 0; tries < 8 && !got; tries++) {   /* a phone that has already answered does nothing the second time */
         await settle();
-        for (let k = 0; k < phones.length; k++) await drive(phones[k], k, { types: typist(k) });
+        for (let k = 0; k < phones.length; k++) await drive(phones[k], k, { types: typist(k), late: 2 });
         got = await until(() => H.Host.R.count(c.a) >= want, 600);
       }
       counts[c.a] = H.Host.R.count(c.a);
@@ -486,11 +509,12 @@ while (steps++ < 700) {
 }
 {
   const R = H.Host.R;
-  check('the walk visited every slide and every step', H.DECK.slice(H.IX.join).every(x => seen[x.id + ':0'] && Array.from({ length: (x.cue || {}).steps || 0 }, (v, n) => seen[x.id + ':' + (n + 1)]).every(Boolean)), H.DECK.slice(H.IX.join).filter(x => !seen[x.id + ':0']).map(x => x.id));
-  check('every activity on your own collected an answer from each person, and every team activity one from each team', ['pond', 'trav2', 'mind', 'ped', 'pick'].every(a => counts[a] === 7) && ['tn', 'spot', 'dial', 'plac', 'sign', 'piles', 'why', 'peak', 'bet', 'hunt', 'crew', 'stake'].every(a => counts[a] === 3) && ['spot', 'dial', 'plac', 'sign', 'piles', 'why', 'peak', 'bet', 'crew', 'stake'].every(a => rowsWith(code, 'a/' + a + '/') === 3), counts);
+  check('the walk visited every slide and every step', H.DECK.slice(H.IX.join).filter(x => x.id !== 'spot-vote').every(x => seen[x.id + ':0'] && Array.from({ length: (x.cue || {}).steps || 0 }, (v, n) => seen[x.id + ':' + (n + 1)]).every(Boolean)), H.DECK.slice(H.IX.join).filter(x => !seen[x.id + ':0']).map(x => x.id));
+  check('with three answers there is nothing to vote on: the deck passed over the vote, and every answer went on the Watch list', !seen['spot-vote:0'] && !H.Host.pub.vd && !R.vote.on && R.items.spot.every(it => R.lists.Watch.some(e => e.id === 'w' + it.id)));
+  check('every activity on your own collected an answer from each person, and every team activity one from each team', ['pond', 'mind', 'ped', 'pick'].every(a => counts[a] === 7) && counts.tn === 2 && ['spot', 'dial', 'plac', 'sign', 'piles', 'why', 'peak', 'bet', 'hunt', 'crew', 'stake'].every(a => counts[a] === 3) && ['spot', 'dial', 'plac', 'sign', 'piles', 'why', 'peak', 'bet', 'crew', 'stake'].every(a => rowsWith(code, 'a/' + a + '/') === 3), counts);
   check('every check in the walk ran', Object.keys(AT).every(k => seen[k]), Object.keys(AT).filter(k => !seen[k]));
   check('the four lists and the bets are full at the end', R.lists.Watch.length === 6 && R.lists.Keep.length === 9 && R.lists.Cut.length === 2 && R.lists.Create.length === 3 && R.lists.Bets.length === 3, [R.lists.Watch.length, R.lists.Keep.length, R.lists.Cut.length, R.lists.Create.length, R.lists.Bets.length]);
-  check('every light is a team\'s light, and the totals add up: two guesses, six pieces of work, a bet and a crew each, one monkey, nine staked, three for the backing', R.total.reduce((a, b) => a + b, 0) === 2 + 6 * 3 + 2 * 3 + 1 + 9 + 3 && R.total.every(n => n >= 8), R.total);
+  check('every light is a team\'s light, and the totals add up: one guess, six pieces of work, a bet and a crew each, one monkey, nine staked, three for the backing', R.total.reduce((a, b) => a + b, 0) === 1 + 6 * 3 + 2 * 3 + 1 + 9 + 3 && R.total.every(n => n >= 8), R.total);
   check('no row is longer than the worker allows, and the session stays far under its row cap', (() => { let max = 0; env.DB._rows.forEach((v, k) => { if (k.startsWith('reimagine:' + code + '|')) max = Math.max(max, v.value.length); }); return max <= 4000 && rowsOf(code) < 250; })(), rowsOf(code));
   check('phones kept in step with the stage to the last slide', phones.every(p => p.window.Pax.scr === 'phone-rv-wrap'));
   check('a phone\'s foot shows its name, its team with its number, and its team\'s lights', txt(phones[3], '#p-who') === 'Tomás · ' + R.teams[phones[3].window.Pax.team].name + ' (Team ' + (phones[3].window.Pax.team + 1) + ')' && txt(phones[3], '#p-ln') === String(R.total[phones[3].window.Pax.team]), txt(phones[3], '#p-who'));
@@ -531,21 +555,43 @@ let late, again;
   click(H, q(hostDom, '#b-pause')); const l2 = H.Host.left; await sleep(100);
   check('the clock pauses and starts from the bar', !H.Host.run && H.Host.left === l2 && q(hostDom, '#b-pause').textContent === 'Resume'); click(H, q(hostDom, '#b-pause'));
   click(H, q(hostDom, '#b-more')); check('a minute more', H.Host.left > l2 + 50000); click(H, q(hostDom, '#b-less'));
-  H.Host.left = 80; await until(() => txt(p, '#p-time') === 'Time' && s1('.lv-clock').textContent === 'Time', 3000);
+  { const ch = [], c0 = H.Snd.chime; H.Snd.chime = n => { ch.push(n); };
+    H.Host.left = 50000; click(H, q(hostDom, '#b-less')); const a = ch.join(), ran = H.Host.run, z = H.Host.left; click(H, q(hostDom, '#b-less')); const b = ch.join();
+    click(H, q(hostDom, '#b-more')); const again = H.Host.run; H.Host.left = 80; await until(() => H.Host.left === 0 && ch.filter(x => x === 2).length > 1, 3000);
+    check('the same end chime plays every time the clock reaches zero: taken there by “one minute less”, or counted down', a === '2' && !ran && z === 0 && b === '2' && again && ch.filter(x => x === 2).length === 2 && H.Host.left === 0 && !H.Host.run, ch);
+    H.Snd.chime = c0; }
+  await until(() => txt(p, '#p-time') === 'Time' && s1('.lv-clock').textContent === 'Time', 3000);
   check('at zero the clock says Time and nothing locks: the phone can still type and send', txt(p, '#p-time') === 'Time' && s1('.lv-clock').textContent === 'Time' && q(p, '#p-main textarea').value === 'A changed line, typed and not sent' && !q(p, '#p-main .go').disabled && typeof w.Pax.locked === 'undefined' && H.Host.step === 1);
-  /* another team's answer, and then a teammate's, arrive while this person is typing */
+  /* one typist for a team. This person asked to change the answer, so they hold the keys: their teammate sees who is typing, and the words as they are saved */
+  const hp = () => row(code, 'pub/h/1/' + w.Pax.me), hm = () => row(code, 'pub/h/1/' + m.window.Pax.me);
+  await until(() => m.window.Pax.scr === 'phone-spot-watch' && q(m, '#p-main textarea') && q(m, '#p-main textarea').value === 'A changed line, typed and not sent', 3000);
+  check('asking to change the answer takes the keys: the typist\'s row says which activity, who, and what is typed so far', w.Pax.scr === 'phone-spot' && !!q(p, '[data-id=hold-mine]') && hp() && hp().a === 'spot' && hp().n === w.Pax.name && hp().x === 0 && hp().d.v === 'A changed line, typed and not sent', hp());
+  check('a screen redrawn for a teammate\'s words does not rise in again, so nothing flashes while someone types', q(m, '#p-main').classList.contains('still') && /\.ph-main\.still>\*\{animation:none\}/.test(html));
+  check('a teammate sees who is typing, a way to take over, and the typist\'s words, to read and not to touch', m.window.Pax.scr === 'phone-spot-watch' && txt(m, '[data-id=hold-watch] b') === w.Pax.name + ' is typing!' && q(m, '[data-act=take-over]').textContent === 'Take over' && q(m, '#p-main textarea').value === 'A changed line, typed and not sent' && q(m, '#p-main textarea').readOnly && q(m, '#p-main .hold-box').hasAttribute('inert') && !q(m, '#p-main [data-act=ill-type]'), txt(m));
+  { const g = q(m, '#p-main .hold-box .go'), n0 = rowsWith(code, 'a/spot/'), was = H.Host.R.items.spot.find(x => x.t === 1).v; click(m.window, g); type(m.window, q(m, '#p-main textarea'), 'typed by someone who is not the typist'); await sleep(120);
+    check('a teammate who is not typing can send nothing and save nothing', rowsWith(code, 'a/spot/') === n0 && H.Host.R.items.spot.find(x => x.t === 1).v === was && hp().d.v === 'A changed line, typed and not sent' && !hm()); }
+  /* another team's answer arrives while this person is typing */
   const o = ph(0); click(o.window, q(o, '#p-main [data-act=change]')); type(o.window, q(o, '#p-main textarea'), 'Another team changed its line'); click(o.window, q(o, '#p-main .go'));
   await until(() => H.Host.R.items.spot.find(x => x.t === 0).v === 'Another team changed its line', 2500); await settle();
-  check('another team\'s answer arriving leaves what someone is typing alone', q(p, '#p-main textarea') && q(p, '#p-main textarea').value === 'A changed line, typed and not sent');
-  click(m.window, q(m, '#p-main [data-act=change]')); type(m.window, q(m, '#p-main textarea'), 'A teammate sent this'); click(m.window, q(m, '#p-main .go'));
-  await until(() => /just sent an answer for your team/.test(txt(p)), 3000);
-  check('a teammate\'s answer never wipes what someone is typing: the phone says it arrived, and that sending replaces it', q(p, '#p-main textarea').value === 'A changed line, typed and not sent' && txt(p).includes(m.window.Pax.name + ' just sent an answer for your team. Sending yours replaces it.'), txt(p));
+  check('another team\'s answer arriving leaves what someone is typing alone', q(p, '#p-main textarea') && q(p, '#p-main textarea').value === 'A changed line, typed and not sent' && w.Pax.scr === 'phone-spot');
+  check('a team that sent its change lets go of the keys', (row(code, 'pub/h/0/' + o.window.Pax.me) || {}).x === 1 && o.window.Pax.scr === 'phone-spot' && /It’s on the horizon/.test(txt(o)));
+  /* the teammate takes over, and the words come too */
+  type(w, q(p, '#p-main textarea'), 'A changed line, typed and not sent, then a few more words'); await until(() => hp().d.v === 'A changed line, typed and not sent, then a few more words' && q(m, '#p-main textarea').value === hp().d.v, 3000);
+  click(m.window, q(m, '[data-act=take-over]'));
+  check('Take over hands the keys to the teammate at once, with everything the typist had typed', m.window.Pax.scr === 'phone-spot' && !!q(m, '[data-id=hold-mine]') && q(m, '#p-main textarea').value === 'A changed line, typed and not sent, then a few more words' && !q(m, '#p-main textarea').readOnly && !q(m, '#p-main .hold-box').hasAttribute('inert') && !q(m, '#p-main .go').disabled, [m.window.Pax.scr, txt(m)]);
+  await until(() => w.Pax.scr === 'phone-spot-watch' && hm(), 3000);
+  check('and the one who was typing now sees who took over, with a way to take it back', w.Pax.scr === 'phone-spot-watch' && txt(p, '[data-id=hold-watch] b') === m.window.Pax.name + ' is typing!' && !!q(p, '[data-act=take-over]') && q(p, '#p-main textarea').readOnly && hm().ts > hp().ts && hm().a === 'spot', [w.Pax.scr, txt(p)]);
+  type(m.window, q(m, '#p-main textarea'), 'A teammate sent this'); click(m.window, q(m, '#p-main .go'));
+  await until(() => /It’s on the horizon/.test(txt(p)) && txt(p).includes('A teammate sent this'), 3000);
+  check('when the new typist sends, every device on the team shows the answer and who typed it, and the keys are free again', hm().x === 1 && w.Pax.scr === 'phone-spot' && txt(p).includes(m.window.Pax.name + ' typed it.') && /You typed it\./.test(txt(m)) && !!q(p, '#p-main [data-act=change]') && H.Host.R.items.spot.find(x => x.t === 1).v === 'A teammate sent this' && rowsWith(code, 'a/spot/') >= 3, txt(p));
+  click(w, q(p, '#p-main [data-act=change]')); type(w, q(p, '#p-main textarea'), 'A change typed and never sent'); await sleep(80);
   key(H, 'ArrowRight'); await until(() => inStep(at, 2), 3000); await settle();
   check('only the facilitator\'s Next closes an activity, and a change typed and never sent does not replace the team\'s answer', H.Host.R.items.spot.find(x => x.t === 1).v === 'A teammate sent this' && w.Pax.scr === 'phone-spot-after' && txt(p).includes('A teammate sent this'), H.Host.R.items.spot);
   /* a late arrival */
   const kw = H.IX['keep-work']; H.jump(kw); await sleep(40); key(H, 'ArrowRight'); await until(() => inStep(kw, 1), 3000);
   late = load(joinUrl); await until(() => late.window.Pax.started, 3000); fast(late); late.window.eval(DRIVER); await drive(late, 2, { name: 'Sofia' });
   await until(() => late.window.Pax.scr === 'phone-team-pick' && row(code, 'r/' + late.window.Pax.me), 3000);
+  check('someone who arrives after teams are named sees each team\'s number and its name', Array.from(late.window.document.querySelectorAll('#p-main .num')).map(b => b.textContent).join('|') === H.Host.R.teams.map((t, i) => (i + 1) + t.name).join('|') && !!q(late, '#p-main .nums.wide') && q(late, '#p-main [data-act=team-0]').getAttribute('aria-label') === 'Team 1, ' + H.Host.R.teams[0].name, Array.from(late.window.document.querySelectorAll('#p-main .num')).map(b => b.textContent));
   check('someone who joins after the teams are made is asked to pick one', late.window.Pax.scr === 'phone-team-pick' && late.window.document.querySelectorAll('#p-main .num').length === 3 && /The teams are already made\. Ask the facilitator which one to join\./.test(txt(late)) && (row(code, 'r/' + late.window.Pax.me) || {}).t === -1, txt(late));
   click(late.window, q(late, '#p-main [data-act=team-2]'));
   await until(() => late.window.Pax.scr === 'phone-piles' && /On the Keep list/.test(txt(late)) && H.Host.R.n === 8, 4000);
@@ -553,7 +599,7 @@ let late, again;
   /* a phone with no network keeps its answer and sends it when the network returns */
   late.window.down = true; click(late.window, q(late, '#p-main [data-act=change]'));
   const f = late.window.document.querySelectorAll('#p-main input'); type(late.window, f[0], 'Sent with no network'); click(late.window, q(late, '#p-main .go')); await sleep(200);
-  check('with no network a phone keeps its answer and says it is reconnecting', late.window.Net.waiting() === 1 && !row(code, 'a/piles/' + late.window.Pax.me) && q(late, '#p-net').classList.contains('on'), [late.window.Net.waiting(), late.window.Net.bad]);
+  check('with no network a device keeps its answer, and that it took the keys, and says it is reconnecting', late.window.Net.waiting() === 2 && !row(code, 'a/piles/' + late.window.Pax.me) && !row(code, 'pub/h/2/' + late.window.Pax.me) && q(late, '#p-net').classList.contains('on'), [late.window.Net.waiting(), late.window.Net.bad]);
   late.window.down = false; await until(() => row(code, 'a/piles/' + late.window.Pax.me) && late.window.Net.waiting() === 0, 3000);
   check('the answer arrives when the network returns, as the team\'s latest', !!row(code, 'a/piles/' + late.window.Pax.me) && !q(late, '#p-net').classList.contains('on') && (await until(() => H.Host.R.items.piles.some(x => x.t === 2 && x.v === 'Sent with no network'), 2500)));
   /* reloads */
@@ -621,11 +667,13 @@ let late, again;
   W2.clearInterval(W2.Host.pollT); W2.clearInterval(W2.Host.tickT);
   /* notes */
   H.jump(kw); await sleep(40);
-  key(H, 'n');
-  check('N opens the notes: the script for the slide, then the notes for the facilitator, then what the phones are doing', q(hostDom, '#notes').classList.contains('on') && q(hostDom, '#notes .say p').textContent.length > 20 && !!q(hostDom, '#notes ul.fn li') && /For you/.test(txt(hostDom, '#notes')) && /On the phones/.test(txt(hostDom, '#notes')) && /Phones show the question while teams talk\. Next opens them\./.test(txt(hostDom, '#notes')) && /The clock never locks a phone/.test(txt(hostDom, '#notes')));
-  key(H, 'n');
+  { const opened = []; H.open = (u, name) => { opened.push([u, name]); return null; };
+    key(H, 'n'); click(H, q(hostDom, '#b-notes'));
+    check('N and the Notes button both open the notes in their own window, and the slide view has no notes panel', opened.length === 2 && opened.every(o => /#c=[A-Z]+&r=notes$/.test(o[0]) && o[1] === 'rw-notes') && !q(hostDom, '#notes') && !q(hostDom, '[data-act=notes-win]') && !q(hostDom, '#b-notes').hasAttribute('aria-pressed'), opened);
+    const nh = H.notesHtml(kw);
+    check('the notes give the script for the slide, then the notes for the facilitator, then what the devices are doing', /class="say"><p>.{20,}/.test(nh) && /<ul class="fn"><li>/.test(nh) && /For you/.test(nh) && /On the devices/.test(nh) && /Devices show the question while teams talk\. Next opens them\./.test(nh) && /The clock never locks a device/.test(nh) && /With more than 12 teams the answers scroll/.test(nh), nh.slice(0, 300)); }
   check('the facilitator reads plain screen type: no serif in the notes, the bar, the menu or the setup', !/\.(notes|fbar|menu|drv|toast|studio)[^{}]*\{[^}]*(Georgia|Cormorant|--serif)/.test(html));
-  check('the notes fill in the sponsor\'s name and the team a line is about', H.DECK.every((x, i) => H.notesHtml(i).indexOf('[Sponsor') === -1) && H.notesHtml(H.IX['bet-board']).includes('Dana, which two or three do you back today?') && (() => { H.jump(H.IX['pond-reveal']); const s = H.notesHtml(H.Host.i); H.jump(kw); return s.includes(tname(H.Host.R.win.pond.t) + ' had the clos') && s.indexOf('[Team name]') === -1; })());
+  check('the notes fill in the sponsor\'s name and the team a line is about', H.DECK.every((x, i) => H.notesHtml(i).indexOf('[Sponsor') === -1) && H.notesHtml(H.IX['bet-board']).includes('Dana, which two or three do you back today?') && (() => { H.jump(H.IX['pond-reveal']); const s = H.notesHtml(H.Host.i); const t = H.Host.R.win.pond.t, g = H.dayName(H.Host.R.avg.pond[t]); const ok = s.includes(tname(t) + ' had the closest call, with an average guess of ' + g + '.') && s.indexOf('[Team name]') === -1 && s.indexOf('[their guess]') === -1 && H.Host.noteGuess === g; H.jump(kw); return ok; })());
   check('no facilitator note or spoken line sends people to a neighbor, a partner or a pair', !/neighbo|partner|in pairs|pair up/i.test(H.DECK.map(x => x.h.replace(/<svg[\s\S]*?<\/svg>/g, '') + ' ' + x.say.join(' ')).join(' ')));
   check('every facilitator note states its time first, and none names a tester or a client we may not name', H.DECK.every(x => !x.fac.length || /^Time: /.test(x.fac[0])) && !/\bA tester\b|\bTesters\b|tester’s/.test(H.DECK.map(x => x.fac.join(' ') + ' ' + x.say.join(' ')).join(' ')), H.DECK.filter(x => x.fac.length && !/^Time: /.test(x.fac[0])).map(x => x.id));
   /* gates */
@@ -651,7 +699,7 @@ async function joinAll(d, names) {
   const ps = await joinAll(d, ['Ana', 'Ben', 'Chi', 'Dee', 'Eli']);
   w.next(); await sleep(40); await until(() => ps.every(p => p.window.Pax.scr === 'phone-team-wait'), 3000);
   const el = () => w.Host.el;
-  check('breakout rooms: the slide tells the producer how many rooms to make, and phones wait', /Your breakout room is your team/.test(el().querySelector('h2').textContent) && /5 people are here\. Make 3 breakout rooms, so each has about 2\./.test(el().textContent) && el().querySelector('.radj b').textContent === '3 rooms' && q(d, '#b-next').textContent === 'Open the phones' && ps.every(p => /Your breakout room is your team/.test(txt(p))) && !row(C, 'pub/tf'), el().textContent.slice(0, 200));
+  check('breakout rooms: the slide tells the producer how many rooms to make, and phones wait', /Your breakout room is your team/.test(el().querySelector('h2').textContent) && /5 people are here\. Make 3 breakout rooms, so each has about 2\./.test(el().textContent) && el().querySelector('.radj b').textContent === '3 rooms' && q(d, '#b-next').textContent === 'Open the devices' && ps.every(p => /Your breakout room is your team/.test(txt(p))) && !row(C, 'pub/tf'), el().textContent.slice(0, 200));
   click(w, el().querySelector('[data-act=rooms-more]')); click(w, el().querySelector('[data-act=rooms-more]')); click(w, el().querySelector('[data-act=rooms-less]'));
   check('the facilitator can make one room more or fewer before the phones open', el().querySelector('.radj b').textContent === '4 rooms' && /Make 4 breakout rooms/.test(el().textContent));
   w.next(); await until(() => ps.every(p => p.window.Pax.scr === 'phone-team-pick'), 3000);
@@ -670,9 +718,12 @@ async function joinAll(d, names) {
   for (let k = 0; k < 5; k++) await drive(ps[k], k, { types: ps.findIndex(p => p.window.Pax.team === ps[k].window.Pax.team) === k });
   await until(() => w.Host.R.count('tn') === 3, 3000);
   check('an empty room is no team: nothing counts it or waits for it', w.Host.R.live.length === 3 && w.Host.R.outOf('tn') === 3 && el().querySelector('.lv-in').textContent === '3 of 3 teams in' && w.Host.R.standing().length === 3, el().querySelector('.lv-in').textContent);
+  check('when every team has a name, Next moves straight on: there is nobody to give a late name to', w.lateTeams().length === 0 && w.stepsOf(w.cueOf(w.Host.i)) === 0 && q(d, '#b-next').textContent === 'Next' && !row(C, 'pub/late'));
   check('once teams have names, a phone no longer offers to change rooms', (() => { w.jump(w.IX['find-team']); return true; })() && (await until(() => ps.every(p => p.window.Pax.scr === 'phone-team' && !q(p, '#p-main [data-act=change]')), 3000)), txt(ps[0]));
   /* half-typed work is sent when the stage moves on, if the team has sent nothing */
-  const sh = w.IX['spot-hunt']; w.jump(sh); await sleep(30); w.next(); await until(() => ps.every(p => p.window.Pax.scr === 'phone-spot'), 3000);
+  const sh = w.IX['spot-hunt']; w.jump(sh); await sleep(30); w.next(); await until(() => ps.every(p => p.window.Pax.scr === 'phone-spot-free'), 3000);
+  check('before anyone types, every device on a team offers “I’ll type!” over fields nobody can touch yet', ps.every(p => q(p, '[data-act=ill-type]') && q(p, '[data-act=ill-type]').textContent === 'I’ll type!' && q(p, '#p-main .hold-box').hasAttribute('inert') && q(p, '#p-main textarea').readOnly && !q(p, '[data-act=take-over]')), txt(ps[0]));
+  click(ps[0].window, q(ps[0], '[data-act=ill-type]'));
   type(ps[0].window, q(ps[0], '#p-main textarea'), 'Typed, and the facilitator moved on'); w.next();
   await until(() => (row(C, 'a/spot/' + ps[0].window.Pax.me) || {}).v === 'Typed, and the facilitator moved on', 3000);
   check('moving on sends what a phone had typed when its team had sent nothing', (row(C, 'a/spot/' + ps[0].window.Pax.me) || {}).v === 'Typed, and the facilitator moved on' && (await until(() => w.Host.el.querySelectorAll('.wall .wcard').length === 1, 2500)));
@@ -684,7 +735,7 @@ async function joinAll(d, names) {
   const ps = await joinAll(d, ['Ana', 'Ben', 'Chi']);
   check('teams people already know: nothing is asked of a phone before the team slide', ps.every(p => p.window.Pax.scr === 'phone-in') && !row(C, 'pub/tf'));
   w.next(); await until(() => ps.every(p => p.window.Pax.scr === 'phone-team-pick'), 3000);
-  check('the team slide opens the numbers at once, with no extra press', row(C, 'pub/tf').n === 5 && w.Host.step === 0 && q(d, '#b-next').textContent === 'Next' && ps.every(p => /Which team are you on\?/.test(txt(p)) && p.window.document.querySelectorAll('#p-main .num').length === 5) && /Pick your team’s number on your phone/.test(w.Host.el.textContent), [row(C, 'pub/tf'), w.Host.step, q(d, '#b-next').textContent, ps.map(p => txt(p).slice(0, 40)), w.Host.el.textContent.slice(0, 120)]);
+  check('the team slide opens the numbers at once, with no extra press', row(C, 'pub/tf').n === 5 && w.Host.step === 0 && q(d, '#b-next').textContent === 'Next' && ps.every(p => /Which team are you on\?/.test(txt(p)) && p.window.document.querySelectorAll('#p-main .num').length === 5) && /Pick your team’s number on your device/.test(w.Host.el.textContent), [row(C, 'pub/tf'), w.Host.step, q(d, '#b-next').textContent, ps.map(p => txt(p).slice(0, 40)), w.Host.el.textContent.slice(0, 120)]);
   for (let k = 0; k < 3; k++) await drive(ps[k], k, { team: [4, 4, 1][k] });
   await until(() => w.Host.R.loose.length === 0, 3000);
   check('each person taps their team, and Next moves straight on', w.Host.R.teams.map(t => t.m.length).join() === '0,1,0,0,2' && /You’re on Team 5\./.test(txt(ps[0])) && (() => { w.next(); return w.DECK[w.Host.i].id === 'teams'; })());
@@ -705,6 +756,55 @@ async function joinAll(d, names) {
   check('every phone says the session has ended and keeps the list', phones.every(p => p.window.Pax.scr === 'phone-ended') && phones.slice(0, 7).every(p => q(p, '#p-main [data-act=dl-mine]')) && phones[1].window.mineHtml().includes('We bet that'), txt(phones[1]));
   const gone = load(joinUrl); await until(() => q(gone, '#gate'), 2500);
   check('a link to an ended session says it has ended', q(gone, '#gate').getAttribute('data-kind') === 'gone');
+}
+
+/* ================= 8c. five teams: two people reach for the keys at once, and the room votes ================= */
+{
+  const d = await liveWith({ name: 'A vote', form: 'pick', teams: 5 }), w = d.window, C = w.Net.code, el = () => w.Host.el;
+  const ps = await joinAll(d, ['Ana', 'Ben', 'Chi', 'Dee', 'Eli', 'Fay', 'Gus']);
+  w.next(); await until(() => ps.every(p => p.window.Pax.scr === 'phone-team-pick'), 3000);
+  for (let k = 0; k < 7; k++) await drive(ps[k], k, { team: [0, 0, 1, 2, 3, 4, 4][k] });
+  await until(() => w.Host.R.loose.length === 0 && ps.every(p => p.window.Pax.team >= 0), 3000);
+  w.jump(w.IX['spot-hunt']); await sleep(30); w.next(); await until(() => ps.every(p => p.window.Pax.scr === 'phone-spot-free'), 3000);
+  /* two teammates tap “I’ll type!” before either device has heard from the other */
+  click(ps[0].window, q(ps[0], '[data-act=ill-type]')); click(ps[1].window, q(ps[1], '[data-act=ill-type]'));
+  const both = ps[0].window.Pax.scr === 'phone-spot' && ps[1].window.Pax.scr === 'phone-spot';
+  await until(() => [ps[0], ps[1]].filter(p => p.window.Pax.scr === 'phone-spot').length === 1 && [ps[0], ps[1]].filter(p => p.window.Pax.scr === 'phone-spot-watch').length === 1, 3000);
+  const holder = [ps[0], ps[1]].find(p => p.window.Pax.scr === 'phone-spot'), other = [ps[0], ps[1]].find(p => p !== holder);
+  { const rh = row(C, 'pub/h/0/' + holder.window.Pax.me), ro = row(C, 'pub/h/0/' + other.window.Pax.me);
+    check('two teammates who tap “I’ll type!” at the same moment end with one typist, and nobody’s row is overwritten', both && !!holder && rowsWith(C, 'pub/h/0/') === 2 && rh && ro && (rh.ts > ro.ts || (rh.ts === ro.ts && holder.window.Pax.me < other.window.Pax.me)) && txt(other, '[data-id=hold-watch] b') === holder.window.Pax.name + ' is typing!', [rh, ro]); }
+  type(holder.window, q(holder, '#p-main textarea'), 'Something only team one saw'); click(holder.window, q(holder, '#p-main .go'));
+  for (const k of [2, 3, 4, 5]) await drive(ps[k], k, { types: true });
+  await until(() => w.Host.R.count('spot') === 5, 3000);
+  w.next(); await until(() => el().querySelectorAll('.wall .wcard').length === 5, 3000);
+  check('five teams, five answers on the slide', w.DECK[w.Host.i].id === 'spot-hunt' && w.Host.step === 2 && w.Host.R.items.spot.length === 5);
+  w.next(); await until(() => ps.every(p => p.window.Pax.scr === 'phone-vote' && p.window.Pax.blobs.xt && p.window.Pax.blobs.xt.a === 'vote'), 3000); await sleep(60);
+  check('with more than three answers the deck stops on the vote: on your own, pick three', w.DECK[w.Host.i].id === 'spot-vote' && w.Host.step === 0 && el().querySelector('.band.act').getAttribute('data-who') === 'solo' && /Pick three on your device/.test(el().querySelector('.band .do').textContent) && q(d, '#b-next').textContent === 'Show the top three' && w.Host.run, q(d, '#b-next').textContent);
+  check('while people vote, the slide shows every answer and no counts, and the Watch list still holds them all', el().querySelectorAll('.wall .wcard').length === 5 && !el().querySelector('.wall .wcard i') && !w.Host.R.vote.on && w.Host.R.lists.Watch.length === 5 && !row(C, 'pub/vd'));
+  { const p = ps[0], items = p.window.Pax.blobs.xt.items, mine = items.find(r => r[2] === 0);
+    check('a device lists every answer but its own team’s, and asks for three', /Pick three\./.test(txt(p)) && p.window.document.querySelectorAll('#p-main .pick').length === 4 && mine[1] === 'Something only team one saw' && !txt(p).includes(mine[1]) && Array.from(p.window.document.querySelectorAll('#p-main .pick')).every(b => b.textContent !== mine[1]) && q(p, '#p-main .go').disabled && /3 picks left/.test(txt(p)), txt(p)); }
+  const vote = (p, ids) => { const items = p.window.Pax.blobs.xt.items.filter(r => r[2] !== p.window.Pax.team); ids.forEach(id => click(p.window, q(p, '#p-main [data-act=pick-' + items.findIndex(r => r[0] === id) + ']'))); click(p.window, q(p, '#p-main .go')); };
+  { const p = ps[0], items = p.window.Pax.blobs.xt.items.filter(r => r[2] !== 0); ['t1', 't2', 't3', 't4'].forEach(id => click(p.window, q(p, '#p-main [data-act=pick-' + items.findIndex(r => r[0] === id) + ']')));
+    check('a fourth tap picks nothing: three is the most', p.window.document.querySelectorAll('#p-main .pick[aria-pressed=true]').length === 3 && /That’s all three/.test(txt(p)) && !q(p, '#p-main .go').disabled);
+    click(p.window, q(p, '#p-main .go')); }
+  vote(ps[1], ['t1', 't2']); vote(ps[2], ['t0', 't2', 't4']); vote(ps[3], ['t1', 't0']); vote(ps[4], ['t1']); vote(ps[5], ['t2', 't3']);
+  await until(() => w.Host.R.count('vote') === 6, 3000);
+  check('votes are counted by person, never by team, and no count shows before the vote closes', w.Host.R.count('vote') === 6 && el().querySelector('.lv-in').textContent === '6 of 7 in' && !el().querySelector('.wall .wcard i') && /Your votes are in\./.test(txt(ps[0])) && /Your vote is in\./.test(txt(ps[4])) && /No counts show until the vote closes/.test(txt(ps[0])) && !(row(C, 'pub/res') || {}).vt, el().querySelector('.lv-in').textContent);
+  w.next(); await until(() => ps.every(p => p.window.Pax.scr === 'phone-vote-after') && (row(C, 'pub/res') || {}).vt, 3000); await sleep(60);
+  { const R = w.Host.R, cards = Array.from(el().querySelectorAll('.wall .wcard')), n = R.vote.n;
+    check('closing the vote brings up the answers with the most votes, with their counts: a tie for third brings both', row(C, 'pub/vd') === 1 && R.vote.on && R.vote.voters === 6 && [n.t0, n.t1, n.t2, n.t3, n.t4].join() === '2,4,4,2,1' && R.vote.top.map(it => it.id).slice(0, 2).sort().join() === 't1,t2' && R.vote.top.map(it => it.id).sort().join() === 't0,t1,t2,t3' && cards.length === 4 && cards.map(c => c.querySelector('i').textContent).join() === '4 votes,4 votes,2 votes,2 votes', [n, cards.map(c => c.textContent)]);
+    check('only those go on the Watch list, each with its votes; every answer stays in the report and the data file', R.lists.Watch.map(e => e.id).sort().join() === 'wt0,wt1,wt2,wt3' && R.lists.Watch[0].note === '4 votes' && R.items.spot.length === 5 && /, 1 vote, typed by /.test(w.reportHtml(R)) && /6 people voted, each for up to three\. The top four went on the Watch list/.test(w.reportHtml(R)) && w.csvOf(R).split('\n').filter(l => /^vote,/.test(l)).length === 6 && !/"\[/.test(w.csvOf(R).split('\n').filter(l => /^vote,/.test(l)).join('\n')), [R.lists.Watch.map(e => e.id), w.csvOf(R).split('\n').filter(l => /^vote,/.test(l))[0]]);
+    check('each device says where to look, and whether its own team’s answer is one of them', ps.slice(0, 5).every(p => /The top four are on the big screen\./.test(txt(p)) && /Your team’s answer is one of them\./.test(txt(p))) && ps.slice(5).every(p => /The top four are on the big screen\./.test(txt(p)) && /They go on the Watch list\./.test(txt(p)) && !/one of them/.test(txt(p))), ps.map(p => txt(p))); }
+  /* a vote for your own team's answer, the same answer twice, an answer that isn't there or a fourth pick counts for nothing */
+  ps[6].window.Net.set('a/vote/' + ps[6].window.Pax.me, { v: ['t4', 't0', 't0', 'zz', 't1', 't2', 't3'], ts: 5 });
+  await until(() => w.Host.R.vote.voters === 7, 3000);
+  { const R = w.Host.R, n = R.vote.n;
+    check('a ballot counts three different answers at most, and never the voter’s own team’s; one more vote breaks the tie and the Watch list follows', [n.t0, n.t1, n.t2, n.t3, n.t4].join() === '3,5,5,2,1' && R.vote.top.map(it => it.id).sort().join() === 't0,t1,t2' && R.lists.Watch.length === 3, n); }
+  w.next(); await sleep(60);
+  check('the next slide puts the top three on the sheet', w.DECK[w.Host.i].id === 'spot-board' && Array.from(el().querySelectorAll('.bcol.on .slot.in')).length === 3 && Array.from(el().querySelectorAll('.bcol.on .slot.in')).every(s => w.Host.R.vote.top.some(it => it.v === s.textContent)), Array.from(el().querySelectorAll('.bcol.on .slot')).map(s => s.textContent));
+  w.back(); await sleep(40);
+  check('Back returns to the vote, since there was one', w.DECK[w.Host.i].id === 'spot-vote');
+  w.clearInterval(w.Host.pollT); w.clearInterval(w.Host.tickT); ps.forEach(p => { p.window.clearInterval(p.window.Pax.pollT); p.window.clearInterval(p.window.Pax.tickT); });
 }
 
 /* ================= 9. the test drive, and rooms from six people to a hundred ================= */
@@ -743,9 +843,12 @@ async function joinAll(d, names) {
   check('a test drive ends without a network', w.Host.ended && /test drive/.test(q(d, '#joinovl').textContent));
   /* the same activities in a room of six, of thirty and of a hundred */
   const t = w.EPKit.tool;
-  for (const [n, teams, wallCls, cards] of [[6, 2, 'w-mid', 6], [30, 8, 'w-one', 24], [100, 25, 'w-line', 75]]) {
+  for (const [n, teams, wallCls, cards] of [[6, 2, 'w-mid', 6], [30, 8, 'w-scroll', 24], [100, 20, 'w-scroll', 60]]) {
     w.Bots.n = n; const ok = t.restore({ screen: 'stage-keep-work-reveal' }), R = w.Host.R, wall = w.Host.el.querySelector('.wall');
-    check('a room of ' + n + ': ' + teams + ' teams, every team in every list, one answer for each team, and a wall that holds them all', ok && R.n === n && R.live.length === teams && R.teams.every(x => x.m.length >= 3 && x.m.length <= 4) && R.items.piles.length === cards && w.Host.el.querySelectorAll('.wall .wcard').length === cards && wall.classList.contains(wallCls) && Object.keys(R.A.spot).length === teams && R.items.spot.length === teams && R.total.every(x => x >= 3), [R.n, R.live.length, wall.className, R.items.piles.length]);
+    check('a room of ' + n + ': ' + teams + ' teams, every team in every list, one answer for each team, and a wall that holds them all', ok && R.n === n && R.live.length === teams && R.teams.every(x => x.m.length >= 3 && x.m.length <= (n > 80 ? 5 : 4)) && R.items.piles.length === cards && w.Host.el.querySelectorAll('.wall .wcard').length === cards && wall.classList.contains(wallCls) && wall.classList.contains('w-scroll') === (n > 6) && !/w-(one|line|fine)\b/.test(wall.className) && Object.keys(R.A.spot).length === teams && R.items.spot.length === teams && R.total.every(x => x >= 3), [R.n, R.live.length, wall.className, R.items.piles.length]);
+    t.restore({ screen: 'stage-spot-hunt-reveal' });
+    { const sw = w.Host.el.querySelector('.wall');
+      check('a room of ' + n + ': one answer from each team, in a list that scrolls once there are more than twelve', sw.querySelectorAll('.wcard').length === teams && sw.classList.contains('w-scroll') === (teams > 12) && (teams <= 12 || (sw.classList.contains('w-small') && sw.style.getPropertyValue('--cols') === '3' && sw.tabIndex === 0 && /20 answers\. Scroll/.test(sw.getAttribute('aria-label')))) && !sw.classList.contains('w-tiny'), sw.className); }
     t.restore({ screen: 'stage-close-drum' });
     check('a room of ' + n + ': the scoreboard is every team\'s own lights, at most five rows', w.Host.R.standing().length === teams && w.Host.el.querySelectorAll('.rrow').length === Math.min(5, teams) && w.Host.R.standing()[0].n >= 10 && w.Host.R.standing()[0].n < 12 + 3 * teams, [w.Host.R.standing()[0], w.Host.el.querySelectorAll('.rrow').length]);
     t.restore({ screen: 'stage-find-team-reveal' });
@@ -755,11 +858,34 @@ async function joinAll(d, names) {
   check('nothing in a test drive touches the network', fetchesInDrive === 0, fetchesInDrive);
 }
 
+/* ================= 9b. the notes window: the only place the notes show ================= */
+{
+  const bus = {};
+  class FakeBC { constructor(n) { this.n = n; this.onmessage = null; (bus[n] = bus[n] || []).push(this); } postMessage(m) { const data = JSON.parse(JSON.stringify(m)); bus[this.n].forEach(o => { if (o !== this) setTimeout(() => { if (o.onmessage) o.onmessage({ data }); }, 0); }); } close() {} }
+  const before = win => { win.BroadcastChannel = FakeBC; };
+  const d = load(HOSTED + '#drive=' + encodeURIComponent(JSON.stringify({ form: 'mix', size: 4 })), { live: false, before }), w = d.window;
+  await until(() => w.Host.on && w.Host.el, 2000); fast(d);
+  const nd = load(HOSTED + '#drive&r=notes', { live: false, before }), nw = nd.window, body = () => nw.document.body.textContent;
+  await until(() => /1 of 78/.test(body()), 2000);
+  check('the notes window opens on the slide the deck is on, with the script, Back and Next', nw.App.role === 'notes' && /1 of 78 · Welcome/.test(body()) && /Welcome, everyone/.test(body()) && /For you/.test(body()) && !!q(nd, '[data-act=n-back]') && !!q(nd, '[data-act=n-next]'), body().slice(0, 120));
+  click(nw, q(nd, '[data-act=n-next]')); await until(() => w.Host.i === 1 && /2 of 78/.test(body()), 2000);
+  check('Next in the notes window moves the deck, and the notes follow', w.Host.i === 1 && /2 of 78/.test(body()));
+  w.jump(w.IX.join); await until(() => w.Host.R && w.Host.R.n === 14, 3000);
+  key(w, 'ArrowRight'); await sleep(30); key(w, 'ArrowRight'); await until(() => w.Host.R.N === 4 && w.Host.R.loose.length === 0, 3000);
+  w.jump(w.IX['pond-ask']); await until(() => w.Host.R.count('pond') === 14, 3000);
+  w.jump(w.IX['pond-reveal']); await until(() => /had the closest call, with an average guess of [A-Z][a-z]+ \d+\./.test(body()), 3000);
+  { const t = w.Host.R.win.pond.t, line = w.Host.R.teams[t].name + ' had the closest call, with an average guess of ' + w.dayName(w.Host.R.avg.pond[t]) + '.';
+    check('on the pond\'s answer, the notes name the closest team and its average guess', t >= 0 && body().includes(line) && !/\[Team name\]|\[their guess\]/.test(body()), [line, body().slice(0, 200)]); }
+  const lone = load(HOSTED + '#drive&r=notes', { live: false }), lw = lone.window;
+  check('a browser that cannot link the two windows says so, and no longer points at a panel that is gone', /can’t link the two windows/.test(lw.document.body.textContent) && !/Press N/.test(lw.document.body.textContent));
+  w.clearInterval(w.Host.pollT); w.clearInterval(w.Host.tickT);
+}
+
 /* ================= 10. the feedback hook ================= */
 {
   const d = load(HOSTED + '?feedback=K7QX2M'), w = d.window, t = w.EPKit.tool;
   const secs = t.sections(), all = secs.reduce((a, s) => a.concat(s.screens), []);
-  check('the hook names the tool and lists every screen once', t.id === 'reimagine-work' && new Set(all).size === all.length && all.length >= 150 && secs[0].name === 'Set up' && secs.some(s => s.name === 'On a phone'), all.length);
+  check('the hook names the tool and lists every screen once', t.id === 'reimagine-work' && new Set(all).size === all.length && all.length >= 150 && secs[0].name === 'Set up' && secs.some(s => s.name === 'On a device') && !all.some(x => /trav/.test(x)), all.length);
   check('every slide, every step of a slide and every phone screen of an activity has a screen', w.DECK.every(x => { const c = x.cue || {}, cap = c.tk ? 1 : 0; return all.includes('stage-' + x.id) && (!c.tk || all.includes('stage-' + x.id + '-open')) && (!((c.steps || 0) > cap) || all.includes('stage-' + x.id + '-reveal')) && (!c.a || c.a === 'join' || c.a === 'team' || (all.includes('phone-' + c.a) && (!c.tk || all.includes('phone-' + c.a + '-talk')))); }) && ['phone-team-wait', 'phone-team-pick', 'phone-team'].every(s => all.includes(s)));
   let ok = true; const bad = [];
   for (const sc of all) { let r = false; try { r = t.restore({ screen: sc, settings: {} }); } catch (e) { bad.push(sc + ' threw ' + e.message); ok = false; continue; } if (r !== true || t.screen() !== sc) { ok = false; bad.push(sc + ' -> ' + t.screen()); } }
@@ -769,13 +895,16 @@ async function joinAll(d, names) {
   t.restore({ screen: 'phone-peak', settings: {} });
   { const labs = w.document.querySelectorAll('#p-main .peaklabs button'); if (labs[3]) click(w, labs[3]);
     check('Build a peak has one selector: the five moments under the line', labs.length === 5 && !q(d, '#p-main .row') && labs[3].getAttribute('aria-pressed') === 'true' && w.document.querySelectorAll('#p-main .peaklabs [aria-pressed=true]').length === 1); }
-  t.restore({ screen: 'phone-trav2', settings: {} });
+  t.restore({ screen: 'phone-ped', settings: {} });
   { const tr = q(d, '#p-main .track'), bub = () => q(d, '#p-main .track u b').textContent, go = q(d, '#p-main .go'); const b0 = bub();
-    click(w, q(d, '#p-main [data-act=less]')); const b1 = bub(); click(w, q(d, '#p-main [data-act=more]'));
-    check('a range is a slider with its value above the knob and a step button at each end, the recent end on the right', b0 === '1740' && b1 !== b0 && bub() === b0 && q(d, '#p-main [data-act=less]').textContent === 'Further back' && q(d, '#p-main [data-act=more]').textContent === 'More recent' && tr.getAttribute('role') === 'slider' && !go.disabled && /years before 1750/.test(txt(d)), [b0, b1]); }
+    for (let i = 0; i < 3; i++) click(w, q(d, '#p-main [data-act=less]')); const b1 = bub(); for (let i = 0; i < 3; i++) click(w, q(d, '#p-main [data-act=more]'));
+    check('a range is a slider with its value above the knob and a step button at each end', b0 === 'Some of each' && b1 === 'Mostly the pedestal' && bub() === b0 && q(d, '#p-main [data-act=less]').textContent === 'The pedestal' && q(d, '#p-main [data-act=more]').textContent === 'The monkey' && tr.getAttribute('role') === 'slider' && !go.disabled, [b0, b1]); }
   t.restore({ screen: 'phone-pond', settings: {} });
   { const wh = w.document.querySelectorAll('#p-main .wheel');
-    check('a date is two wheels, a month and a day, and a short month pulls the day back', wh.length === 2 && wh[0].children.length === 12 && wh[1].children.length === 31 && q(d, '#p-main .big').textContent === 'July 1' && (() => { click(w, wh[1].children[30]); click(w, wh[0].children[1]); return q(d, '#p-main .big').textContent === 'February 28'; })(), q(d, '#p-main .big').textContent);
+    check('a date is two wheels, a month and a day, starting on January 1, and a short month pulls the day back', wh.length === 2 && wh[0].children.length === 12 && wh[1].children.length === 31 && q(d, '#p-main .big').textContent === 'January 1' && q(d, '#p-main .go').disabled && (() => { click(w, wh[1].children[30]); const on = !q(d, '#p-main .go').disabled; click(w, wh[0].children[1]); return on && q(d, '#p-main .big').textContent === 'February 28'; })(), q(d, '#p-main .big').textContent);
+    t.restore({ screen: 'phone-pond', settings: {} });
+    { const g = q(d, '#p-main .go'), w0 = w.document.querySelector('#p-main .wheel'); const off = g.disabled; click(w, w0.children[0]);
+      check('the picker opens on January 1, and nothing can be sent until the person has touched a wheel, even to choose January 1', off && !g.disabled && q(d, '#p-main .big').textContent === 'January 1'); click(w, w.document.querySelectorAll('#p-main .wheel')[1].children[30]); click(w, w.document.querySelectorAll('#p-main .wheel')[0].children[1]); }
     wh[0].scrollTop = 0; wh[0].dispatchEvent(new w.Event('scroll'));
     check('a wheel that the browser scrolls on its own keeps the date that was chosen', q(d, '#p-main .big').textContent === 'February 28' && wh[0].scrollTop === 44); }
   check('an unknown screen is refused', t.restore({ screen: 'stage-nope' }) === false && t.restore({}) === false && t.restore({ screen: 'stage-pond-ask-open' }) === false);
