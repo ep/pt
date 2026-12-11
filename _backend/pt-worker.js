@@ -63,7 +63,8 @@
     - Open session (create with "open", the Pair Poll model): anyone who knows the
       four-letter code can read the session and write under the open prefixes
       (Pair Poll opens "roster" and "ballot"; Room Pulse opens "here" and
-      "ballot"). Everything else, including clear, needs the key, which only
+      "ballot"; Speak for Your Data, tool id "sfyd", opens "ballot" for survey
+      answers behind an eight-letter code). Everything else, including clear, needs the key, which only
       the facilitator holds. Participants never carry the key at all. A wrong
       key is refused on every request, so a tool can verify a key with one read.
     A code is easy to guess by machine (about 280,000 four-letter codes), so a tool
@@ -112,7 +113,7 @@ var ROOM_ROWS_MAX = 6000;
 
 /* Which tools require a session key. Edit this list and commit to change it.
    A GATED_TOOLS variable in the dashboard, if you ever set one, overrides this. */
-var GATED_TOOLS_DEFAULT = 'pyc,pair-poll,room-pulse,sf,ice,two-truths,good-call,reimagine,bingo';
+var GATED_TOOLS_DEFAULT = 'pyc,pair-poll,room-pulse,sf,ice,two-truths,good-call,reimagine,bingo,sfyd';
 
 /* Which origins may call this worker. Edit and redeploy to change it.
    An ALLOW_ORIGIN variable in the dashboard, if you ever set one, overrides this.

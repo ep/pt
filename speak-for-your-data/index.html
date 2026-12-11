@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Change Readiness Survey</title>
+<link rel="icon" type="image/svg+xml" href="/pt/assets/favicon/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/pt/assets/favicon/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/pt/assets/favicon/favicon-48.png">
+<link rel="shortcut icon" href="/pt/assets/favicon/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/pt/assets/favicon/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="/pt/assets/kit/feedback.js" defer></script>
+<style>
+:root{
+  --gold:#FFCC00; --pollen:#FEF6C9; --sun:#F2C94C; --cobalt:#293851; --aegean:#586A90; --pigeon:#D5D9E3;
+  --paper:#FFFFFF; --warm:#FBF8F3; --line:rgba(41,56,81,.16);
+  --tealT:#E4F4F4; --tealM:#68BFBD; --teal:#3E8E8C; --clayM:#D86527; --clay:#B14E1C;
+  --sans:'Montserrat',Arial,sans-serif; --serif:Georgia,'Times New Roman',serif;
+  --ease:cubic-bezier(.2,.7,.2,1); --grain:.05;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:var(--warm);color:var(--cobalt);font-family:var(--sans);font-weight:500;line-height:1.35;-webkit-text-size-adjust:100%;}
+body{min-height:100dvh;}
+/* a whisper of paper grain on the warm surfaces */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:var(--grain);mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .22 0 0 0 0 .32 0 0 0 2.6 -1.1'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");}
+button{font-family:inherit;cursor:pointer;color:inherit;}
+button:disabled{cursor:default;opacity:.4;}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;}
+.hide{display:none !important;}
+.view{display:none;position:relative;z-index:1;}
+.view.on{display:block;animation:rise .38s var(--ease) both;}
+@keyframes rise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(30px,4.5vw,46px);line-height:1.1;text-wrap:balance;overflow-wrap:anywhere;}
+.lede{font-family:var(--serif);font-size:clamp(16px,1.6vw,19px);line-height:1.5;color:var(--aegean);text-wrap:pretty;}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.err{color:var(--clay);font-size:14px;font-weight:600;min-height:20px;}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:1.5px solid var(--cobalt);background:var(--cobalt);color:var(--paper);font-weight:700;font-size:14px;letter-spacing:.02em;text-decoration:none;white-space:nowrap;transition:box-shadow .2s,transform .12s,background .15s;}
+.btn:hover{box-shadow:0 8px 24px rgba(41,56,81,.26);}
+.btn:active{transform:scale(.98);}
+.btn:disabled:hover{box-shadow:none;}
+.btn.sec{background:var(--paper);color:var(--cobalt);box-shadow:none;}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--aegean);padding:0 12px;box-shadow:none;}
+.btn.ghost:hover{color:var(--cobalt);}
+.btn.big{min-height:56px;font-size:16px;padding:0 30px;}
+.btn.sm{min-height:44px;padding:0 16px;font-size:13px;}
+.tiny{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--aegean);font-size:13px;font-weight:600;padding:10px 12px;min-height:44px;text-decoration:underline;text-decoration-color:rgba(88,106,144,.4);text-underline-offset:3px;}
+.tiny:hover{color:var(--cobalt);}
+
+/* start, ended and gate pages: one column, upper middle */
+.hero{max-width:680px;margin:0 auto;padding:clamp(48px,14vh,150px) clamp(22px,5vw,34px) 34px;display:flex;flex-direction:column;gap:22px;}
+.hero .it{font-style:italic;}
+.resumebar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 18px;background:var(--pollen);border:1.5px solid #EAD98C;border-radius:14px;font-size:14px;}
+.clusterrow{position:relative;height:160px;margin-top:8px;}
+.cluster{position:absolute;pointer-events:none;inset:auto -4px 0 auto;width:220px;height:160px;opacity:.9;}
+.cluster i{position:absolute;border-radius:50%;}
+.cluster i:nth-child(1){width:110px;height:110px;right:0;bottom:-30px;background:var(--sun);}
+.cluster i:nth-child(2){width:78px;height:78px;right:96px;bottom:10px;background:var(--tealM);}
+.cluster i:nth-child(3){width:58px;height:58px;right:60px;bottom:74px;background:var(--clayM);}
+.cluster i:nth-child(4){width:16px;height:16px;right:150px;bottom:96px;background:var(--sun);}
+.cluster i:nth-child(5){width:10px;height:10px;right:34px;bottom:140px;background:var(--tealM);}
+#vStart .hero,#vRest .hero{overflow:hidden;}
+
+/* sample data bar */
+.simbar{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;background:var(--pollen);border-bottom:1.5px solid #EAD98C;padding:8px clamp(18px,3vw,34px);font-size:14px;}
+.simbar .r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.seg{display:inline-flex;border:1.5px solid var(--cobalt);border-radius:999px;overflow:hidden;background:var(--paper);}
+.seg button{border:0;background:none;color:var(--cobalt);font-weight:700;font-size:13px;padding:0 16px;min-height:44px;}
+.seg button[aria-pressed="true"]{background:var(--cobalt);color:var(--paper);}
+
+/* facilitator page and the data page */
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,34px);}
+.join{display:flex;gap:22px;align-items:center;background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:22px;}
+.qrb{width:136px;height:136px;flex:0 0 auto;border:0;background:none;padding:0;cursor:zoom-in;border-radius:12px;}
+.qrb svg{width:100%;height:100%;display:block;}
+.jb{min-width:0;flex:1;display:flex;flex-direction:column;gap:14px;}
+.jt{font-family:var(--serif);font-weight:400;font-size:clamp(20px,2.2vw,26px);line-height:1.2;}
+.linkbox{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.6;background:var(--warm);border:1px solid var(--line);border-radius:12px;padding:12px 16px;overflow-wrap:anywhere;color:var(--cobalt);}
+.count{font-family:var(--serif);font-size:clamp(20px,2.4vw,26px);line-height:1.2;margin:28px 0 14px;}
+.dh{margin-top:clamp(8px,3vh,28px);}
+.cbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px;}
+.hint{font-size:13px;color:var(--aegean);margin-top:4px;padding:0 12px;}
+.undo{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:22px;padding:12px 18px;background:var(--pollen);border:1.5px solid #EAD98C;border-radius:14px;font-size:14px;}
+.foot{margin-top:14px;}
+@media (max-width:640px){
+  .join{flex-direction:column;align-items:stretch;}
+  .qrb{align-self:center;width:190px;height:190px;}
+  .join .row .btn{flex:1;}
+}
+
+/* the sheet: a tidy frame around a deliberately plain spreadsheet */
+.sheet{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;}
+.sbar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:10px 12px;border-bottom:1.5px solid var(--line);}
+.tabs{display:inline-flex;border:1.5px solid var(--cobalt);border-radius:999px;overflow:hidden;background:var(--paper);}
+.tab{border:0;background:none;color:var(--cobalt);font-weight:700;font-size:13px;padding:0 20px;min-height:44px;}
+.tab[aria-pressed="true"]{background:var(--cobalt);color:var(--paper);}
+.acts{display:flex;gap:6px;flex-wrap:wrap;}
+.act{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font-weight:700;font-size:13px;color:var(--cobalt);transition:border-color .15s;}
+.act:hover{border-color:var(--cobalt);}
+.act svg{width:14px;height:14px;display:block;flex:0 0 auto;}
+.dlnote{font-size:13px;color:var(--aegean);padding:10px 14px;border-top:1.5px solid var(--line);}
+.gridwrap{overflow:auto;max-height:min(70vh,760px);background:#FFFFFF;-webkit-overflow-scrolling:touch;}
+table.grid{border-collapse:collapse;table-layout:fixed;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.3;color:#000000;}
+.grid td,.grid th{border:1px solid #E1E1E1;padding:3px 6px;height:22px;white-space:nowrap;overflow:hidden;font-weight:400;text-align:left;vertical-align:bottom;}
+.grid th.ch,.grid th.rh{background:#F8F9FA;color:#5F6368;text-align:center;font-size:11px;border-color:#C6C6C6;vertical-align:middle;}
+.grid thead th{position:sticky;top:0;z-index:1;}
+/* "double" at one pixel paints as a plain line; it is here so a boxed cell's black edge beats its neighbour's grey one where borders collapse */
+.grid .bx{border:1px double #000000;}
+.grid .s-hd{background:#B7B7B7;font-weight:700;text-align:center;}
+.grid .s-hl{background:#B7B7B7;font-weight:700;}
+.grid .s-b{font-weight:700;text-align:center;}
+.grid .s-bl{font-weight:700;}
+.grid .s-c{text-align:center;}
+.grid .s-dh{font-weight:700;white-space:normal;}
+@media (max-width:640px){
+  .tabs{width:100%;}
+  .acts{width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;}
+  .tab,.act{flex:1;justify-content:center;padding:0 4px;}
+  .act{gap:5px;}
+}
+
+/* the survey */
+.pwrap{max-width:620px;margin:0 auto;min-height:100dvh;padding:clamp(22px,7vh,90px) clamp(18px,5vw,28px) 0;display:flex;flex-direction:column;}
+.simon .pwrap{min-height:calc(100dvh - 62px);}
+.steps{display:flex;gap:6px;margin-bottom:22px;}
+.steps i{display:block;width:34px;height:4px;border-radius:2px;background:var(--pigeon);}
+.steps i.on{background:var(--cobalt);}
+.steps i.done{background:var(--tealM);}
+.q{font-size:clamp(24px,3vw,32px);line-height:1.2;}
+.q:focus{outline:none;}
+.qsub{font-family:var(--serif);font-size:17px;color:var(--aegean);margin-top:8px;}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:22px;}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:12px 18px;border-radius:16px;border:1.5px solid var(--line);background:var(--paper);text-align:left;font-size:15px;font-weight:500;line-height:1.35;color:var(--cobalt);transition:border-color .15s,background .15s,box-shadow .2s,opacity .2s;}
+.opt:hover{border-color:rgba(41,56,81,.45);}
+.opt .n{font-family:var(--serif);font-size:22px;line-height:1;width:20px;flex:0 0 auto;color:var(--aegean);}
+.opt .t{flex:1;min-width:0;overflow-wrap:anywhere;}
+.opt .mk{width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(41,56,81,.35);flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:transparent;}
+.opt .mk svg{width:13px;height:13px;display:block;}
+.opt[aria-pressed="true"]{background:var(--tealT);border-color:var(--teal);box-shadow:0 8px 24px rgba(62,142,140,.18);}
+.opt[aria-pressed="true"] .n{color:var(--teal);}
+.opt[aria-pressed="true"] .mk{background:var(--teal);border-color:var(--teal);color:#FFFFFF;}
+.opt.off{opacity:.5;}
+.opt.off:hover{border-color:var(--line);}
+.alt{margin-top:14px;text-align:center;}
+.grow{flex:1;min-height:22px;}
+.pfoot{position:sticky;bottom:0;display:flex;align-items:center;gap:12px;padding:14px 0 max(18px,env(safe-area-inset-bottom));background:linear-gradient(to top,var(--warm) 72%,rgba(251,248,243,0));}
+.pfoot .pick{flex:1;text-align:right;font-size:14px;font-weight:600;color:var(--aegean);}
+.pfoot .btn.ghost{padding-left:0;}
+
+/* the code, full screen */
+.over{position:fixed;inset:0;z-index:60;background:var(--warm);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px;}
+.over .bq{width:min(74vmin,620px);aspect-ratio:1;background:var(--paper);border-radius:22px;padding:14px;border:1.5px solid var(--line);}
+.over .bq svg{width:100%;height:100%;display:block;}
+.over .jt{font-size:clamp(24px,3.4vw,40px);text-align:center;}
+.xbtn{position:absolute;top:18px;right:18px;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);color:var(--cobalt);display:inline-flex;align-items:center;justify-content:center;}
+.xbtn svg{width:18px;height:18px;display:block;}
+.netchip{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--cobalt);color:var(--paper);padding:9px 16px;border-radius:999px;font-size:13px;font-weight:700;z-index:80;}
+
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;}}
+@media print{
+  .simbar,.join,.sbar,.cbar,.hint,.undo,.foot,.netchip,.dlnote{display:none !important;}
+  body::before{display:none;}
+  .sheet{border:0;border-radius:0;} .gridwrap{max-height:none;overflow:visible;}
+  .grid td,.grid th{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+}
+</style>
+</head>
+<body>
+
+<div class="simbar hide" id="simBar">
+  <span id="simT">Sample data. Nothing is saved.</span>
+  <div class="r">
+    <div class="seg" role="group" aria-label="View"><button id="segHost" aria-pressed="true">Facilitator</button><button id="segPax" aria-pressed="false">Participant</button></div>
+    <button class="btn ghost sm" id="simExit">Exit</button>
+  </div>
+</div>
+
+<!-- facilitator: start -->
+<div class="view" id="vStart">
+  <div class="hero">
+    <h1>Speak for Your Data</h1>
+    <p class="lede" id="stLede">Start a session to get one survey link for your room.</p>
+    <div class="resumebar hide" id="resumeBar"><span>You have a session running.</span><a class="btn sec sm" id="resumeLink" href="./">Return to it</a></div>
+    <div class="row">
+      <button class="btn big" id="stGo">Start a session</button>
+      <button class="btn ghost" id="stTry">Try it with sample data</button>
+    </div>
+    <p class="err" id="stErr" role="alert"></p>
+    <div class="clusterrow" aria-hidden="true"><div class="cluster"><i></i><i></i><i></i><i></i><i></i></div></div>
+  </div>
+</div>
+
+<!-- facilitator: the session -->
+<div class="view" id="vConsole">
+  <div class="wrap">
+    <section class="join" id="join" data-id="join">
+      <button class="qrb" id="qrBtn" aria-label="Show the code full screen"><span id="qr"></span></button>
+      <div class="jb">
+        <h2 class="jt" id="joinT">Scan to take the survey.</h2>
+        <div class="linkbox" id="joinLink" data-feedback-private></div>
+        <div class="row" id="joinRow">
+          <button class="btn" id="copyJoin">Copy link</button>
+          <button class="btn sec" id="copyQr">Copy QR image</button>
+        </div>
+      </div>
+    </section>
+    <p class="count" id="cCount" aria-live="polite"></p>
+    <div id="cSheet" data-id="sheet"></div>
+    <div id="cFoot">
+      <div class="cbar">
+        <button class="btn ghost" id="endBtn">End session</button>
+        <button class="btn ghost" id="copyHost">Copy facilitator link</button>
+      </div>
+      <p class="hint" id="cHint">Responses are deleted about a week after the last one. Ending the session deletes them now.</p>
+    </div>
+    <div class="undo hide" id="undoBar" role="status"><span>Ending. The data is deleted in a moment.</span><button class="btn sec sm" id="undoBtn">Undo</button></div>
+  </div>
+</div>
+
+<!-- participant: the survey -->
+<div class="view" id="vSurvey">
+  <div class="pwrap">
+    <div class="steps" aria-hidden="true"><i id="st1"></i><i id="st2"></i></div>
+    <div id="sBody" style="display:contents"></div>
+  </div>
+</div>
+
+<!-- participant: the data -->
+<div class="view" id="vData">
+  <div class="wrap">
+    <h1 class="dh">Change Readiness Survey</h1>
+    <p class="count" id="dCount" aria-live="polite"></p>
+    <div id="dSheet" data-id="sheet"></div>
+    <p class="foot"><button class="tiny" id="changeBtn" data-act="change">Change my answer</button></p>
+  </div>
+</div>
+
+<!-- resting pages: ended, closed, a link that opens nothing -->
+<div class="view" id="vRest">
+  <div class="hero">
+    <h1 class="it" id="rHead"></h1>
+    <p class="lede" id="rMsg"></p>
+    <div class="row"><button class="btn hide" id="rNew">Start a new session</button></div>
+    <div class="clusterrow" aria-hidden="true"><div class="cluster"><i></i><i></i><i></i><i></i><i></i></div></div>
+  </div>
+</div>
+
+<div class="over hide" id="qrBig" role="dialog" aria-modal="true" aria-label="The survey code, full screen">
+  <button class="xbtn" id="qrClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <div class="bq" id="qrBigCode"></div>
+  <p class="jt">Scan to take the survey.</p>
+</div>
+
+<div class="netchip hide" id="net" role="status">Reconnecting</div>
+<div class="sr" id="say" aria-live="assertive"></div>
+
+<script>
+var QR = (function(){
+  var EC = { L:0, M:1, Q:2, H:3 };
+  /* per version, per level: [ecCodewordsPerBlock, [ [numBlocks, dataCodewords], ... ]] */
+  var TABLE = [
+    null,
+    [[7,[[1,19]]],[10,[[1,16]]],[13,[[1,13]]],[17,[[1,9]]]],
+    [[10,[[1,34]]],[16,[[1,28]]],[22,[[1,22]]],[28,[[1,16]]]],
+    [[15,[[1,55]]],[26,[[1,44]]],[18,[[2,17]]],[22,[[2,13]]]],
+    [[20,[[1,80]]],[18,[[2,32]]],[26,[[2,24]]],[16,[[4,9]]]],
+    [[26,[[1,108]]],[24,[[2,43]]],[18,[[2,15],[2,16]]],[22,[[2,11],[2,12]]]],
+    [[18,[[2,68]]],[16,[[4,27]]],[24,[[4,19]]],[28,[[4,15]]]],
+    [[20,[[2,78]]],[18,[[4,31]]],[18,[[2,14],[4,15]]],[26,[[4,13],[1,14]]]],
+    [[24,[[2,97]]],[22,[[2,38],[2,39]]],[22,[[4,18],[2,19]]],[26,[[4,14],[2,15]]]],
+    [[30,[[2,116]]],[22,[[3,36],[2,37]]],[20,[[4,16],[4,17]]],[24,[[4,12],[4,13]]]],
+    [[18,[[2,68],[2,69]]],[26,[[4,43],[1,44]]],[24,[[6,19],[2,20]]],[28,[[6,15],[2,16]]]]
+  ];
+  var ALIGN = [null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+  var EXP = [], LOG = [];
+  (function(){ var x=1; for (var i=0;i<255;i++){ EXP[i]=x; LOG[x]=i; x<<=1; if (x&256) x^=0x11d; } for (var j=255;j<512;j++) EXP[j]=EXP[j-255]; })();
+  function mul(a,b){ if (!a || !b) return 0; return EXP[LOG[a]+LOG[b]]; }
+  function genPoly(n){ var g=[1]; for (var i=0;i<n;i++){ var ng=new Array(g.length+1).fill(0); for (var j=0;j<g.length;j++){ ng[j]^=g[j]; ng[j+1]^=mul(g[j], EXP[i]); } g=ng; } return g; }
+  function rs(data, n){
+    var g=genPoly(n), out=data.concat(new Array(n).fill(0));
+    for (var i=0;i<data.length;i++){ var c=out[i]; if (!c) continue; for (var j=0;j<g.length;j++) out[i+j]^=mul(g[j], c); }
+    return out.slice(data.length);
+  }
+  function bytesOf(str){ var s=unescape(encodeURIComponent(str)), out=[]; for (var i=0;i<s.length;i++) out.push(s.charCodeAt(i)); return out; }
+  function capacity(v, lvl){ var t=TABLE[v][lvl], n=0; for (var i=0;i<t[1].length;i++) n+=t[1][i][0]*t[1][i][1]; return n; }
+  function encode(text, level){
+    var lvl = EC[level||'Q'], bytes=bytesOf(text), v=0;
+    for (var cand=1;cand<=10;cand++){ var cap=capacity(cand,lvl), ccBits = cand<10 ? 8 : 16; if ((4+ccBits+bytes.length*8+7)>>3 <= cap){ v=cand; break; } }
+    if (!v) return null;
+    var t=TABLE[v][lvl], totalData=capacity(v,lvl);
+    var bits=[]; function put(val, n){ for (var i=n-1;i>=0;i--) bits.push((val>>i)&1); }
+    put(4,4); put(bytes.length, v<10?8:16);
+    for (var b=0;b<bytes.length;b++) put(bytes[b],8);
+    var maxBits=totalData*8; for (var z=0; z<4 && bits.length<maxBits; z++) bits.push(0);
+    while (bits.length%8) bits.push(0);
+    var data=[]; for (var i=0;i<bits.length;i+=8){ var byte=0; for (var k=0;k<8;k++) byte=(byte<<1)|bits[i+k]; data.push(byte); }
+    var pad=[0xEC,0x11], p=0; while (data.length<totalData) data.push(pad[(p++)%2]);
+    /* split into blocks, compute EC, interleave */
+    var blocks=[], ecBlocks=[], pos=0;
+    for (var g=0; g<t[1].length; g++) for (var nb=0; nb<t[1][g][0]; nb++){ var d=data.slice(pos, pos+t[1][g][1]); pos+=t[1][g][1]; blocks.push(d); ecBlocks.push(rs(d, t[0])); }
+    var out=[], maxLen=0; for (var bl=0;bl<blocks.length;bl++) maxLen=Math.max(maxLen, blocks[bl].length);
+    for (var c=0;c<maxLen;c++) for (var bb=0;bb<blocks.length;bb++) if (c<blocks[bb].length) out.push(blocks[bb][c]);
+    for (var e=0;e<t[0];e++) for (var eb=0;eb<ecBlocks.length;eb++) out.push(ecBlocks[eb][e]);
+    return place(v, lvl, out);
+  }
+  function place(v, lvl, codewords){
+    var size=17+4*v, m=[], fixed=[];
+    for (var r=0;r<size;r++){ m.push(new Array(size).fill(0)); fixed.push(new Array(size).fill(false)); }
+    function set(r,c,val){ m[r][c]=val; fixed[r][c]=true; }
+    function finder(r0,c0){ for (var r=-1;r<=7;r++) for (var c=-1;c<=7;c++){ var rr=r0+r, cc=c0+c; if (rr<0||cc<0||rr>=size||cc>=size) continue; var on = (r>=0&&r<=6&&(c===0||c===6)) || (c>=0&&c<=6&&(r===0||r===6)) || (r>=2&&r<=4&&c>=2&&c<=4); set(rr,cc,on?1:0); } }
+    finder(0,0); finder(0,size-7); finder(size-7,0);
+    var al=ALIGN[v];
+    for (var a=0;a<al.length;a++) for (var b=0;b<al.length;b++){ var ar=al[a], ac=al[b]; if (fixed[ar][ac]) continue; for (var r=-2;r<=2;r++) for (var c=-2;c<=2;c++) set(ar+r, ac+c, (Math.max(Math.abs(r),Math.abs(c))!==1)?1:0); }
+    for (var i=8;i<size-8;i++){ if (!fixed[6][i]) set(6,i,(i+1)%2); if (!fixed[i][6]) set(i,6,(i+1)%2); }
+    set(size-8,8,1);
+    /* reserve format areas */
+    for (var f=0;f<9;f++){ if (f!==6){ if (!fixed[8][f]) set(8,f,0); if (!fixed[f][8]) set(f,8,0); } }
+    for (var f2=size-8;f2<size;f2++){ if (!fixed[8][f2]) set(8,f2,0); if (!fixed[f2][8]) set(f2,8,0); }
+    if (v>=7){ for (var vr=0;vr<6;vr++) for (var vc=0;vc<3;vc++){ set(vr,size-11+vc,0); set(size-11+vc,vr,0); } }
+    /* data bits in the zigzag */
+    var bits=[]; for (var cw=0;cw<codewords.length;cw++) for (var k=7;k>=0;k--) bits.push((codewords[cw]>>k)&1);
+    var bi=0, dir=-1, row=size-1;
+    for (var col=size-1; col>0; col-=2){
+      if (col===6) col--;
+      while (true){
+        for (var cc2=0;cc2<2;cc2++){ var c3=col-cc2; if (!fixed[row][c3]){ m[row][c3] = bi<bits.length ? bits[bi] : 0; bi++; } }
+        row+=dir; if (row<0 || row>=size){ dir=-dir; row+=dir; break; }
+      }
+    }
+    /* mask selection by penalty */
+    var best=null, bestScore=Infinity;
+    for (var mk=0;mk<8;mk++){ var cand=applyMask(m, fixed, mk, size); writeFormat(cand, lvl, mk, size); if (v>=7) writeVersion(cand, v, size); var sc=penalty(cand,size); if (sc<bestScore){ bestScore=sc; best=cand; } }
+    return { size:size, version:v, modules:best };
+  }
+  function maskBit(mk, r, c){
+    switch(mk){ case 0: return (r+c)%2===0; case 1: return r%2===0; case 2: return c%3===0; case 3: return (r+c)%3===0; case 4: return (Math.floor(r/2)+Math.floor(c/3))%2===0; case 5: return (r*c)%2+(r*c)%3===0; case 6: return ((r*c)%2+(r*c)%3)%2===0; default: return ((r+c)%2+(r*c)%3)%2===0; }
+  }
+  function applyMask(m, fixed, mk, size){ var out=[]; for (var r=0;r<size;r++){ out.push(m[r].slice()); for (var c=0;c<size;c++) if (!fixed[r][c] && maskBit(mk,r,c)) out[r][c]^=1; } return out; }
+  function writeFormat(m, lvl, mk, size){
+    var lvlBits=[1,0,3,2][lvl], data=(lvlBits<<3)|mk;
+    var rem=data<<10; for (var i=14;i>=10;i--) if (rem&(1<<i)) rem^=0x537<<(i-10);
+    var fmt=((data<<10)|rem)^0x5412;
+    for (var b=0;b<15;b++){ var bit=(fmt>>b)&1;
+      if (b>=9) m[8][14-b]=bit; else if (b===8) m[8][7]=bit; else if (b===7) m[8][8]=bit; else if (b===6) m[7][8]=bit; else m[b][8]=bit;
+      if (b>=8) m[size-15+b][8]=bit; else m[8][size-1-b]=bit;
+    }
+  }
+  function writeVersion(m, v, size){
+    var rem=v<<12; var g=0x1f25; for (var i=17;i>=12;i--) if (rem&(1<<i)) rem^=g<<(i-12);
+    var bits=(v<<12)|rem;
+    for (var b=0;b<18;b++){ var bit=(bits>>b)&1, r=Math.floor(b/3), c=b%3; m[r][size-11+c]=bit; m[size-11+c][r]=bit; }
+  }
+  function penalty(m, size){
+    var score=0, r, c;
+    for (r=0;r<size;r++){ var run=1; for (c=1;c<size;c++){ if (m[r][c]===m[r][c-1]){ run++; if (run===5) score+=3; else if (run>5) score++; } else run=1; } }
+    for (c=0;c<size;c++){ var run2=1; for (r=1;r<size;r++){ if (m[r][c]===m[r-1][c]){ run2++; if (run2===5) score+=3; else if (run2>5) score++; } else run2=1; } }
+    for (r=0;r<size-1;r++) for (c=0;c<size-1;c++){ var s=m[r][c]+m[r][c+1]+m[r+1][c]+m[r+1][c+1]; if (s===0||s===4) score+=3; }
+    var pat=[1,0,1,1,1,0,1,0,0,0,0], pat2=[0,0,0,0,1,0,1,1,1,0,1];
+    for (r=0;r<size;r++) for (c=0;c<=size-11;c++){ var ok1=true, ok2=true, ok3=true, ok4=true; for (var k=0;k<11;k++){ if (m[r][c+k]!==pat[k]) ok1=false; if (m[r][c+k]!==pat2[k]) ok2=false; if (m[c+k][r]!==pat[k]) ok3=false; if (m[c+k][r]!==pat2[k]) ok4=false; } if (ok1) score+=40; if (ok2) score+=40; if (ok3) score+=40; if (ok4) score+=40; }
+    var dark=0; for (r=0;r<size;r++) for (c=0;c<size;c++) dark+=m[r][c];
+    var pct=dark*100/(size*size), prev=Math.floor(pct/5)*5, next=prev+5; score+=Math.min(Math.abs(prev-50), Math.abs(next-50))/5*10;
+    return score;
+  }
+  /* SVG rendering: finder patterns as solid rounded squares, everything else as dots */
+  function svg(q, opts){
+    opts=opts||{}; var n=q.size, quiet=opts.quiet===undefined?3:opts.quiet, total=n+quiet*2, dot=opts.dot||0.86, fg=opts.color||'#293851';
+    var out='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+total+' '+total+'" shape-rendering="geometricPrecision" role="img" aria-label="'+(opts.label||'QR code')+'">';
+    if (opts.bg) out+='<rect width="'+total+'" height="'+total+'" fill="'+opts.bg+'"/>';
+    /* finder and alignment patterns stay solid: decoders locate the code by their proportions, and dotted versions break them */
+    function inFinder(r,c){ return (r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7); }
+    var al=ALIGN[q.version], centers=[];
+    for (var a=0;a<al.length;a++) for (var b=0;b<al.length;b++){ if (inFinder(al[a],al[b])) continue; centers.push([al[a],al[b]]); }
+    function inAlign(r,c){ for (var i=0;i<centers.length;i++) if (Math.abs(r-centers[i][0])<=2 && Math.abs(c-centers[i][1])<=2) return true; return false; }
+    var fs=[[0,0],[0,n-7],[n-7,0]];
+    for (var f=0;f<3;f++){ var fr=fs[f][0]+quiet, fc=fs[f][1]+quiet;
+      out+='<rect x="'+fc+'" y="'+fr+'" width="7" height="7" rx="2.2" fill="'+fg+'"/><rect x="'+(fc+1)+'" y="'+(fr+1)+'" width="5" height="5" rx="1.4" fill="'+(opts.bg||'#FFFFFF')+'"/><rect x="'+(fc+2)+'" y="'+(fr+2)+'" width="3" height="3" rx="1" fill="'+fg+'"/>'; }
+    for (var ai=0;ai<centers.length;ai++){ var ar=centers[ai][0]-2+quiet, ac=centers[ai][1]-2+quiet;
+      out+='<rect x="'+ac+'" y="'+ar+'" width="5" height="5" rx="1.4" fill="'+fg+'"/><rect x="'+(ac+1)+'" y="'+(ar+1)+'" width="3" height="3" rx="1" fill="'+(opts.bg||'#FFFFFF')+'"/><rect x="'+(ac+2)+'" y="'+(ar+2)+'" width="1" height="1" rx=".3" fill="'+fg+'"/>'; }
+    var rad=dot/2, path='';
+    for (var r=0;r<n;r++) for (var c=0;c<n;c++){ if (!q.modules[r][c] || inFinder(r,c) || inAlign(r,c)) continue; var cx=c+quiet+0.5, cy=r+quiet+0.5; path+='M'+(cx-rad).toFixed(3)+' '+cy.toFixed(3)+'a'+rad+' '+rad+' 0 1 0 '+(dot).toFixed(3)+' 0a'+rad+' '+rad+' 0 1 0 -'+(dot).toFixed(3)+' 0z'; }
+    out+='<path fill="'+fg+'" d="'+path+'"/></svg>';
+    return out;
+  }
+  return { encode:encode, svg:svg };
+})();
+</script>
+<script>
+"use strict";
+
+/* Speak for Your Data: one survey link per workshop, and the room's answers as a plain sheet.
+   The facilitator opens this page, starts a session and shares one link. Participants answer
+   two questions there and the same page becomes the data: a Summary tab and a Data tab that
+   fill in as answers arrive, with Copy and downloads. The survey is fixed (SURVEY below).
+
+   Backend: the shared pt worker, tool id "sfyd", an open session. The facilitator holds the
+   key; participants carry only the eight-letter code and may write under "ballot" alone.
+   A row is ballot/<random id> = {e: 1..5, h: [three of 0..7]}: choices only, never a name or
+   typed words. The worker deletes a session 7 days after its last write, or at once on End. */
+
+var WORKER_URL = "https://pt.armand-khambatta.workers.dev";
+var TOOL_ID = "sfyd";
+var HOSTED = "https://ep.github.io/pt/speak-for-your-data/";
+
+var SURVEY = {
+  title: "Change Readiness Survey",
+  q1: "When you think about the amount of change happening around us right now, how's your energy?",
+  levels: ["1 - Fully fatigued", "2 - Running low", "3 - Neutral / holding steady", "4 - Feeling engaged", "5 - Fired up"],
+  q2: "What would help you most right now?",
+  q2sub: "Pick your top 3.",
+  helps: [
+    "Clearer priorities - knowing what matters most",
+    "More transparency and clarity on the \"why\" behind decisions",
+    "More visibility into upcoming changes",
+    "More honest communication about what's working/ not working",
+    "More input into decisions",
+    "More recognition and celebration of progress",
+    "More support or resources",
+    "More clarity on what's expected of me"
+  ],
+  /* the Summary tab's own short labels, kept as they are in the original sheet, mismatches and all */
+  levelShort: ["1 = Empty", "2 = Low", "3 = Neutral", "4 = Interested", "5 = Fired Up"],
+  helpShort: ["Clearer priorities", "Transparency on decisions", "Visibility into upcoming changes", "Communicate what's working/ not", "Input into decisions", "Recognize & celebrate progress", "Support or Resources", "Clarity on what's expected of me"]
+};
+var PICKS = 3;
+
+var App = {
+  role: null, sim: false, code: "", key: "", me: "", view: "", tab: "summary",
+  rows: [], sig: null, pend: null, live: false, polling: false, ended: false, ending: false, seen: false,
+  step: 1, draft: { e: 0, h: [] }, sending: false, lastChange: 0, netBad: 0,
+  pollMs: 2500, pollMax: 12000, idle1: 6000, idle2: 15000, idle3: 30000, retryMs: 900, advMs: 320, endMs: 6000, anim: true
+};
+
+/* ---------- small helpers ---------- */
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function show(el, on) { if (typeof el === "string") el = $(el); if (el) el.classList.toggle("hide", !on); }
+function rnd(n, abc) {
+  var out = "", buf = new Uint8Array(n);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf); else for (var i = 0; i < n; i++) buf[i] = Math.floor(Math.random() * 256);
+  for (var j = 0; j < n; j++) out += abc.charAt(buf[j] % abc.length);
+  return out;
+}
+function makeCode() { return rnd(8, "ABCDEFGHJKMNPQRSTUVWXYZ"); }
+function makeKey() { return rnd(24, "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"); }
+function makeId() { return rnd(10, "abcdefghjkmnpqrstuvwxyz23456789"); }
+function reduced() { if (!App.anim) return true; try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } }
+function say(t) { var s = $("say"); if (s) { s.textContent = ""; setTimeout(function () { s.textContent = t; }, 30); } }
+function pad2(n) { return ("0" + n).slice(-2); }
+function today() { var d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+/* the way a spreadsheet writes a form timestamp: 11/6/2026 11:09:37, in the reader's own time zone */
+function fmtStamp(ms) { var d = new Date(ms); return (d.getMonth() + 1) + "/" + d.getDate() + "/" + d.getFullYear() + " " + d.getHours() + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds()); }
+function label(btn) { return btn ? (btn.querySelector(".lb") || btn) : null; }
+function flash(btn, text) { var l = label(btn); if (!l) return; if (l._was === undefined) l._was = l.textContent; l.textContent = text; clearTimeout(l._t); l._t = setTimeout(function () { l.textContent = l._was; l._was = undefined; }, 1600); }
+function copyText(t, btn) {
+  var done = function () { flash(btn, "Copied"); };
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(done, function () { flash(btn, "Couldn't copy"); });
+  var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
+  var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} ta.remove(); flash(btn, ok ? "Copied" : "Couldn't copy");
+}
+function hosted() { try { return location.hostname === "ep.github.io"; } catch (e) { return false; } }
+/* downloads are offered where they work: the published page, or this file opened straight from a computer */
+function canSave() { try { return hosted() || location.protocol === "file:" || location.hostname === "localhost"; } catch (e) { return false; } }
+function base() { return /^https?:$/.test(location.protocol) && location.hostname !== "localhost" ? location.origin + location.pathname : HOSTED; }
+/* in feedback mode, links this page makes keep the tester code, so people who open them can comment too */
+function fbCode() {
+  var f = window.EPKit && window.EPKit.feedback;
+  if (f && typeof f.on === "boolean") return f.on && f.code ? String(f.code) : "";
+  var m = /[?&]feedback=([^&#]*)/i.exec(location.search || ""), v = m ? m[1].toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12) : "";
+  return /^(OFF|0|FALSE)$/.test(v) ? "" : v;
+}
+function fbQuery() { var c = fbCode(); return c ? "?feedback=" + c : ""; }
+function hostLink() { return base() + fbQuery() + "#c=" + App.code + "&k=" + App.key; }
+function joinLink() { return base() + fbQuery() + "#c=" + App.code; }
+function parseHash() { var o = {}; String(location.hash || "").replace(/^#/, "").split("&").forEach(function (kv) { var i = kv.indexOf("="); if (i > 0) { try { o[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) {} } }); return o; }
+function setHash(h) { if (App.sim) return; try { history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); } catch (e) {} }
+
+var ICON = {
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+};
+
+/* ---------- sample data: the 17 answers behind the original summary sheet ---------- */
+/* [energy, the three picks, seconds after the first answer] */
+var DEMO = [
+  [2, [0, 1, 3], 0], [3, [0, 1, 3], 9], [4, [0, 1, 3], 10], [5, [0, 1, 4], 16], [1, [0, 1, 3], 21], [2, [0, 3, 4], 22],
+  [3, [0, 1, 3], 25], [4, [0, 3, 6], 26], [2, [0, 4, 6], 26], [1, [0, 3, 6], 28], [5, [0, 1, 4], 31], [3, [0, 2, 3], 33],
+  [5, [2, 3, 6], 42], [1, [0, 3, 6], 46], [2, [0, 6, 7], 46], [3, [4, 6, 7], 51], [3, [4, 6, 7], 54]
+];
+var Sim = {
+  rows: {}, gone: false,
+  seed: function () {
+    var t0 = Date.now() - 90000; Sim.rows = {}; Sim.gone = false;
+    DEMO.forEach(function (d, i) { Sim.rows["demo" + pad2(i + 1) + "aaaa"] = { v: { e: d[0], h: d[1].slice() }, t: t0 + d[2] * 1000 }; });
+  },
+  read: function () {
+    if (Sim.gone) return { status: 200, data: { state: null } };
+    var b = {}, times = {};
+    Object.keys(Sim.rows).forEach(function (id) { b[id] = JSON.parse(JSON.stringify(Sim.rows[id].v)); times[id] = Sim.rows[id].t; });
+    return { status: 200, data: { state: { ballot: b }, times: times, now: Date.now() } };
+  },
+  api: function (ep, body) {
+    if (ep === "set") Sim.rows[String(body.path).split("/")[1]] = { v: JSON.parse(JSON.stringify(body.value)), t: Date.now() };
+    if (ep === "clear") { Sim.rows = {}; Sim.gone = true; }
+    return { status: 200, data: { ok: true } };
+  }
+};
+
+/* ---------- the worker ---------- */
+function api(ep, body) {
+  if (App.sim) return Promise.resolve(Sim.api(ep, body));
+  var h = { "Content-Type": "application/json" }; if (App.key) h["X-Session-Key"] = App.key;
+  return fetch(WORKER_URL + "/api/" + ep, { method: "POST", headers: h, body: JSON.stringify(Object.assign({ tool: TOOL_ID, code: App.code }, body)) })
+    .then(function (r) { return r.json().then(function (j) { return { status: r.status, data: j || {} }; }, function () { return { status: r.status, data: {} }; }); });
+}
+/* one slim read: the answers and when the worker received each */
+function stateUrl(code) { return WORKER_URL + "/api/state?tool=" + TOOL_ID + "&code=" + encodeURIComponent(code) + "&prefix=ballot&times=ballot"; }
+function readState() {
+  if (App.sim) return Promise.resolve(Sim.read());
+  var h = {}; if (App.key) h["X-Session-Key"] = App.key;
+  return fetch(stateUrl(App.code), { headers: h }).then(function (r) { return r.json().then(function (j) { return { status: r.status, data: j || {} }; }, function () { return { status: r.status, data: {} }; }); });
+}
+function netOk() { App.netBad = 0; show("net", false); }
+function netBad() { App.netBad++; show("net", true); }
+
+/* an answer counts only if it is exactly the shape the survey makes; anything else under the open path is ignored */
+function validBallot(b) {
+  if (!b || typeof b !== "object" || Array.isArray(b)) return false;
+  if (typeof b.e !== "number" || b.e !== Math.floor(b.e) || b.e < 1 || b.e > SURVEY.levels.length) return false;
+  if (!Array.isArray(b.h) || b.h.length !== PICKS) return false;
+  var seen = {};
+  for (var i = 0; i < b.h.length; i++) { var x = b.h[i]; if (typeof x !== "number" || x !== Math.floor(x) || x < 0 || x >= SURVEY.helps.length || seen[x]) return false; seen[x] = 1; }
+  return true;
+}
+function parseRows(d) {
+  var b = (d.state && d.state.ballot) || {}, times = d.times || {}, out = [];
+  if (b && typeof b === "object") Object.keys(b).forEach(function (id) {
+    if (!/^[a-z0-9]{6,16}$/.test(id) || !validBallot(b[id])) return;
+    var t = typeof times[id] === "number" && isFinite(times[id]) ? times[id] : 0;
+    out.push({ id: id, e: b[id].e, h: b[id].h.slice().sort(function (x, y) { return x - y; }), t: t });
+  });
+  return out;
+}
+function sortRows(rows) { rows.sort(function (a, b) { return a.t - b.t || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); }); return rows; }
+function sameBallot(a, b) { return !!a && !!b && a.e === b.e && a.h.join() === b.h.join(); }
+
+/* ---------- polling: quick while answers arrive, slower in a big room or a quiet one, silent in a hidden tab ---------- */
+function cadence() {
+  var n = App.rows.length, ms = App.pollMs;
+  if (n > 60) ms = Math.min(App.pollMax, ms + (n - 60) * (App.pollMax - ms) / 340);
+  var idle = Date.now() - App.lastChange;
+  if (idle > 60000) ms = Math.max(ms, App.idle1);
+  if (App.role !== "host") { if (idle > 15 * 60000) ms = Math.max(ms, App.idle3); else if (idle > 5 * 60000) ms = Math.max(ms, App.idle2); }
+  return Math.round(ms * (0.85 + Math.random() * 0.3));
+}
+function schedule() {
+  clearTimeout(App.pollT);
+  if (!App.live || App.ended || document.hidden) return;
+  App.pollT = setTimeout(poll, cadence());
+}
+function poll() {
+  if (App.polling || App.ended || !App.live) return;
+  App.polling = true;
+  readState().then(function (res) { App.polling = false; handle(res); schedule(); }, function () { App.polling = false; netBad(); schedule(); });
+}
+function startLive() { App.live = true; App.lastChange = Date.now(); clearTimeout(App.pollT); poll(); }
+function stopLive() { App.live = false; clearTimeout(App.pollT); }
+function handle(res) {
+  if (App.ended) return;
+  if (res.status === 401) return gate("locked");
+  if (res.status !== 200) return netBad();
+  var d = res.data || {};
+  if (!d.state) return gone();
+  netOk(); App.seen = true;
+  var rows = parseRows(d);
+  /* my own answer shows at once, and stays until a read carries it */
+  if (App.pend) {
+    var mine = null; for (var i = 0; i < rows.length; i++) if (rows[i].id === App.pend.id) mine = rows[i];
+    if (mine && sameBallot(mine, App.pend)) App.pend = null;
+    else if (Date.now() - App.pend.at > 20000) App.pend = null;
+    else { if (mine) rows.splice(rows.indexOf(mine), 1); rows.push({ id: App.pend.id, e: App.pend.e, h: App.pend.h.slice(), t: App.pend.at }); }
+  }
+  sortRows(rows);
+  var sig = JSON.stringify(rows.map(function (r) { return [r.id, r.e, r.h, r.t]; }));
+  if (sig !== App.sig) { App.sig = sig; App.rows = rows; App.lastChange = Date.now(); render(); }
+}
+
+/* ---------- the numbers ---------- */
+function summarize(rows) {
+  var L = SURVEY.levels.length, H = SURVEY.helps.length, S = { n: rows.length, byLevel: [], byHelp: [], cross: [] }, i, j;
+  for (i = 0; i < L; i++) S.byLevel.push(0);
+  for (j = 0; j < H; j++) { S.byHelp.push(0); S.cross.push([]); for (i = 0; i < L; i++) S.cross[j].push(0); }
+  rows.forEach(function (r) { S.byLevel[r.e - 1]++; r.h.forEach(function (x) { S.byHelp[x]++; S.cross[x][r.e - 1]++; }); });
+  return S;
+}
+/* A grid is rows of cells. A cell: v (text or number), t ("n" number, "p" share of 1, "d" a time in ms),
+   s (a look, see LOOK), span (cells it covers). Every output is drawn from the same grid. */
+function summaryGrid(rows) {
+  var S = summarize(rows), g = [], E = function () { return { v: "" }; }, share = function (x) { return S.n ? x / S.n : 0; }, r, i;
+  g.push([E(), E(), E(), { v: "CHANGE READINESS", s: "hd", span: 10 }]);
+  r = [E(), { v: "TOTAL", s: "b" }, { v: "%", s: "b" }];
+  for (i = 0; i < 5; i++) r.push({ v: SURVEY.levelShort[i], s: "bl" }, { v: "", s: "c" });
+  g.push(r);
+  r = [{ v: "PARTICIPANTS", s: "hl" }, { v: S.n, t: "n", s: "c" }, { v: S.n ? 1 : 0, t: "p", s: "c" }];
+  for (i = 0; i < 5; i++) r.push({ v: S.byLevel[i], t: "n", s: "c" }, { v: share(S.byLevel[i]), t: "p", s: "c" });
+  g.push(r);
+  g.push([E(), E(), E(), E(), E(), E(), E(), E(), E(), E(), E(), E(), E()]);
+  r = [{ v: "RESPONSES", s: "hl" }]; for (i = 0; i < 12; i++) r.push({ v: "", s: "hl" });
+  g.push(r);
+  SURVEY.helpShort.forEach(function (name, j) {
+    r = [{ v: name, s: "l" }, { v: S.byHelp[j], t: "n", s: "c" }, { v: share(S.byHelp[j]), t: "p", s: "c" }];
+    for (i = 0; i < 5; i++) r.push({ v: S.cross[j][i], t: "n", s: "c" }, { v: "", s: "c" });
+    g.push(r);
+  });
+  return { name: "Summary", cols: 13, rows: g, px: [216, 58, 50, 100, 44, 100, 44, 100, 44, 100, 44, 100, 44], ch: [31, 8, 7, 14, 6.5, 14, 6.5, 14, 6.5, 14, 6.5, 14, 6.5] };
+}
+function dataGrid(rows) {
+  var g = [[{ v: "Timestamp", s: "dh" }, { v: SURVEY.q1, s: "dh" }, { v: SURVEY.q2 + "\n" + SURVEY.q2sub, s: "dh" }]];
+  rows.forEach(function (r) {
+    g.push([{ v: r.t, t: "d" }, { v: SURVEY.levels[r.e - 1] }, { v: r.h.map(function (x) { return SURVEY.helps[x]; }).join(", ") }]);
+  });
+  return { name: "Data", cols: 3, rows: g, px: [150, 330, 880], ch: [19, 44, 120] };
+}
+function curGrid() { return App.tab === "data" ? dataGrid(App.rows) : summaryGrid(App.rows); }
+function cellText(c) {
+  if (c.t === "p") return Math.round(c.v * 100) + "%";
+  if (c.t === "d") return c.v ? fmtStamp(c.v) : "";
+  return String(c.v == null ? "" : c.v);
+}
+function colLetter(i) { return String.fromCharCode(65 + i); }
+
+/* on the page: a sheet with its letters and numbers, drawn with classes */
+function screenTable(G) {
+  var h = '<table class="grid" style="width:' + (38 + G.px.reduce(function (a, b) { return a + b; }, 0)) + 'px"><colgroup><col style="width:38px">' + G.px.map(function (w) { return '<col style="width:' + w + 'px">'; }).join("") + "</colgroup><thead><tr><th class=\"ch\"></th>";
+  for (var c = 0; c < G.cols; c++) h += '<th class="ch" scope="col">' + colLetter(c) + "</th>";
+  h += "</tr></thead><tbody>";
+  G.rows.forEach(function (row, ri) {
+    h += '<tr><th class="rh" scope="row">' + (ri + 1) + "</th>";
+    row.forEach(function (cell) {
+      var cls = cell.s ? "s-" + cell.s + (cell.s === "dh" ? "" : " bx") : "";
+      h += "<td" + (cls ? ' class="' + cls + '"' : "") + (cell.span ? ' colspan="' + cell.span + '"' : "") + ">" + esc(cellText(cell)).replace(/\n/g, "<br>") + "</td>";
+    });
+    h += "</tr>";
+  });
+  return h + "</tbody></table>";
+}
+
+/* everywhere else (a downloaded page, a paste into a spreadsheet): the same cells with their look written on each one */
+var LOOK = {
+  hd: "background:#B7B7B7;font-weight:bold;text-align:center;border:1px solid #000000;",
+  hl: "background:#B7B7B7;font-weight:bold;text-align:left;border:1px solid #000000;",
+  b: "font-weight:bold;text-align:center;border:1px solid #000000;",
+  bl: "font-weight:bold;text-align:left;border:1px solid #000000;",
+  c: "text-align:center;border:1px solid #000000;",
+  l: "text-align:left;border:1px solid #000000;",
+  dh: "font-weight:bold;text-align:left;vertical-align:bottom;"
+};
+var CELL = "font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#000000;padding:2px 6px;white-space:nowrap;vertical-align:bottom;";
+function plainTable(G) {
+  var h = '<table cellspacing="0" cellpadding="0" style="border-collapse:collapse;">';
+  G.rows.forEach(function (row) {
+    h += "<tr>";
+    row.forEach(function (cell) {
+      h += '<td style="' + CELL + (LOOK[cell.s] || "") + '"' + (cell.span ? ' colspan="' + cell.span + '"' : "") + ">" + esc(cellText(cell)).replace(/\n/g, "<br>") + "</td>";
+    });
+    h += "</tr>";
+  });
+  return h + "</table>";
+}
+/* rows of plain text, a merged cell written once and padded with blanks */
+function textRows(G) {
+  return G.rows.map(function (row) {
+    var out = [];
+    row.forEach(function (cell) { out.push(cellText(cell)); for (var k = 1; k < (cell.span || 1); k++) out.push(""); });
+    while (out.length < G.cols) out.push("");
+    return out;
+  });
+}
+function csvText(G) {
+  return "﻿" + textRows(G).map(function (r) { return r.map(function (v) { return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(","); }).join("\r\n") + "\r\n";
+}
+function tsvText(G) { return textRows(G).map(function (r) { return r.map(function (v) { return v.replace(/[\t\r\n]+/g, " "); }).join("\t"); }).join("\n"); }
+function htmlDoc() {
+  var S = summaryGrid(App.rows), D = dataGrid(App.rows), name = "font-family:Arial,Helvetica,sans-serif;font-size:10pt;font-weight:bold;margin:18px 0 6px;";
+  return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<title>' + esc(SURVEY.title) + '</title>\n</head>\n<body style="margin:16px;background:#FFFFFF;">\n' +
+    '<p style="' + name + '">Summary</p>\n' + plainTable(S) + '\n<p style="' + name + '">Data</p>\n' + plainTable(D) + "\n</body>\n</html>\n";
+}
+
+/* ---------- a small Excel writer: two sheets, the same cells, no library ----------
+   An .xlsx file is a zip of a few XML files. The zip here stores them without compressing. */
+var XL = (function () {
+  var T = null;
+  function crc(b) {
+    if (!T) { T = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; } }
+    var x = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) x = T[(x ^ b[i]) & 255] ^ (x >>> 8);
+    return (x ^ 0xFFFFFFFF) >>> 0;
+  }
+  function utf8(s) { s = unescape(encodeURIComponent(s)); var b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+  function zip(files) {
+    var parts = [], central = [], off = 0, csize = 0;
+    files.forEach(function (f) {
+      var name = utf8(f.name), data = utf8(f.text), c = crc(data);
+      var lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0, true); lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 0x21, true);
+      lh.setUint32(14, c, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+      parts.push(new Uint8Array(lh.buffer), name, data);
+      var ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0, true); ch.setUint16(10, 0, true); ch.setUint16(12, 0, true); ch.setUint16(14, 0x21, true);
+      ch.setUint32(16, c, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true); ch.setUint32(42, off, true);
+      central.push(new Uint8Array(ch.buffer), name);
+      off += 30 + name.length + data.length; csize += 46 + name.length;
+    });
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, csize, true); end.setUint32(16, off, true);
+    var all = parts.concat(central, [new Uint8Array(end.buffer)]), total = 0, at = 0;
+    all.forEach(function (p) { total += p.length; });
+    var out = new Uint8Array(total);
+    all.forEach(function (p) { out.set(p, at); at += p.length; });
+    return out;
+  }
+  function x(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ""); }
+  /* cell looks, in the order styles.xml lists them */
+  var XF = { "": 0, hd: 1, hl: 2, b: 3, bl: 4, c: 5, l: 6, pct: 7, date: 8, dh: 9 };
+  var NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main", HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  function styles() {
+    var edge = function (n) { return "<" + n + ' style="thin"><color rgb="FF000000"/></' + n + ">"; };
+    var xf = function (font, fill, border, fmt, align) {
+      return '<xf numFmtId="' + fmt + '" fontId="' + font + '" fillId="' + fill + '" borderId="' + border + '" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">' + align + "</xf>";
+    };
+    var mid = '<alignment horizontal="center" vertical="bottom"/>', left = '<alignment horizontal="left" vertical="bottom"/>';
+    return HEAD + '<styleSheet xmlns="' + NS + '">' +
+      '<numFmts count="1"><numFmt numFmtId="164" formatCode="m/d/yyyy\\ h:mm:ss"/></numFmts>' +
+      '<fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font></fonts>' +
+      '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFB7B7B7"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+      '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>' + edge("left") + edge("right") + edge("top") + edge("bottom") + "<diagonal/></border></borders>" +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="10">' +
+        xf(0, 0, 0, 0, left) + xf(1, 2, 1, 0, mid) + xf(1, 2, 1, 0, left) + xf(1, 0, 1, 0, mid) + xf(1, 0, 1, 0, left) +
+        xf(0, 0, 1, 0, mid) + xf(0, 0, 1, 0, left) + xf(0, 0, 1, 9, mid) + xf(0, 0, 0, 164, left) +
+        xf(1, 0, 0, 0, '<alignment horizontal="left" vertical="bottom" wrapText="1"/>') +
+      "</cellXfs>" +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  }
+  /* a time in ms as a spreadsheet's day number, in the reader's own time zone */
+  function serial(ms) { ms = Math.floor(ms / 1000) * 1000; var d = new Date(ms); return (ms - d.getTimezoneOffset() * 60000) / 86400000 + 25569; }
+  function sheet(G) {
+    var out = HEAD + '<worksheet xmlns="' + NS + '"><cols>', merges = [];
+    G.ch.forEach(function (w, i) { out += '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; });
+    out += "</cols><sheetData>";
+    G.rows.forEach(function (row, ri) {
+      var col = 0, cells = "";
+      row.forEach(function (cell) {
+        var ref = colLetter(col) + (ri + 1), s = XF[cell.t === "p" ? "pct" : cell.t === "d" ? "date" : (cell.s || "")] || 0, span = cell.span || 1, st = s ? ' s="' + s + '"' : "";
+        if (cell.t === "n" || cell.t === "p") cells += '<c r="' + ref + '"' + st + "><v>" + (+cell.v || 0) + "</v></c>";
+        else if (cell.t === "d") cells += cell.v ? '<c r="' + ref + '"' + st + "><v>" + serial(cell.v) + "</v></c>" : "";
+        else if (cell.v !== "" && cell.v != null) cells += '<c r="' + ref + '"' + st + ' t="inlineStr"><is><t xml:space="preserve">' + x(cell.v) + "</t></is></c>";
+        else if (s) cells += '<c r="' + ref + '"' + st + "/>";
+        for (var k = 1; k < span; k++) cells += '<c r="' + colLetter(col + k) + (ri + 1) + '"' + st + "/>";
+        if (span > 1) merges.push(ref + ":" + colLetter(col + span - 1) + (ri + 1));
+        col += span;
+      });
+      out += '<row r="' + (ri + 1) + '">' + cells + "</row>";
+    });
+    out += "</sheetData>";
+    if (merges.length) out += '<mergeCells count="' + merges.length + '">' + merges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join("") + "</mergeCells>";
+    return out + "</worksheet>";
+  }
+  function book(grids) {
+    var REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", PKG = "http://schemas.openxmlformats.org/package/2006/relationships", CT = "application/vnd.openxmlformats-officedocument.spreadsheetml.";
+    var files = [
+      { name: "[Content_Types].xml", text: HEAD + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="' + CT + 'sheet.main+xml"/>' + grids.map(function (g, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="' + CT + 'worksheet+xml"/>'; }).join("") + '<Override PartName="/xl/styles.xml" ContentType="' + CT + 'styles+xml"/></Types>' },
+      { name: "_rels/.rels", text: HEAD + '<Relationships xmlns="' + PKG + '"><Relationship Id="rId1" Type="' + REL + '/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { name: "xl/workbook.xml", text: HEAD + '<workbook xmlns="' + NS + '" xmlns:r="' + REL + '"><sheets>' + grids.map(function (g, i) { return '<sheet name="' + x(g.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join("") + "</sheets></workbook>" },
+      { name: "xl/_rels/workbook.xml.rels", text: HEAD + '<Relationships xmlns="' + PKG + '">' + grids.map(function (g, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="' + REL + '/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join("") + '<Relationship Id="rId' + (grids.length + 1) + '" Type="' + REL + '/styles" Target="styles.xml"/></Relationships>' },
+      { name: "xl/styles.xml", text: styles() }
+    ];
+    grids.forEach(function (g, i) { files.push({ name: "xl/worksheets/sheet" + (i + 1) + ".xml", text: sheet(g) }); });
+    return zip(files);
+  }
+  return { book: book };
+})();
+function xlsxBytes() { return XL.book([summaryGrid(App.rows), dataGrid(App.rows)]); }
+
+function save(name, parts, type) {
+  try {
+    var u = URL.createObjectURL(new Blob(parts, { type: type })), a = document.createElement("a");
+    a.href = u; a.download = name; a.style.display = "none"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { try { URL.revokeObjectURL(u); } catch (e) {} }, 60000);
+    return true;
+  } catch (e) { return false; }
+}
+function fileName(what, ext) { return "change-readiness-" + what + "-" + today() + "." + ext; }
+function copyTable(btn) {
+  var G = curGrid(), html = plainTable(G), tsv = tsvText(G);
+  try {
+    if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
+      navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([tsv], { type: "text/plain" }) })])
+        .then(function () { flash(btn, "Copied"); }, function () { copyText(tsv, btn); });
+      return;
+    }
+  } catch (e) {}
+  copyText(tsv, btn);
+}
+function sheetAction(what, btn) {
+  if (what === "copy") return copyTable(btn);
+  var ok = false;
+  if (what === "csv") ok = save(fileName(App.tab === "data" ? "data" : "summary", "csv"), [csvText(curGrid())], "text/csv;charset=utf-8");
+  else if (what === "xlsx") ok = save(fileName("survey", "xlsx"), [xlsxBytes()], "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  else if (what === "html") ok = save(fileName("survey", "html"), [htmlDoc()], "text/html;charset=utf-8");
+  flash(btn, ok ? "Saved" : "Couldn't save");
+}
+
+/* ---------- the sheet on the page ---------- */
+function sheetHost() { return $(App.role === "host" ? "cSheet" : "dSheet"); }
+function actBtn(x, icon, text, aria) { return '<button class="act" data-x="' + x + '" data-act="' + x + '" aria-label="' + aria + '">' + icon + '<span class="lb">' + text + "</span></button>"; }
+function drawSheet() {
+  var host = sheetHost();
+  if (!host.firstChild) {
+    host.innerHTML = '<div class="sheet"><div class="sbar"><div class="tabs" role="group" aria-label="Tabs">' +
+      '<button class="tab" data-tab="summary" data-act="tab-summary">Summary</button><button class="tab" data-tab="data" data-act="tab-data">Data</button></div>' +
+      '<div class="acts">' + actBtn("copy", ICON.copy, "Copy", "Copy this tab") +
+      (canSave() ? actBtn("csv", ICON.down, "CSV", "Download this tab as CSV") + actBtn("xlsx", ICON.down, "Excel", "Download both tabs as an Excel file") + actBtn("html", ICON.down, "HTML", "Download both tabs as a web page") : "") +
+      '</div></div><div class="gridwrap" tabindex="0" role="region" aria-label="The data"></div>' +
+      (canSave() ? "" : '<p class="dlnote">Downloads work on the published page.</p>') + "</div>";
+    host.addEventListener("click", function (e) {
+      var t = e.target.closest("[data-tab]"); if (t) { App.tab = t.getAttribute("data-tab"); drawSheet(); var w = sheetHost().querySelector(".gridwrap"); w.scrollTop = 0; w.scrollLeft = 0; return; }
+      var a = e.target.closest("[data-x]"); if (a) sheetAction(a.getAttribute("data-x"), a);
+    });
+  }
+  Array.prototype.forEach.call(host.querySelectorAll(".tab"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-tab") === App.tab ? "true" : "false"); });
+  var gw = host.querySelector(".gridwrap"), sl = gw.scrollLeft, st = gw.scrollTop;
+  gw.innerHTML = screenTable(curGrid());
+  gw.scrollLeft = sl; gw.scrollTop = st;
+}
+function countText() { var n = App.rows.length; return n === 0 ? "No responses yet" : n === 1 ? "1 response" : n + " responses"; }
+
+/* ---------- views ---------- */
+var VIEWS = ["vStart", "vConsole", "vSurvey", "vData", "vRest"];
+function openView(id) {
+  App.view = id;
+  VIEWS.forEach(function (v) { $(v).classList.toggle("on", v === id); });
+  show("simBar", App.sim && (id === "vConsole" || id === "vSurvey" || id === "vData"));
+  document.body.classList.toggle("simon", App.sim);
+  $("segHost").setAttribute("aria-pressed", App.role === "host" ? "true" : "false");
+  $("segPax").setAttribute("aria-pressed", App.role === "pax" ? "true" : "false");
+  document.title = App.role === "pax" ? SURVEY.title : "Speak for Your Data";
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+function render() { if (App.view === "vConsole") drawConsole(); else if (App.view === "vData") drawData(); }
+function rest(head, msg, again) {
+  stopLive(); closeQr(); openView("vRest");
+  $("rHead").textContent = head; $("rMsg").textContent = msg; show("rNew", !!again);
+}
+function gate(kind) {
+  if (App.ended) return; App.ended = true; App.gateKind = kind;
+  if (App.role === "host") { lsDel("sfyd-host"); rest(kind === "locked" ? "This link doesn't open a session." : "This session isn't running.", "It may have ended. Start a new one any time.", true); }
+  else rest(kind === "locked" ? "This link doesn't open the survey." : "This survey isn't open.", "Ask your facilitator for a new link.", false);
+}
+/* the session is no longer on the server */
+function gone() {
+  if (App.role === "host" && App.ending) { clearTimeout(App.endT); lsDel("sfyd-host"); return ended(); }
+  if (App.role === "pax" && App.seen) { App.ended = true; App.gateKind = "closed"; return rest("This survey has closed.", "Thanks for taking part.", false); }
+  gate("gone");
+}
+function ended() {
+  App.ended = true; App.ending = false; App.gateKind = "ended"; setHash("");
+  rest("Session ended and cleared.", App.sim ? "That was sample data. Nothing was saved." : "Everything from this session is deleted from the server.", true);
+}
+
+/* ---------- facilitator: start ---------- */
+function openStart() {
+  App.role = null; openView("vStart");
+  var live = hosted();
+  show("stGo", live); $("stTry").className = live ? "btn ghost" : "btn big";
+  $("stLede").textContent = live ? "Start a session to get one survey link for your room." : "Sessions start from the published page. Here you can try it with sample data.";
+  $("stErr").textContent = "";
+  if (live) checkResume();
+}
+function checkResume() {
+  show("resumeBar", false);
+  var r = null; try { r = JSON.parse(lsGet("sfyd-host") || "null"); } catch (e) { r = null; }
+  if (!r || !/^[A-Z]{4,8}$/.test(r.code || "") || !/^[A-Za-z0-9]{8,32}$/.test(r.key || "") || Date.now() - (r.at || 0) > 7 * 86400000) return;
+  try {
+    fetch(stateUrl(r.code), { headers: { "X-Session-Key": r.key } }).then(function (res) { return res.json().then(function (j) { return { s: res.status, j: j }; }); }).then(function (o) {
+      if (o.s !== 200 || !o.j || !o.j.state || App.role !== null) { if (o.s === 401 || (o.s === 200 && o.j && !o.j.state)) lsDel("sfyd-host"); return; }
+      var a = $("resumeLink"); a.href = base() + fbQuery() + "#c=" + r.code + "&k=" + r.key;
+      a.onclick = function (e) { e.preventDefault(); App.code = r.code; App.key = r.key; setHash("c=" + r.code + "&k=" + r.key); startConsole(); };
+      show("resumeBar", true);
+    }, function () {});
+  } catch (e) {}
+}
+/* a session starts only once the worker gates this tool, so the code alone can never delete a room's answers */
+function gatedNow() {
+  return fetch(WORKER_URL + "/api/health").then(function (r) { return r.json(); })
+    .then(function (j) { return !!(j && Array.isArray(j.gatedTools) && j.gatedTools.indexOf(TOOL_ID) > -1); });
+}
+function startSession() {
+  var go = $("stGo"); go.disabled = true; go.textContent = "Starting"; $("stErr").textContent = "";
+  var tries = 0, notReady = false;
+  function attempt() {
+    App.code = makeCode(); App.key = makeKey();
+    return api("create", { sk: App.key, open: ["ballot"] }).then(function (r) {
+      if (r.status === 200 && r.data.ok) return true;
+      if (r.status === 200 && ++tries < 5) return attempt();
+      throw r;
+    });
+  }
+  return gatedNow().then(function (ok) { if (!ok) { notReady = true; throw new Error("not gated"); } return attempt(); }).then(function () {
+    go.disabled = false; go.textContent = "Start a session";
+    setHash("c=" + App.code + "&k=" + App.key); startConsole(); return true;
+  }).catch(function () {
+    App.code = ""; App.key = "";
+    go.disabled = false; go.textContent = "Start a session";
+    $("stErr").textContent = notReady ? "Sessions aren't switched on for this tool yet." : "The session couldn't start. Check your connection and try again.";
+    return false;
+  });
+}
+function startSample() {
+  resetApp(); App.sim = true; App.role = "host"; App.code = "SAMPLE"; Sim.seed(); startConsole();
+}
+function resetApp() {
+  stopLive(); clearTimeout(App.endT); clearTimeout(App.advT);
+  App.role = null; App.sim = false; App.code = ""; App.key = ""; App.me = ""; App.tab = "summary"; App.rows = []; App.sig = null; App.pend = null;
+  App.ended = false; App.ending = false; App.seen = false; App.step = 1; App.draft = { e: 0, h: [] }; App.sending = false; App.gateKind = null; netOk();
+}
+
+/* ---------- facilitator: the session ---------- */
+function renderQr(el, text) { var q = QR.encode(text, "M"); if (!q) { el.textContent = text; return; } el.innerHTML = QR.svg(q, { label: "The survey link as a QR code", dot: 0.86, color: "#293851" }); }
+function startConsole() {
+  App.role = "host"; App.ended = false;
+  if (!App.sim) lsSet("sfyd-host", JSON.stringify({ code: App.code, key: App.key, at: Date.now() }));
+  openView("vConsole");
+  show("qrBtn", !App.sim); show("joinRow", !App.sim); show("copyHost", !App.sim); show("cHint", !App.sim);
+  $("joinT").textContent = App.sim ? "Your survey link and its code appear here." : "Scan to take the survey.";
+  if (App.sim) $("joinLink").textContent = "Sample data has no link."; else { $("joinLink").textContent = joinLink(); renderQr($("qr"), joinLink()); }
+  drawConsole(); startLive();
+}
+function drawConsole() {
+  $("cCount").textContent = countText();
+  show("cFoot", !App.ending); show("undoBar", App.ending);
+  drawSheet();
+}
+function openQr() { if (App.sim) return; renderQr($("qrBigCode"), joinLink()); show("qrBig", true); $("qrClose").focus(); }
+function closeQr() { var o = $("qrBig"); if (o && !o.classList.contains("hide")) { show(o, false); var b = $("qrBtn"); if (b && App.view === "vConsole") b.focus(); } }
+function copyQrImage(svgEl, btn) {
+  try {
+    var xml = new XMLSerializer().serializeToString(svgEl), img = new Image(), size = 1024;
+    img.onload = function () {
+      var c = document.createElement("canvas"); c.width = size; c.height = size; var ctx = c.getContext("2d"); ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, size, size); ctx.drawImage(img, 0, 0, size, size);
+      c.toBlob(function (blob) {
+        if (!blob) { flash(btn, "Couldn't copy"); return; }
+        var down = function () { flash(btn, save("survey-code.png", [blob], "image/png") ? "Saved as image" : "Couldn't copy"); };
+        if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) { try { navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]).then(function () { flash(btn, "Copied"); }, down); } catch (e) { down(); } } else down();
+      }, "image/png");
+    };
+    img.onerror = function () { flash(btn, "Couldn't copy"); };
+    img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(xml)));
+  } catch (e) { flash(btn, "Couldn't copy"); }
+}
+/* ending: act now, delete after a short undo window */
+function endSession() {
+  if (App.sim) { Sim.api("clear", {}); ended(); return; }
+  App.ending = true; drawConsole(); $("undoBtn").focus(); clearTimeout(App.endT);
+  App.endT = setTimeout(function () {
+    api("clear", {}).then(function (r) {
+      if (r.status === 200 && r.data.ok) { lsDel("sfyd-host"); ended(); }
+      else { App.ending = false; netBad(); drawConsole(); }
+    }, function () { App.ending = false; netBad(); drawConsole(); });
+  }, App.endMs);
+}
+function undoEnd() { clearTimeout(App.endT); App.ending = false; say("The session stays open."); drawConsole(); $("endBtn").focus(); }
+
+/* ---------- participant ---------- */
+function startPax(h) {
+  App.role = "pax"; document.title = SURVEY.title;
+  var me = h.me || lsGet("sfyd-me-" + App.code) || "";
+  App.me = /^[a-z0-9]{6,16}$/.test(me) ? me : "";
+  App.wantData = h.v === "data";
+  firstRead(0);
+}
+/* one read before anything shows: is this survey open, and has this screen already answered? */
+function firstRead(n) {
+  readState().then(function (res) {
+    if (res.status === 401) return gate("locked");
+    if (res.status !== 200) throw res;
+    if (!res.data || !res.data.state) return gate("gone");
+    netOk(); App.seen = true;
+    var rows = sortRows(parseRows(res.data)), mine = false;
+    rows.forEach(function (r) { if (r.id === App.me) mine = true; });
+    App.rows = rows;
+    if (App.me && !mine) App.me = "";
+    if (mine || App.wantData) openData(); else openSurvey();
+  }).catch(function () { if (App.ended) return; netBad(); setTimeout(function () { firstRead(n + 1); }, Math.min(8000, App.retryMs * (n + 2))); });
+}
+function myRow() { if (!App.me) return null; for (var i = 0; i < App.rows.length; i++) if (App.rows[i].id === App.me) return App.rows[i]; return null; }
+function openSurvey(edit) {
+  stopLive(); App.role = "pax"; App.step = 1; App.sending = false;
+  var mine = edit ? myRow() : null;
+  App.draft = mine ? { e: mine.e, h: mine.h.slice() } : { e: 0, h: [] };
+  openView("vSurvey"); drawSurvey();
+}
+function drawSurvey() {
+  var d = App.draft, h = "";
+  $("st1").className = App.step === 1 ? "on" : "done"; $("st2").className = App.step === 2 ? "on" : "";
+  if (App.step === 1) {
+    h = '<h1 class="q" id="qHead" tabindex="-1">' + esc(SURVEY.q1) + '</h1><div class="opts" role="group" aria-labelledby="qHead" data-id="energy">';
+    SURVEY.levels.forEach(function (l, i) {
+      h += '<button class="opt" data-e="' + (i + 1) + '" data-act="energy-' + (i + 1) + '" aria-pressed="' + (d.e === i + 1 ? "true" : "false") + '"><span class="n" aria-hidden="true">' + (i + 1) + '</span><span class="t">' + esc(l.replace(/^\d+ - /, "")) + '</span><span class="sr">' + (i + 1) + " of 5</span></button>";
+    });
+    h += '</div><p class="alt">' + (App.me ? "" : '<button class="tiny" id="seeData" data-act="see-data">Already answered? See the data</button>') + '</p><div class="grow"></div>';
+  } else {
+    var full = d.h.length >= PICKS;
+    h = '<h1 class="q" id="qHead" tabindex="-1">' + esc(SURVEY.q2) + '</h1><p class="qsub" id="qSub">' + esc(SURVEY.q2sub) + '</p><div class="opts" role="group" aria-labelledby="qHead" aria-describedby="qSub" data-id="help">';
+    SURVEY.helps.forEach(function (l, i) {
+      var on = d.h.indexOf(i) > -1;
+      h += '<button class="opt' + (full && !on ? " off" : "") + '" data-h="' + i + '" data-act="help-' + i + '" aria-pressed="' + (on ? "true" : "false") + '"' + (full && !on ? ' aria-disabled="true"' : "") + '><span class="t">' + esc(l) + '</span><span class="mk">' + ICON.check + "</span></button>";
+    });
+    h += '</div><p class="err" id="sErr" role="alert" style="margin-top:14px">' + esc(App.sErr || "") + '</p><div class="grow"></div>' +
+      '<div class="pfoot"><button class="btn ghost" id="sBack" data-act="back">Back</button><span class="pick" id="sPick" aria-live="polite">' + d.h.length + " of " + PICKS + '</span>' +
+      '<button class="btn" id="sSend" data-act="submit"' + (full && !App.sending ? "" : " disabled") + ">" + (App.sending ? "Sending" : "Submit") + "</button></div>";
+  }
+  $("sBody").innerHTML = h;
+}
+function goStep(n) { clearTimeout(App.advT); App.step = n; App.sErr = ""; drawSurvey(); try { window.scrollTo(0, 0); } catch (e) {} var q = $("qHead"); if (q) { try { q.focus({ preventScroll: true }); } catch (e) {} } }
+function surveyClick(e) {
+  if (App.sending) return;
+  var b = e.target.closest("button"); if (!b) return;
+  if (b.hasAttribute("data-e")) {
+    App.draft.e = +b.getAttribute("data-e"); drawSurvey();
+    /* a tap is the answer: the second question follows after a beat */
+    clearTimeout(App.advT); App.advT = setTimeout(function () { if (App.view === "vSurvey" && App.step === 1) goStep(2); }, reduced() ? 0 : App.advMs);
+    return;
+  }
+  if (b.hasAttribute("data-h")) {
+    var i = +b.getAttribute("data-h"), at = App.draft.h.indexOf(i);
+    if (at > -1) App.draft.h.splice(at, 1); else if (App.draft.h.length < PICKS) App.draft.h.push(i); else return;
+    App.sErr = ""; drawSurvey(); var again = $("sBody").querySelector('[data-h="' + i + '"]'); if (again) again.focus();
+    return;
+  }
+  if (b.id === "sBack") return goStep(1);
+  if (b.id === "seeData") { App.wantData = true; setHash("c=" + App.code + "&v=data"); return openData(); }
+  if (b.id === "sSend") return submit();
+}
+function submit() {
+  var d = App.draft;
+  if (App.sending || !d.e || d.h.length !== PICKS) return;
+  var id = App.me || makeId(), v = { e: d.e, h: d.h.slice().sort(function (x, y) { return x - y; }) };
+  App.sending = true; App.sErr = ""; drawSurvey();
+  function fail(msg) { App.sending = false; App.sErr = msg; drawSurvey(); }
+  function send(n) {
+    return api("set", { path: "ballot/" + id, value: v }).then(function (r) {
+      if (r.status === 401) { App.sending = false; return gone(); }
+      if (r.status === 409) return fail("This survey is full.");
+      if (r.status !== 200 || !r.data.ok) throw r;
+      App.sending = false; App.me = id; lsSet("sfyd-me-" + App.code, id); setHash("c=" + App.code + "&me=" + id);
+      App.pend = { id: id, e: v.e, h: v.h, at: Date.now() };
+      App.rows = sortRows(App.rows.filter(function (r) { return r.id !== id; }).concat([{ id: id, e: v.e, h: v.h, t: App.pend.at }])); App.sig = null;
+      netOk(); openData();
+    }).catch(function () {
+      if (n < 2) return wait(App.retryMs * (n + 1)).then(function () { return send(n + 1); });
+      fail("That didn't send. Check your connection and try again.");
+    });
+  }
+  return send(0);
+}
+function openData() {
+  App.role = "pax"; openView("vData"); drawData(); startLive();
+}
+function drawData() {
+  $("dCount").textContent = countText();
+  $("changeBtn").textContent = myRow() ? "Change my answer" : "Haven't answered yet? Take the survey";
+  drawSheet();
+}
+
+/* ---------- sample data: both sides of the same made-up room ---------- */
+function simView(role) {
+  if (!App.sim) return;
+  stopLive(); App.role = role; App.sig = null;
+  if (role === "host") { openView("vConsole"); drawConsole(); startLive(); }
+  else if (App.me && Sim.rows[App.me]) openData(); else openSurvey();
+}
+function exitSample() { resetApp(); openStart(); }
+
+/* ---------- feedback kit: what a comment knows, and how the board rebuilds any screen ---------- */
+var FB_SECTIONS = [
+  { name: "Facilitator", screens: ["start", "console", "console-ending", "console-code", "ended"] },
+  { name: "Participant", screens: ["survey-energy", "survey-help", "data-summary", "data-data", "closed", "gate"] }
+];
+function fbScreen() {
+  if (App.view === "vStart") return "start";
+  if (App.view === "vRest") return App.gateKind === "ended" ? "ended" : App.gateKind === "closed" ? "closed" : "gate";
+  if (App.view === "vConsole") return !$("qrBig").classList.contains("hide") ? "console-code" : App.ending ? "console-ending" : "console";
+  if (App.view === "vSurvey") return App.step === 2 ? "survey-help" : "survey-energy";
+  if (App.view === "vData") return App.tab === "data" ? "data-data" : "data-summary";
+  return "start";
+}
+function fbState() {
+  return { role: App.role === "host" ? "facilitator" : App.role === "pax" ? "participant" : "start", tab: App.tab, responses: App.rows.length, answered: !!App.me, picks: App.draft.h.length, sample: !!App.sim };
+}
+function fbRestore(o) {
+  o = o || {}; var sc = String(o.screen || ""), st = o.settings && typeof o.settings === "object" ? o.settings : {}, known = false;
+  FB_SECTIONS.forEach(function (s) { if (s.screens.indexOf(sc) > -1) known = true; }); if (!known) return false;
+  resetApp(); closeQr(); App.anim = false;
+  if (sc === "start") { openStart(); return true; }
+  App.sim = true; App.code = "SAMPLE"; Sim.seed(); App.tab = st.tab === "data" || sc === "data-data" ? "data" : "summary";
+  if (sc === "ended") { App.role = "host"; ended(); return true; }
+  if (sc === "closed" || sc === "gate") { App.role = "pax"; App.seen = sc === "closed"; gone(); return true; }
+  if (sc.indexOf("console") === 0) {
+    startConsole();
+    if (sc === "console-ending") { App.ending = true; drawConsole(); }
+    if (sc === "console-code") { renderQr($("qrBigCode"), HOSTED); show("qrBig", true); }
+    return true;
+  }
+  App.role = "pax";
+  if (sc.indexOf("data") === 0) { if (st.answered) { App.me = "demo01aaaa"; } App.rows = sortRows(parseRows(Sim.read().data)); openData(); return true; }
+  openSurvey();
+  if (sc === "survey-help") { App.draft = { e: 3, h: [0, 3, 6].slice(0, Math.max(0, Math.min(PICKS, st.picks === undefined ? 2 : +st.picks || 0))) }; goStep(2); }
+  return true;
+}
+(window.EPKit = window.EPKit || {}).tool = {
+  id: "speak-for-your-data",
+  name: "Speak for Your Data",
+  screen: fbScreen,
+  state: fbState,
+  sections: function () { return FB_SECTIONS; },
+  restore: fbRestore
+};
+
+/* ---------- boot ---------- */
+function bind() {
+  $("stGo").addEventListener("click", startSession);
+  $("stTry").addEventListener("click", startSample);
+  $("segHost").addEventListener("click", function () { simView("host"); });
+  $("segPax").addEventListener("click", function () { simView("pax"); });
+  $("simExit").addEventListener("click", exitSample);
+  $("copyJoin").addEventListener("click", function () { copyText(joinLink(), $("copyJoin")); });
+  $("copyHost").addEventListener("click", function () { copyText(hostLink(), $("copyHost")); });
+  $("copyQr").addEventListener("click", function () { copyQrImage($("qr").querySelector("svg"), $("copyQr")); });
+  $("qrBtn").addEventListener("click", openQr);
+  $("qrClose").addEventListener("click", closeQr);
+  $("endBtn").addEventListener("click", endSession);
+  $("undoBtn").addEventListener("click", undoEnd);
+  $("sBody").addEventListener("click", surveyClick);
+  $("changeBtn").addEventListener("click", function () { if (myRow()) return openSurvey(true); App.wantData = false; setHash("c=" + App.code); openSurvey(); });
+  $("rNew").addEventListener("click", function () { resetApp(); setHash(""); openStart(); });
+  document.addEventListener("keydown", function (e) {
+    if ($("qrBig").classList.contains("hide")) return;
+    if (e.key === "Escape") closeQr(); else if (e.key === "Tab") { e.preventDefault(); $("qrClose").focus(); }
+  });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) clearTimeout(App.pollT); else if (App.live && !App.ended) poll(); });
+}
+function boot() {
+  bind();
+  var h = parseHash();
+  if (h.c && /^[A-Za-z]{4,8}$/.test(h.c)) {
+    App.code = h.c.toUpperCase();
+    if (h.k && /^[A-Za-z0-9]{8,32}$/.test(h.k)) { App.key = h.k; startConsole(); return; }
+    startPax(h); return;
+  }
+  openStart();
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+</script>
+</body>
+</html>

@@ -67,6 +67,7 @@ There is no homepage at the repo root by design. Each project lives in its own f
 - https://ep.github.io/pt/wbwai201/report-builder/ : Turn the CSV export from WBWAI 201 into a sponsor-ready report.
 - https://ep.github.io/pt/kc/report-builder/ : Turn the CSV export from KickstartChange into a team-by-team report.
 - https://ep.github.io/pt/agents/ : Create Your First Agent. Companion activity for Work Better with AI 201.
+- https://ep.github.io/pt/speak-for-your-data/ : Speak for Your Data, one survey link per workshop: the facilitator starts a session and shares the link, participants answer the Change Readiness Survey, and the same page shows the room's answers as a plain sheet (a Summary tab and a Data tab) to copy or download as CSV, Excel or HTML. Answers are deleted about a week after the last one, or at once when the facilitator ends the session (workshop companion).
 - https://ep.github.io/pt/ai-champion-charter/ : Interactive tool to help sponsors draft AI champion charters.
 - https://ep.github.io/pt/kc/ : KickstartChange partner enablement hub.
 - https://ep.github.io/pt/wbwai201/ : Work Better with AI 201 partner enablement hub.

@@ -1,6 +1,6 @@
 # Tests for the pt backend, field tools and shared kits
 
-Twenty automated test suites live here. They are robot users: each one loads the real
+Twenty-one automated test suites live here. They are robot users: each one loads the real
 code, clicks through entire sessions in a simulated browser, and checks that
 everything behaves. They catch breakage in seconds that manual testing would take
 fifteen minutes to find, or miss entirely.
@@ -303,6 +303,16 @@ fifteen minutes to find, or miss entirely.
   from the worker or from the database. It also covers fonts that do not load, a sample that cannot be
   fetched, Check again, two checks started at once, the room size from the address, every screen rebuilt for
   the feedback board without touching the network, and the page staying silent when the board frames it.
+- `qa-sfyd.mjs` tests `../../speak-for-your-data/index.html` (Speak for Your Data) in a simulated
+  browser, against the real worker code with the fake database. It covers starting an open session with
+  an eight-letter code, a worker that does not gate the tool yet (no session starts), the survey link and
+  its QR (decoded with jsQR), answering (a tap for the first question, exactly three picks for the second),
+  the one row each answer writes, the page turning into the data, reloads and second screens, changing an
+  answer, what the code alone can and cannot do, malformed rows under the open path, the Summary tab
+  against the original sheet cell for cell, the Data tab, Copy, the CSV and HTML downloads, the Excel file
+  (unzipped, checksums checked, every part parsed), a 400-person room, what one read costs, the polling
+  cadence, the page off the published site, sample data with no network, every feedback screen, ending
+  with undo, the way back to a running session, a wrong key, and the 7-day sweep.
 - `qa-kit-coverage.mjs` checks the rules every page meets, on every page in the repo: the
   noindex tag, requests only to pt itself, the pt worker, Google Fonts and any analytics the
   page carries, the feedback kit's line, a feedback id no other page uses, and every screen in
@@ -346,6 +356,7 @@ Then, from anywhere in the repo:
     node _backend/tests/qa-success-factors.mjs
     node _backend/tests/qa-icebreakers.mjs
     node _backend/tests/qa-two-truths.mjs
+    node _backend/tests/qa-sfyd.mjs
     node _backend/tests/qa-good-call.mjs
     node _backend/tests/qa-throughline.mjs
     node _backend/tests/qa-first-contact.mjs
