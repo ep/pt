@@ -143,6 +143,21 @@ fifteen minutes to find, or miss entirely.
   doesn't hold up the next one, pictures downloaded once and fetched fresh when their contents change, fonts,
   the list the page sends, a new version clearing the old one, a taken-down page deleting its copy, the OFF
   switch, and everything the script must never touch (the worker, anything sent, other pt pages, other sites).
+- `qa-reimagination-lab-workshop.mjs` tests `../../reimagination-lab-workshop/index.html` (the Reimagination
+  Lab workshop, built on the page behind Reimagine Work with AI) in a simulated browser, against the real worker
+  code with the fake database. It checks the room's arithmetic directly: a team taking its latest answer from
+  whoever on it typed last, a chain of "in order to" that stops at the first empty line, the question built
+  from its two parts, the pond's averages, and each team's Lab notes. Then it walks a whole session slide by
+  slide and step by step with seven robot participants in three teams: the opener kept from Reimagine Work, the
+  process slide's two reveals, each of the six team activities (a talk with devices down, one typist for the
+  team, the wall of notes, the spotlight), the three paper-only activities, and the close. It covers the keys
+  passing between teammates, the clock in the band, late arrivals, reloads, an activity showing the answer it
+  builds on, all three ways teams form, the downloads (a participant's page, the report, the data file), ending
+  with undo, the test drive with no network, rooms of 6, 30 and 100 on walls that never scroll, the notes
+  window, every feedback screen, the page's own rules (no dashes, three font families, only pt, the worker and
+  Google Fonts, pictures stamped with a code for their contents) and
+  `../../reimagination-lab-workshop/sw.js`, the saved-copy script, in the same stand-in for the browser that
+  the Reimagine Work suite uses.
 - `qa-first-contact.mjs` tests `../../field-tools/first-contact/index.html` (First Contact, stage 1) in a simulated browser.
   The game is one file with no backend. The suite checks the file itself (nothing loaded from outside pt, no calls, no
   analytics, fonts inside the file, no type under 14px), then the rules directly: twelve cards on three shelves that
@@ -360,6 +375,7 @@ Then, from anywhere in the repo:
     node _backend/tests/qa-good-call.mjs
     node _backend/tests/qa-throughline.mjs
     node _backend/tests/qa-first-contact.mjs
+    node _backend/tests/qa-reimagination-lab-workshop.mjs
     node _backend/tests/qa-kit-coverage.mjs
     node _backend/tests/qa-kit-coverage.mjs field-tools/my-tool/index.html   (one page)
     node _backend/tests/qa-kit-coverage.mjs --shrink   (after bringing a page up to a rule)
