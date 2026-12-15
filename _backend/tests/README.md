@@ -149,11 +149,14 @@ fifteen minutes to find, or miss entirely.
   whoever on it typed last, a chain of "in order to" that stops at the first empty line, the question built
   from its two parts, the pond's averages, and each team's Lab notes. Then it walks a whole session slide by
   slide and step by step with seven robot participants in three teams: the opener kept from Reimagine Work, the
-  process slide's two reveals, each of the six team activities (a talk with devices down, one typist for the
-  team, the wall of notes, the spotlight), the three paper-only activities, and the close. It covers the keys
+  process slide's two reveals, each of the seven team activities (a talk with devices down, one typist for the
+  team, the wall of notes, the spotlight), the eight swipes and where people split, the quiz and its answer,
+  the two paper-only activities, and the close. It covers how random teams are made (the press reads the list of people first, four people make two
+  teams, anyone who joins later is placed on the smallest team, and teams can be mixed again until one has
+  typed), the live words the notes window fills in and marks, the keys
   passing between teammates, the clock in the band, late arrivals, reloads, an activity showing the answer it
   builds on, all three ways teams form, the downloads (a participant's page, the report, the data file), ending
-  with undo, the test drive with no network, rooms of 6, 30 and 100 on walls that never scroll, the notes
+  with undo, the test drive with no network, rooms of 4, 6, 30 and 100 on walls that never scroll, the notes
   window, every feedback screen, the page's own rules (no dashes, three font families, only pt, the worker and
   Google Fonts, pictures stamped with a code for their contents) and
   `../../reimagination-lab-workshop/sw.js`, the saved-copy script, in the same stand-in for the browser that

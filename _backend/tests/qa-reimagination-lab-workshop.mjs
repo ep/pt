@@ -82,9 +82,11 @@ const HV = ['spot risks early', 'make sure nobody starts the week blocked', 'bui
 const IDEA = ['A five-line risk note that AI drafts and each lead checks', 'A shared board of blockers, read before Monday', 'One sign-off under a set amount'];
 const PEAK = ['The lead whose flag saved a week is thanked by name', 'Friday ends with a name beside every blocker', 'A thank-you from finance when a team comes in under budget'];
 const CHG = [['Keep the Monday check-in to ten minutes', 'Let leads add a line by voice', 'Try it with two projects first'], ['Post blockers by Thursday noon', 'Keep one short call a month', 'Ask AI to suggest who can help'], ['Start with expenses under $100', 'Show finance the weekly summary first']];
+const MOV = [['Drop the twelve-page report', 'Let AI draft the five lines', 'Spend the saved hour with the riskiest project'], ['Cut the status round from the call', 'Have AI match blockers with helpers', 'Solve one hard blocker together'], ['Remove two of the three sign-offs', 'Let AI check each claim against policy', 'Have finance coach the teams that overspend']];
 const DRIVER = `window.__drive = async function (k, opts) {
   opts = opts || {};
-  const D = ${JSON.stringify({ EYE, WHY, HV, HP, IDEA, PEAK, CHG })};
+  const D = ${JSON.stringify({ EYE, WHY, HV, HP, IDEA, PEAK, CHG, MOV })};
+  const sleep = ms => new Promise(r => setTimeout(r, ms)), W = opts.wait || 1;
   const main = document.getElementById('p-main');
   const q = s => main.querySelector(s), qa = s => Array.from(main.querySelectorAll(s));
   const type = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
@@ -102,8 +104,12 @@ const DRIVER = `window.__drive = async function (k, opts) {
     case 'phone-why': if (T && inputs().length) { D.WHY[n].forEach((x, i) => type(inputs()[i], x)); go(); } break;
     case 'phone-hmw': if (T && areas().length && inputs().length) { type(areas()[0], D.HV[n]); type(inputs()[0], D.HP[n]); go(); } break;
     case 'phone-idea': if (T && areas().length) { type(areas()[0], D.IDEA[n]); go(); } break;
-    case 'phone-peak': if (T && areas().length) { q('[data-act="spot-' + (t % 2) + '"]').click(); type(areas()[0], D.PEAK[n]); go(); } break;
+    case 'phone-peak': if (T && areas().length) { q('[data-act="spot-' + (t % 3) + '"]').click(); type(areas()[0], D.PEAK[n]); go(); } break;
+    case 'phone-mov': if (T && inputs().length > 2) { D.MOV[n].forEach((x, i) => type(inputs()[i], x)); go(); } break;
     case 'phone-chg': if (T && inputs().length > 2) { D.CHG[n].forEach((x, i) => type(inputs()[i], x)); go(); } break;
+    /* eight cards, one tap each: this person minds the last five, and every third person minds the fourth too */
+    case 'phone-mind': { for (let i = 0; i < 8; i++) { const b = q('[data-act="' + (i > 3 || (i === 3 && k % 3 === 0) ? 'mind' : 'fine') + '"]'); if (!b) break; b.click(); await sleep(Math.max(60, 340 * W)); } break; }
+    case 'phone-quiz': { const b = q('[data-act="quiz-' + (k % 3 === 2 ? 2 : k % 3 === 1 ? 1 : 0) + '"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); break; }
   }
   return scr;
 };`;
@@ -123,7 +129,10 @@ const sayOf = x => [].concat(x.say || []).join(' '), facOf = x => [].concat(x.fa
       hmw: { a1: { v: 'We keep projects moving.', p: 'for our team', ts: 1 }, b1: { v: 'How else might we cut the noise', p: '', ts: 2 }, c1: { v: '', p: 'nobody', ts: 3 } },
       idea: { a2: { v: 'A shared board', ts: 4 }, c1: { v: '   ', ts: 5 } },
       peak: { a1: { m: 0, v: 'a thank-you by name', ts: 1 }, b2: { m: 7, v: 'ends on time', ts: 2 } },
-      chg: { a1: { p: ['one', '', 'three', 'four'], ts: 1 }, b1: { p: 'not a list', ts: 2 }, c1: { p: ['only this'], ts: 3 } }
+      chg: { a1: { p: ['one', '', 'three', 'four'], ts: 1 }, b1: { p: 'not a list', ts: 2 }, c1: { p: ['only this'], ts: 3 } },
+      mov: { a2: { p: ['cut it', 'shrink it', 'add one'], ts: 1 }, c1: { p: ['', '', ''], ts: 2 } },
+      mind: { a1: { m: [0, 0, 0, 1, 1, 1, 1, 1] }, a2: { m: [0, 0, 1, 1, 0, 1, 1, 1] }, b1: { m: [0, 1, 1, 0, 1, 1, 1, 1] }, b2: { m: [1, 1, 1] }, c1: { m: 'x' }, z1: { m: [0, 0, 0, 0, 0, 0, 0, 1] } },
+      quiz: { a1: { c: 0 }, a2: { c: 0 }, b1: { c: 2 }, b2: { c: 9 }, c1: { c: 'x' }, z1: { c: 1 } }
     } };
   const R = w.digest(S);
   check('the room counts people with a name, puts them on their teams and sets aside anyone on no team or on a team that does not exist', R.n === 7 && R.N === 3 && R.teams.map(t => t.m.length).join() === '2,2,1' && R.loose.length === 2 && R.live.length === 3, [R.n, R.teams.map(t => t.m.length), R.loose]);
@@ -133,14 +142,19 @@ const sayOf = x => [].concat(x.say || []).join(' '), facOf = x => [].concat(x.fa
   check('“in order to” stops at the first empty line, keeps at most four, and the last one reached is the purpose', R.of('why', 0).c.join('|') === 'Share updates.|keep projects moving' && R.of('why', 0).v === 'keep projects moving' && R.of('why', 1).c.length === 4 && R.of('why', 1).v === 'four' && !R.of('why', 2), R.items.why);
   check('the question is built from its two parts, and a part typed with its own lead-in is not doubled', R.of('hmw', 0).v === 'How else might we keep projects moving for our team?' && R.of('hmw', 1).v === 'How else might we cut the noise?' && !R.of('hmw', 2) && w.hmwLine('', 'x') === '' && w.hmwLine('to save time', 'For IT.') === 'How else might we save time for IT?' && w.hmwLine('I need less email', 'me') === 'How else might we I need less email for me?', R.items.hmw.map(x => x.v));
   check('a typed line reads inside a sentence: no full stop and no capital on an ordinary first word, but names and acronyms keep theirs', w.inLine('Share updates.') === 'share updates' && w.inLine('AI drafts it!') === 'AI drafts it' && w.inLine('I decide') === 'I decide' && w.inLine('  spaced out…  ') === 'spaced out');
-  check('a blank idea is no idea, a peak is one of two kinds, and changes are up to three lines with the gaps closed', R.items.idea.length === 1 && R.of('idea', 0).v === 'A shared board' && R.of('peak', 0).m === 0 && R.of('peak', 1).m === 1 && R.of('chg', 0).p.join('|') === 'one|three' && !R.of('chg', 1) && R.of('chg', 2).p.join() === 'only this', [R.items.idea, R.items.peak, R.items.chg]);
+  check('a blank idea is no idea, what a team adds is one of three kinds, and changes are up to three lines with the gaps closed', R.items.idea.length === 1 && R.of('idea', 0).v === 'A shared board' && R.of('peak', 0).m === 0 && R.of('peak', 1).m === 2 && w.SPOTS.join('|') === 'A peak|A better ending|A pothole filled' && w.SPOT_ORDER.join() === '2,0,1' && R.of('chg', 0).p.join('|') === 'one|three' && !R.of('chg', 1) && R.of('chg', 2).p.join() === 'only this', [R.items.idea, R.items.peak, R.items.chg]);
+  check('three changes are asked for twice, and each set is kept apart', R.of('mov', 0).p.join('|') === 'cut it|shrink it|add one' && !R.of('mov', 2) && R.items.mov.length === 1 && R.items.chg.length === 2 && w.TEAM_ACTS.mov === 1 && w.NOTE_ACTS.join() === 'eye,why,hmw,idea,peak,mov,chg');
+  check('the swipes: only a full set of eight counts, each card has the share who minded, and the card nearest an even split is named', R.mind.n === 4 && R.mind.pct.join() === '0,25,50,50,50,75,75,100' && R.mind.near === 2 && w.CARDS.length === 8 && R.count('mind') === 6, [R.mind, R.count('mind')]);
+  check('the quiz: an answer that is not one of the three is not counted, and the one most chose is the top', R.quiz.n === 4 && R.quiz.c.join() === '2,1,1' && R.quiz.pct.join() === '50,25,25' && R.quiz.top === 0 && w.QUIZ.length === 3 && w.digest({}).quiz.top === -1 && w.digest({}).mind.near === -1, R.quiz);
+  check('a mix makes teams of about the chosen size, and never one team once four people are in', [[4, 4, 2], [4, 8, 2], [5, 4, 2], [7, 4, 2], [8, 4, 2], [9, 4, 3], [3, 4, 1], [1, 2, 1], [0, 4, 1], [4, 2, 2], [7, 3, 3], [14, 4, 4], [100, 4, 20], [41, 2, 20]].every(x => w.mixCount(x[0], x[1]) === x[2]) && w.mixSay(4, 4) === '2 teams of 2' && w.mixSay(7, 3) === '3 teams of 2 or 3' && w.mixSay(3, 4) === 'one team' && w.mixSay(14, 4) === '4 teams of 3 or 4', [w.mixCount(4, 4), w.mixSay(7, 3)]);
   check('the pond: a team\'s guess is the average of its people, the closest team is named, and a guess from someone on no team is counted but helps no team', R.avg.pond.join() === '320,360,200' && R.win.pond.t === 1 && R.win.pond.n === 6, [R.avg.pond, R.win.pond]);
   const n0 = R.notes[0], n2 = R.notes[2], fl = w.finalList(R);
-  check('a team\'s Lab notes are its six answers, as far as it has got', n0.name === 'Rideshare' && n0.eye === 'The Monday call' && n0.kind === 1 && n0.why.length === 2 && n0.hmw.indexOf('How else might we') === 0 && n0.idea === 'A shared board' && n0.spot === 0 && n0.peak === 'a thank-you by name' && n0.chg.length === 2 && R.done(n0) === 6 && R.done(n2) === 1 && n2.eye === '' && n2.kind === -1, [n0, n2, R.done(n0), R.done(n2)]);
-  check('the notes travel to devices as plain rows, one for each team with people on it', fl.name === 'X' && fl.teams.length === 3 && fl.teams[0].length === 10 && fl.teams[0][1] === 'Rideshare' && fl.teams[1][5] === 'How else might we cut the noise?' && JSON.stringify(fl).length < 1200, fl);
+  check('a team\'s Lab notes are its seven answers, as far as it has got', n0.mov.join('|') === 'cut it|shrink it|add one' && n0.name === 'Rideshare' && n0.eye === 'The Monday call' && n0.kind === 1 && n0.why.length === 2 && n0.hmw.indexOf('How else might we') === 0 && n0.idea === 'A shared board' && n0.spot === 0 && n0.peak === 'a thank-you by name' && n0.chg.length === 2 && R.done(n0) === 7 && R.done(n2) === 1 && n2.eye === '' && n2.kind === -1, [n0, n2, R.done(n0), R.done(n2)]);
+  check('the notes travel to devices as plain rows, one for each team with people on it', fl.name === 'X' && fl.teams.length === 3 && fl.teams[0].length === 11 && fl.teams[0][10].length === 3 && fl.teams[0][1] === 'Rideshare' && fl.teams[1][5] === 'How else might we cut the noise?' && JSON.stringify(fl).length < 1400, fl);
   check('nothing keeps score: the room has no lights, totals or standings', !('total' in R) && !('standing' in R) && !('lists' in R) && typeof w.award === 'undefined' && !/\bStill the brightest\b|brightest team/.test(html));
   check('every answer has a length it cannot pass, and twenty teams is the most', w.LIM.name === 24 && w.LIM.card === 120 && w.LIM.idea === 200 && w.MAXT === 20 && w.teamCount({ tf: { n: 99 } }) === 20 && w.teamCount({}) === 0);
-  check('the deck is thirty-nine slides: the opener kept from Reimagine Work, three questions, five actions and a close', w.DECK.length === 39 && w.DECK[0].id === 'cover' && w.DECK[38].id === 'close-end' && ['join', 'find-team', 'teams', 'open-div', 'pond-ask', 'pond-reveal', 'one-percent', 'six-curves', 'curve-now', 'ready'].every((id, i) => w.DECK[2 + i].id === id) && w.DECK.filter(x => (x.cue || {}).a && w.NOTE_ACTS.includes(x.cue.a)).map(x => x.cue.a).join() === w.NOTE_ACTS.join(), w.DECK.map(x => x.id));
+  check('the deck is forty-five slides: the opener kept from Reimagine Work, three questions, five actions and a close', w.DECK.length === 45 && w.DECK[0].id === 'cover' && w.DECK[44].id === 'close-end' && ['join', 'find-team', 'teams', 'open-div', 'pond-ask', 'pond-reveal', 'one-percent', 'six-curves', 'curve-now', 'ready'].every((id, i) => w.DECK[2 + i].id === id) && w.DECK.filter(x => (x.cue || {}).a && w.NOTE_ACTS.includes(x.cue.a)).map(x => x.cue.a).join() === w.NOTE_ACTS.join(), w.DECK.map(x => x.id));
+  check('Automate it runs in the order of the Lab\'s newest deck: the cards, some friction, baseball, the Tesla quiz and its answer, a pointless step, the four moves, then three changes', w.DECK.slice(w.IX.automate, w.IX.share).map(x => x.id).join() === 'automate,mind-ask,mind-split,friction,mlb,tesla,tesla-quiz,tesla-reveal,cut-idea,moves,automate-work' && w.IX.inspire == null && w.DECK.slice(w.IX.automate, w.IX.share).every(x => x.part === 6));
   check('every slide has a script, and every activity slide says who works, for how long and what to do', w.DECK.every(x => sayOf(x).length > 20 && facOf(x).length > 10) && w.DECK.filter(x => (x.cue || {}).work || (x.cue || {}).talk).every(x => x.cue.dur > 0 && /class="band/.test(x.h) && /^Time: /.test([].concat(x.fac)[0])), w.DECK.filter(x => !(sayOf(x).length > 20 && facOf(x).length > 10)).map(x => x.id));
   check('no slide\'s band states a time in words: the clock beside it is the one place the time shows', w.DECK.filter(x => /\brl\b/.test(x.cls || '')).every(x => !/class="do">[^<]*\b(minute|minutes)\b/i.test(x.h) && (!/class="band/.test(x.h) || /<span class="clk"><\/span>/.test(x.h))));
   check('the page and its saved-copy script carry the same build stamp', /^[a-f0-9]{10}$/.test(w.BUILD) && new RegExp('var VERSION = "' + w.BUILD + '"').test(swjs), w.BUILD);
@@ -168,8 +182,8 @@ let hostDom, code, key0, joinUrl;
   check('the second step asks what happens after, in two optional lines, and asks for no sponsor', w.fbScreen() === 'setup-after' && doc.querySelectorAll('#stu-main input').length === 2 && /Both are optional/.test(q(d, '#stu-main').textContent) && !/sponsor/i.test(q(d, '#stu-main').textContent) && w.STEPS.join() === 'room,after,review');
   const ins = doc.querySelectorAll('#stu-main input'); type(w, ins[0], 'Your Lab notes go to the leadership team on Friday.'); type(w, ins[1], 'You’ll hear which ideas go ahead by the 15th.');
   click(w, q(d, '[data-act=next]'));
-  check('the review step shows each choice and how long the session runs', w.fbScreen() === 'setup-review' && q(d, '.rev').textContent.includes('Leadership offsite') && q(d, '.rev').textContent.includes('At random in one room, about 3 on each team') && q(d, '.rev').textContent.includes('leadership team on Friday') && /About 1 hour 45 minutes, with no break built in\./.test(q(d, '#stu-main').textContent), q(d, '#stu-main').textContent);
-  check('the clocked work alone comes to under an hour, inside the running time the review step states', (() => { const m = w.DECK.reduce((n, x) => n + ((x.cue || {}).dur || 0), 0) / 60; return m === 55; })(), w.DECK.reduce((n, x) => n + ((x.cue || {}).dur || 0), 0) / 60);
+  check('the review step shows each choice and how long the session runs', w.fbScreen() === 'setup-review' && q(d, '.rev').textContent.includes('Leadership offsite') && q(d, '.rev').textContent.includes('At random in one room, about 3 on each team') && q(d, '.rev').textContent.includes('leadership team on Friday') && /About 1 hour 55 minutes, with no break built in\./.test(q(d, '#stu-main').textContent), q(d, '#stu-main').textContent);
+  check('the clocked work alone comes to about an hour, inside the running time the review step states', (() => { const m = w.DECK.reduce((n, x) => n + ((x.cue || {}).dur || 0), 0) / 60; return m === 58.75; })(), w.DECK.reduce((n, x) => n + ((x.cue || {}).dur || 0), 0) / 60);
   click(w, q(d, '[data-act=edit-teams]'));
   check('a review row jumps back to its step', w.fbScreen() === 'setup-room'); w.Stu.step = 2; w.studioDraw();
   const link = w.setupLink();
@@ -247,7 +261,7 @@ const tname = t => H.Host.R.teams[t].name;
 const pcls = p => q(p, '#p-ph').className;
 const wallText = () => sAll('.wall .wcard').map(c => c.textContent);
 /* the talk before an activity: phones are dark and still, and say what to talk about */
-const talkCheck = (act, title) => check('“' + title + '” starts as a talk: the slide says so, the clock runs, and every device is down with the question on it', s1('.band.act').getAttribute('data-who') === 'team' && s1('.band .do').textContent === (act === 'idea' ? 'Brainstorm out loud.' : 'Talk first.') && /^\d+:\d\d$/.test(s1('.band .clk').textContent) && !s1('.wall') && nextLabel() === 'Open the devices' && phones.every(p => p.window.Pax.scr === 'phone-' + act + '-talk' && txt(p).includes(title) && (act === 'idea' || /\bnight\b/.test(pcls(p)))), [s1('.band .do').textContent, s1('.band .clk').textContent, nextLabel(), phones.map(p => p.window.Pax.scr), pcls(phones[0])]);
+const talkCheck = (act, title, doing) => check('“' + title + '” starts as a talk: the slide says so, the clock runs, and every device is down with the question on it', s1('.band.act').getAttribute('data-who') === 'team' && s1('.band .do').textContent === (doing || (act === 'idea' ? 'Brainstorm out loud.' : 'Talk first.')) && /^\d+:\d\d$/.test(s1('.band .clk').textContent) && !s1('.wall') && nextLabel() === 'Open the devices' && phones.every(p => p.window.Pax.scr === 'phone-' + act + '-talk' && txt(p).includes(title) && (act === 'idea' || /\bnight\b/.test(pcls(p)))), [s1('.band .do').textContent, s1('.band .clk').textContent, nextLabel(), phones.map(p => p.window.Pax.scr), pcls(phones[0])]);
 /* devices open: one typist on each team, the rest watch, and the slide counts teams */
 const openCheck = (act, done) => { const p0 = ph(0), m0 = mate(0);
   check('“' + act + '”: one answer from each team, typed by one person, and the slide counts teams, not people', counts[act] === 3 && rowsWith(code, 'a/' + act + '/') === 3 && s1('.lv-in').textContent === '3 of 3 teams in' && s1('.band.act').classList.contains('open') && s1('.band .do').textContent.indexOf('Now one device') === 0 && nextLabel() === 'Show the answers', [counts[act], rowsWith(code, 'a/' + act + '/'), s1('.lv-in').textContent, s1('.band .do').textContent, nextLabel()]);
@@ -258,7 +272,7 @@ const wallCheck = (act, title, n) => { const cards = sAll('.wall .wcard');
   check('“' + act + '”: the wall sizes its notes for how many there are', s1('.wall').style.getPropertyValue('--cols') === '3' && parseInt(s1('.wall').style.getPropertyValue('--h'), 10) >= 300 && nextLabel() === 'Next', [s1('.wall').getAttribute('style'), nextLabel()]); };
 const AT = {
   'find-team:0': () => {
-    check('before teams are made, the slide says how many are in and what happens next', nextLabel() === 'Mix the teams' && /7 people are in\. In a moment the lights mix into teams of about 3\./.test(H.Host.el.textContent), [nextLabel(), H.Host.el.textContent.slice(0, 200)]);
+    check('before teams are made, the slide says how many are in and what happens next', nextLabel() === 'Mix the teams' && /7 people are in\. In a moment the lights mix into 3 teams of 2 or 3\./.test(H.Host.el.textContent), [nextLabel(), H.Host.el.textContent.slice(0, 200)]);
     check('and every phone says a team is coming', phones.every(p => p.window.Pax.scr === 'phone-team-wait' && /Your team is coming/.test(txt(p))));
   },
   'find-team:1': async () => {
@@ -353,33 +367,80 @@ const AT = {
   'draw:0': () => check('Draw it shows the storyboard: where the journey starts and ends, two steps before, the key thing, two steps after', sAll('.board5 .bx').length === 5 && sAll('.board5 .bx.big').length === 1 && sAll('.board5 .rim').length === 2 && sAll('.board5 .hd').map(e => e.textContent).join('|') === 'The steps before|The key thing that delivers value|The steps after'),
   'draw-work:0': () => check('drawing is done on paper: the slide gives the time, devices are down and nothing is asked of them', s1('.band.act').getAttribute('data-who') === 'talk' && s1('.band .who').textContent === 'With your team, on paper.' && /^\d+:\d\d$/.test(s1('.band .clk').textContent) && nextLabel() === 'Next' && phones.every(p => p.window.Pax.scr === 'phone-talk' && /Draw it\./.test(txt(p)) && /\bnight\b/.test(pcls(p)) && !q(p, '#p-main input, #p-main textarea')), [s1('.band .who').textContent, phones.map(p => p.window.Pax.scr), txt(phones[0])]),
   'peak-story:0': () => check('the teaching piece on the peak-end rule opens with a story, told with the lights down', /IKEA/.test(H.Host.el.textContent) && /\bnight\b/.test(H.Host.el.className)),
-  'peak-rule:0': () => check('then the rule, drawn as one line with its peak and its end marked, and its source named', !!s1('svg.pe') && sAll('svg.pe .pe-d').length === 2 && /Kahneman, Fredrickson, Schreiber and Redelmeier, 1993/.test(s1('.src').textContent) && /two moments: its peak and its end/.test(H.Host.el.textContent)),
-  'peak-work:0': () => talkCheck('peak', 'Where could you add a peak, or a better ending?'),
+  'peak-rule:0': async () => {
+    const n0 = sAll('.fragment.visible').length; H.next(); await sleep(15); const n1 = sAll('.fragment.visible').length; H.next(); await sleep(15);
+    check('the pothole arrives on the first press and the rule on the second', n0 === 0 && n1 === 1 && sAll('.fragment.visible').length === 2 && !!s1('svg.pe .pe-h') && s1('.rule').textContent === 'Fill the potholes. Then build a peak.' && H.DECK[H.Host.i].id === 'peak-rule', [n0, n1]);
+  },
+  'peak-work:0': () => talkCheck('peak', 'Where is the pothole? Where could it peak?'),
   'peak-work:1': () => {
     openCheck('peak', 'Added to your journey.');
-    check('a team adds a peak or a better ending, and says what happens there', H.Host.R.of('peak', 0).m === 0 && H.Host.R.of('peak', 1).m === 1 && txt(ph(1)).includes('A better ending: ' + PEAK[1]) && txt(ph(0)).includes('A peak: ' + PEAK[0]), H.Host.R.items.peak);
+    check('a team fills a pothole, builds a peak or betters the ending, and says what happens there', H.Host.R.of('peak', 0).m === 0 && H.Host.R.of('peak', 1).m === 1 && H.Host.R.of('peak', 2).m === 2 && txt(ph(1)).includes('A better ending: ' + PEAK[1]) && txt(ph(0)).includes('A peak: ' + PEAK[0]) && txt(ph(2)).includes('A pothole filled: ' + PEAK[2]), H.Host.R.items.peak);
   },
-  'peak-work:2': () => { wallCheck('peak', 'What we’ll add', 3); check('each note says which it is', sAll('.wall .wcard h4').map(e => e.textContent).sort().join('|') === 'A better ending|A peak|A peak', sAll('.wall .wcard h4').map(e => e.textContent)); },
+  'peak-work:2': () => { wallCheck('peak', 'What we’ll add', 3); check('each note says which it is', sAll('.wall .wcard h4').map(e => e.textContent).sort().join('|') === 'A better ending|A peak|A pothole filled', sAll('.wall .wcard h4').map(e => e.textContent)); },
   'automate:0': async () => {
-    const n0 = sAll('.mv.fragment.visible').length; for (let i = 0; i < 3; i++) { H.next(); await sleep(15); }
-    check('Automate it (with care) opens on Subtract and brings in the other three moves one press at a time', n0 === 0 && sAll('.mv').length === 4 && sAll('.mv.fragment.visible').length === 3 && sAll('.mv b').map(b => b.textContent).join('|') === 'Subtract|Shrink|Amplify|Invent' && H.DECK[H.Host.i].id === 'automate', [n0, sAll('.mv.fragment.visible').length]);
+    const n0 = sAll('.fragment.visible').length; H.next(); await sleep(15);
+    check('Automate it (with care) opens on the Lab deck\'s own words, and asks “Do the following bother you?” on the next press', n0 === 0 && /Congratulations! You’ve just designed a much better human experience\. Now let’s see how much you can automate away\./.test(H.Host.el.textContent) && s1('.ask2.fragment.visible').textContent === 'Do the following bother you?' && H.DECK[H.Host.i].id === 'automate');
   },
-  'tesla:0': () => check('the two stories are told with the lights down: Tesla for subtraction', /Tesla Model 3/.test(s1('h2').textContent) && /A tale of subtraction/.test(H.Host.el.textContent) && sAll('.tale li').length === 5),
-  'mlb:0': () => check('and Major League Baseball for invention', /Major League Baseball/.test(s1('h2').textContent) && /A tale of invention/.test(H.Host.el.textContent) && sAll('.tale li').length === 5),
-  'automate-work:0': () => check('teams change their storyboard on paper, with the four moves still up', sAll('.mv').length === 4 && s1('.band .do').textContent === 'Change your storyboard.' && phones.every(p => p.window.Pax.scr === 'phone-talk' && /Storyboard your new workflow\./.test(txt(p)) && /Subtract, shrink, amplify, invent/.test(txt(p))), [s1('.band .do').textContent, txt(phones[0])]),
+  'mind-ask:0': () => {
+    check('the cards are swiped alone: the slide and every device say so, and the slide says which way is which', s1('.band.act').getAttribute('data-who') === 'solo' && s1('.band .who').textContent === 'On your own.' && /Left if you’re fine with it\. Right if you mind\./.test(H.Host.el.textContent) && sAll('.fan .fcard').length === 3 && nextLabel() === 'Next');
+    check('everyone swiped all eight, counted by person, and nobody\'s own swipes are anywhere but their own row', counts.mind === 7 && s1('.lv-in').textContent === '7 of 7 in' && rowsWith(code, 'a/mind/') === 7 && row(code, 'a/mind/' + phones[0].window.Pax.me).m.join('') === '00011111' && row(code, 'a/mind/' + phones[1].window.Pax.me).m.join('') === '00001111' && phones.every(p => /That’s all eight\./.test(txt(p))), [counts.mind, s1('.lv-in').textContent, row(code, 'a/mind/' + phones[0].window.Pax.me)]);
+  },
+  'mind-split:0': async () => {
+    await until(() => phones.every(p => p.window.Pax.scr === 'phone-rv-mind' && p.window.document.querySelectorAll('#p-main .bars .bar').length === 8), 3000);
+    const R = H.Host.R, rows = sAll('.dv-r'), pc = rows.map(x => [x.querySelector('.dv-n.a').textContent, x.querySelector('.dv-n.b').textContent]);
+    check('“Where we split” shows each card with the share who were fine on the left and the share who minded on the right, as the cards were swiped', sAll('.dvhead p').map(e => e.textContent).join('|') === 'Fine by me|Minded' && rows.length === 8 && R.mind.n === 7 && R.mind.pct.join() === '0,0,0,43,100,100,100,100' && pc[0].join() === '100%,0%' && pc[3].join() === '57%,43%' && pc[7].join() === '0%,100%' && rows[3].querySelector('.dv-t').textContent === H.CARDS[3], [R.mind.pct, pc]);
+    check('the card nearest an even split is the one in bold, and the bigger side of every row is marked', rows.filter(x => x.classList.contains('near')).length === 1 && rows[3].classList.contains('near') && rows[0].querySelector('.dv-n.a').classList.contains('win') && rows[7].querySelector('.dv-n.b').classList.contains('win') && rows[3].querySelector('.dv-w.a').classList.contains('win'));
+    check('each device shows the shares, with which way its own person went', phones.every(p => p.window.Pax.scr === 'phone-rv-mind' && /Where we split\./.test(txt(p))) && /You went the other way from most people on 0 cards\./.test(txt(phones[1])) && /on 1 card\./.test(txt(phones[0])) && pub('res').mind.join() === R.mind.pct.join(), [txt(phones[0]).slice(0, 140), pub('res')]);
+  },
+  'friction:0': async () => {
+    const n0 = sAll('.find.fragment.visible').length; H.next(); await sleep(15); H.next(); await sleep(15);
+    check('“Some friction is doing a job” gives its three reasons one press at a time, with its sources', n0 === 0 && sAll('.find').length === 3 && sAll('.find.fragment.visible').length === 2 && sAll('.find-n').map(e => e.textContent).join('|') === 'People would miss it|It keeps us sharp|We love it' && /Christensen, 2016/.test(s1('.src').textContent) && H.DECK[H.Host.i].id === 'friction');
+  },
+  'mlb:0': () => check('baseball comes first of the two stories: a tale of invention', /Major League Baseball/.test(s1('h2').textContent) && /A tale of invention/.test(H.Host.el.textContent) && sAll('.tale li').length === 5 && H.IX.mlb < H.IX.tesla),
+  'tesla:0': () => check('then Tesla, told as far as the robot that kept failing', /Tesla Model 3/.test(s1('h2').textContent) && /A tale of subtraction/.test(H.Host.el.textContent) && sAll('.tale li').length === 2 && !/Why does this pad exist/.test(H.Host.el.textContent)),
+  'tesla-quiz:0': () => {
+    check('the quiz is answered alone, with one tap: three answers on the slide and on every device', s1('.band.act').getAttribute('data-who') === 'solo' && s1('.band .do').textContent === 'Choose one on your device.' && sAll('.opts li').length === 3 && sAll('.opts li span').map(e => e.textContent).join('|') === H.QUIZ.join('|') && /What would you counsel the team at Tesla to do first\?/.test(s1('h2').textContent) && nextLabel() === 'Show the answers', [s1('.band .do').textContent, nextLabel()]);
+    check('everyone chose, and the slide shows no shares yet', counts.quiz === 7 && s1('.lv-in').textContent === '7 of 7 in' && sAll('.opts li em').every(e => e.textContent === '') && !H.Host.el.classList.contains('counted') && phones.every(p => p.window.document.querySelectorAll('#p-main .choices [aria-pressed=true]').length === 1 && /You can change it until the answers go up\./.test(txt(p))), [counts.quiz, sAll('.opts li em').map(e => e.textContent)]);
+  },
+  'tesla-quiz:1': async () => {
+    const p = phones[0]; await until(() => phones.every(x => x.window.Pax.scr === 'phone-quiz-after'), 3000);
+    const R = H.Host.R, em = sAll('.opts li em').map(e => e.textContent);
+    check('one press shows the share who chose each answer, with the one most chose marked', H.Host.el.classList.contains('counted') && R.quiz.n === 7 && R.quiz.c.join() === '3,2,2' && em.join() === '43%,29%,29%' && sAll('.opts li.top').length === 1 && sAll('.opts li')[0].classList.contains('top') && s1('.opts li u').style.width === '43%', [R.quiz, em]);
+    check('and every device says to look up, with its own choice', phones.every(x => /How we answered is on the big screen\./.test(txt(x)) && /You chose: /.test(txt(x))) && txt(p).includes('You chose: ' + H.QUIZ[0] + '.'), txt(p));
+  },
+  'tesla-reveal:0': async () => {
+    await until(() => phones.every(x => x.window.Pax.scr === 'phone-rv-quiz'), 3000);
+    H.next(); await sleep(15); H.next(); await sleep(15);
+    check('the answer is none of the three: someone asked why the pad existed', /Why does this pad exist anyway\?/.test(H.Host.el.textContent) && sAll('.tale li').length === 3 && sAll('.tale li.fragment.visible').length === 2 && /Neither was correct, and the step was eliminated\./.test(H.Host.el.textContent));
+    check('every device says so, with what its person chose and how many agreed', phones.every(x => /None of the three\./.test(txt(x)) && /Tesla deleted the pad, the step and the robot\./.test(txt(x))) && txt(phones[0]).includes('So did 43% of us.') && txt(phones[1]).includes('You chose: ' + H.QUIZ[1] + '. So did 29% of us.'), txt(phones[1]));
+  },
+  'cut-idea:0': async () => {
+    H.next(); await sleep(15); H.next(); await sleep(15);
+    check('“Automate a pointless step and you keep it forever”: the line with the step automated, the line with it deleted, and the question the day started with', sAll('.proc').length === 2 && sAll('.proc')[0].querySelectorAll('.pstep').length === 7 && sAll('.proc')[1].querySelectorAll('.pstep').length === 6 && sAll('.pstep.auto').length === 1 && s1('.rule.fragment.visible').textContent === 'It’s the question you started with: why does this exist?' && !/Two steps\. Find the step/.test(H.Host.el.textContent));
+  },
+  'moves:0': async () => {
+    const n0 = sAll('.mv.fragment.visible').length; for (let i = 0; i < 3; i++) { H.next(); await sleep(15); }
+    check('the four moves follow the stories: Subtract first, and the other three one press at a time', n0 === 0 && sAll('.mv').length === 4 && sAll('.mv.fragment.visible').length === 3 && sAll('.mv b').map(b => b.textContent).join('|') === 'Subtract|Shrink|Amplify|Invent' && /Now, in your judgement, what might you do to create a better experience\?/.test(H.Host.el.textContent) && H.DECK[H.Host.i].id === 'moves', [n0, sAll('.mv.fragment.visible').length]);
+  },
+  'automate-work:0': () => { talkCheck('mov', 'Storyboard your new workflow.', 'On paper: change your storyboard.'); check('the four moves stay up while teams change their storyboards', sAll('.mv').length === 4 && /Storyboard your new workflow\./.test(s1('.lead').textContent) && phones.every(p => /Subtract, shrink, amplify, invent/.test(txt(p)))); },
+  'automate-work:1': () => {
+    openCheck('mov', 'Three changes, noted.');
+    check('after the four moves a team sends three things it will change', H.Host.R.of('mov', 0).p.join('|') === MOV[0].join('|') && H.Host.R.of('mov', 2).p.length === 3 && !rowsWith(code, 'a/chg/'), H.Host.R.items.mov);
+  },
+  'automate-work:2': () => { wallCheck('mov', 'What we’ll change', 3); check('each note is a short list of three', sAll('.wall .wcard ol').length === 3 && sAll('.wall .wcard ol li').length === 9 && s1('.wall').classList.contains('w-list'), sAll('.wall .wcard ol li').length); },
   'share:0': () => check('Share it teaches like, wish, wonder', sAll('.lww p').length === 3 && /What do you like\?/.test(H.Host.el.textContent) && /What do you wonder\?/.test(H.Host.el.textContent)),
   'share-talk:0': () => check('feedback is given face to face, devices down', s1('.band.act').getAttribute('data-who') === 'talk' && s1('.band .do').textContent === 'Like, wish, wonder.' && phones.every(p => p.window.Pax.scr === 'phone-talk' && /Share it\./.test(txt(p)))),
   'share-work:0': () => talkCheck('chg', 'What are three things you will change?'),
   'share-work:1': () => {
     openCheck('chg', 'Three changes, noted.');
-    check('a team sends up to three changes; two is fine', H.Host.R.of('chg', 0).p.length === 3 && H.Host.R.of('chg', 2).p.length === 2 && row(code, 'a/chg/' + ph(2).window.Pax.me).p.length === 3, H.Host.R.items.chg);
+    check('after the feedback a team sends up to three more changes; two is fine, and the first three stand as they were', H.Host.R.of('chg', 0).p.length === 3 && H.Host.R.of('chg', 2).p.length === 2 && row(code, 'a/chg/' + ph(2).window.Pax.me).p.length === 3 && H.Host.R.of('mov', 0).p.join('|') === MOV[0].join('|'), H.Host.R.items.chg);
   },
-  'share-work:2': () => { wallCheck('chg', 'What we’ll change', 3); check('each note is a short list', sAll('.wall .wcard ol').length === 3 && sAll('.wall .wcard ol li').length === 8 && s1('.wall').classList.contains('w-list'), sAll('.wall .wcard ol li').length); },
+  'share-work:2': () => { wallCheck('chg', 'What we’ll change after feedback', 3); check('each note is a short list', sAll('.wall .wcard ol').length === 3 && sAll('.wall .wcard ol li').length === 8 && s1('.wall').classList.contains('w-list'), sAll('.wall .wcard ol li').length); },
   'close-page:0': async () => {
     await until(() => phones.every(p => p.window.Pax.scr === 'phone-rv-list' && q(p, '#p-main .ph-sheet h3')), 3000);
     check('the close shows the whole method once more, with nothing left to reveal', sAll('.g-q .stp').length === 3 && sAll('.g-a .stp').length === 5 && !s1('.fragment') && /Use them on the next thing that makes you roll your eyes/.test(s1('h2').textContent));
     const p = ph(0), t = txt(p);
-    check('every device shows its team\'s Lab notes: the eye-roller, why it exists, the question, the idea, the peak and the changes, with a copy to download', phones.every(x => /: Lab notes/.test(txt(x)) && !!q(x, '#p-main [data-act=dl-mine]')) && t.includes('Contactless: Lab notes') && t.includes(EYE[0]) && t.includes('We do this in order to tell leaders what changed this week.') && t.includes('How else might we spot risks early for our project leaders?') && t.includes(IDEA[0]) && t.includes(PEAK[0]) && CHG[0].every(x => t.includes(x)) && p.window.document.querySelectorAll('#p-main .ph-sheet h3').length === 6, t);
+    check('every device shows its team\'s Lab notes: the eye-roller, why it exists, the question, the idea, the peak, and both sets of changes, with a copy to download', phones.every(x => /: Lab notes/.test(txt(x)) && !!q(x, '#p-main [data-act=dl-mine]')) && t.includes('Contactless: Lab notes') && t.includes(EYE[0]) && t.includes('We do this in order to tell leaders what changed this week.') && t.includes('How else might we spot risks early for our project leaders?') && t.includes(IDEA[0]) && t.includes(PEAK[0]) && CHG[0].every(x => t.includes(x)) && MOV[0].every(x => t.includes(x)) && t.indexOf('What we’ll change') < t.indexOf('What we’ll change after feedback') && p.window.document.querySelectorAll('#p-main .ph-sheet h3').length === 7, t);
   },
   'close-next:0': () => check('“What happens next” carries the two lines from setup', /Your Lab notes go to the leadership team on Friday\./.test(H.Host.el.textContent) && /You’ll hear which ideas go ahead by the 15th\./.test(H.Host.el.textContent) && !/\[Where|\[When/.test(H.Host.el.textContent) && phones.every(p => p.window.Pax.scr === 'phone-rv-wrap' && /Thank you, /.test(txt(p)))),
   'close-end:0': () => check('the last slide says thank you and where to write', /Thank you\./.test(s1('h2').textContent) && /hello@experiencepoint\.com/.test(H.Host.el.textContent))
@@ -406,15 +467,16 @@ while (steps++ < 400) {
   if (last) break;
   const before = [H.Host.i, H.Host.frag, H.Host.step].join();
   key(H, 'ArrowRight'); await sleep(30);
+  if ([H.Host.i, H.Host.frag, H.Host.step].join() === before) await until(() => [H.Host.i, H.Host.frag, H.Host.step].join() !== before, 1500);   /* the press that mixes the teams reads the list of people first */
   if ([H.Host.i, H.Host.frag, H.Host.step].join() === before) { check('Next always moves', false, before); break; }
 }
 {
   const R = H.Host.R;
   check('the walk visited every slide and every step', H.DECK.slice(H.IX.join).every(x => seen[x.id + ':0'] && Array.from({ length: (x.cue || {}).steps || 0 }, (v, n) => seen[x.id + ':' + (n + 1)]).every(Boolean)), H.DECK.slice(H.IX.join).filter(x => !seen[x.id + ':0']).map(x => x.id));
   check('every check in the walk ran', Object.keys(AT).every(k => seen[k]), Object.keys(AT).filter(k => !seen[k]));
-  check('the guess collected an answer from each person, and every team activity one from each team', counts.pond === 7 && counts.tn === 2 && H.NOTE_ACTS.every(a => counts[a] === 3), counts);
-  check('every team finished its Lab notes', R.notes.length === 3 && R.notes.every(n => R.done(n) === 6), R.notes.map(n => R.done(n)));
-  check('no row is longer than the worker allows, and the session stays far under its row cap', (() => { let max = 0; env.DB._rows.forEach((v, k) => { if (k.startsWith('rl-workshop:' + code + '|')) max = Math.max(max, v.value.length); }); return max <= 4000 && rowsOf(code) < 120; })(), rowsOf(code));
+  check('the guess, the swipes and the quiz collected an answer from each person, and every team activity one from each team', counts.pond === 7 && counts.mind === 7 && counts.quiz === 7 && counts.tn === 2 && H.NOTE_ACTS.every(a => counts[a] === 3), counts);
+  check('every team finished its Lab notes', R.notes.length === 3 && R.notes.every(n => R.done(n) === 7), R.notes.map(n => R.done(n)));
+  check('no row is longer than the worker allows, and the session stays far under its row cap', (() => { let max = 0; env.DB._rows.forEach((v, k) => { if (k.startsWith('rl-workshop:' + code + '|')) max = Math.max(max, v.value.length); }); return max <= 4000 && rowsOf(code) < 150; })(), rowsOf(code));
   check('phones kept in step with the stage to the last slide', phones.every(p => p.window.Pax.scr === 'phone-rv-wrap'));
   check('a phone\'s foot shows its name and its team with its number', txt(phones[3], '#p-who') === 'Tomás · ' + R.teams[phones[3].window.Pax.team].name + ' (Team ' + (phones[3].window.Pax.team + 1) + ')', txt(phones[3], '#p-who'));
 }
@@ -432,10 +494,10 @@ while (steps++ < 400) {
   click(H, q(hostDom, '#b-menu')); click(H, q(hostDom, '#menu [data-act=dl-report]'));
   check('the facilitator downloads the report', /^lab-notes-leadership-offsite-\d{4}-\d\d-\d\d\.html$/.test(H.clickedDownload), H.clickedDownload);
   const rep = H.reportHtml(H.reportRoom());
-  check('the report names the session, then every team with its people and its six answers, then the pond', rep.includes('<h1>Leadership offsite</h1>') && rep.includes('7 people in 3 teams') && H.Host.R.teams.every(tm => rep.includes('<h2>' + tm.name + '</h2>')) && NAMES.every(n => rep.includes(n)) && EYE.concat(IDEA, PEAK).filter(x => x !== EYE[1]).every(x => rep.includes(x.replace(/\$/g, '$'))) && rep.includes('The pond') && rep.includes('noindex') && !/<script/i.test(rep), rep.slice(0, 300));
+  check('the report names the session, then every team with its people and its seven answers, then the swipes, the quiz and the pond', rep.includes('<h1>Leadership offsite</h1>') && rep.includes('7 people in 3 teams') && H.Host.R.teams.every(tm => rep.includes('<h2>' + tm.name + '</h2>')) && NAMES.every(n => rep.includes(n)) && EYE.concat(IDEA, PEAK, MOV[0], CHG[0]).filter(x => x !== EYE[1]).every(x => rep.includes(x.replace(/\$/g, '$'))) && rep.includes('<h2>AI did it. Do you mind?</h2>') && rep.includes('43% minded') && rep.includes('What should the team at Tesla do first?') && rep.includes('The pond') && rep.includes('noindex') && !/<script/i.test(rep), rep.slice(0, 300));
   click(H, q(hostDom, '#b-menu')); click(H, q(hostDom, '#menu [data-act=dl-data]'));
   const csv = H.csvOf(H.reportRoom());
-  check('and every answer as a data file, with kinds spelled out and nothing a spreadsheet would run as a formula', /^lab-notes-leadership-offsite-\d{4}-\d\d-\d\d\.csv$/.test(H.clickedDownload) && csv.split('\n')[0] === 'activity,team,name,field,answer' && csv.split('\n').length >= 30 && !/ \| (,|$|\n)/.test(csv) && /eye,[^\n]*,k,A report/.test(csv) && /peak,[^\n]*,m,A better ending/.test(csv) && H.csvOf(H.digest({ pub: { tf: { n: 1 } }, r: { a: { n: 'A', t: 0, ts: 1 } }, a: { idea: { a: { v: '=SUM(A1)', ts: 1 } } } })).includes(",'=SUM(A1)"), [H.clickedDownload, csv.split('\n').length, csv.slice(0, 300)]);
+  check('and every answer as a data file, with kinds spelled out and nothing a spreadsheet would run as a formula', /^lab-notes-leadership-offsite-\d{4}-\d\d-\d\d\.csv$/.test(H.clickedDownload) && csv.split('\n')[0] === 'activity,team,name,field,answer' && csv.split('\n').length >= 30 && !/ \| (,|$|\n)/.test(csv) && /eye,[^\n]*,k,A report/.test(csv) && /peak,[^\n]*,m,A better ending/.test(csv) && /peak,[^\n]*,m,A pothole filled/.test(csv) && /quiz,[^\n]*,c,Continue to invest/.test(csv) && /mind,[^\n]*,m,AI wrote the performance review you gave someone\. \| AI wrote your performance review\./.test(csv) && /mov,[^\n]*,p,Drop the twelve-page report \| /.test(csv) && H.csvOf(H.digest({ pub: { tf: { n: 1 } }, r: { a: { n: 'A', t: 0, ts: 1 } }, a: { idea: { a: { v: '=SUM(A1)', ts: 1 } } } })).includes(",'=SUM(A1)"), [H.clickedDownload, csv.split('\n').length, csv.slice(0, 300)]);
 }
 
 /* ================= 6. the clock, the keys, late arrivals, reloads ================= */
@@ -463,13 +525,14 @@ while (steps++ < 400) {
   await until(() => H.Host.R.of('eye', 1).v === 'A teammate sent this' && txt(p).includes('A teammate sent this'), 3000);
   check('what the new typist sends is the team\'s answer on every device on the team, and the keys are free again', H.Host.R.of('eye', 1).who === m.window.Pax.name && txt(p).includes('A teammate sent this') && txt(p).includes(m.window.Pax.name + ' typed it.') && w.Pax.scr === 'phone-eye' && H.Host.R.count('eye') === 3, [txt(p), w.Pax.scr]);
 
-  /* someone arrives late, by the same link */
+  /* someone arrives late, by the same link. Teams here were mixed at random, so the facilitator's page places them. */
+  const sizes0 = H.Host.R.teams.map(t => t.m.length), small = sizes0.indexOf(Math.min.apply(null, sizes0)), at0 = pub('tf').at;
   const late = load(joinUrl); await until(() => late.window.Pax.started, 3000); fast(late); late.window.eval(DRIVER);
-  await drive(late, 7, { name: 'Zoe' }); await until(() => late.window.Pax.scr === 'phone-team-pick', 3000);
-  check('a late arrival gives a name, then picks a team by its name', late.window.Pax.scr === 'phone-team-pick' && late.window.document.querySelectorAll('#p-main .num').length === 3 && txt(late).includes(H.Host.R.teams[0].name), txt(late));
-  click(late.window, q(late, '#p-main [data-act=team-0]'));
-  await until(() => late.window.Pax.team === 0 && /That’s your team’s eye-roller/.test(txt(late)) && H.Host.R.n === 8, 3000);
-  check('and lands in the open activity with the team\'s answer in front of them', late.window.Pax.team === 0 && txt(late).includes(EYE[0]) && H.Host.R.n === 8 && H.Host.R.teams[0].m.includes(late.window.Pax.me) && H.Host.R.outOf('eye') === 3, txt(late));
+  await drive(late, 7, { name: 'Zoe' });
+  check('a late arrival gives a name and is told a team is coming, with nothing to pick', late.window.Pax.scr === 'phone-team-wait' && /Your team is coming\./.test(txt(late)) && /placed on one in a moment/.test(txt(late)) && !q(late, '#p-main .num'), [late.window.Pax.scr, txt(late)]);
+  await until(() => late.window.Pax.team === small && /That’s your team’s eye-roller/.test(txt(late)) && H.Host.R.n === 8, 4000);
+  check('the facilitator\'s page puts them on the smallest team, and they land in the open activity with that team\'s answer in front of them', late.window.Pax.team === small && txt(late).includes(H.Host.R.of('eye', small).v) && H.Host.R.n === 8 && H.Host.R.loose.length === 0 && H.Host.R.teams[small].m.includes(late.window.Pax.me) && H.Host.R.teams[small].m.length === sizes0[small] + 1 && pub('tf').at === at0 + 1 && pub('tf').n === 3 && H.Host.R.outOf('eye') === 3, [late.window.Pax.team, small, sizes0, txt(late)]);
+  check('nobody else moved', phones.every(p => row(code, 'r/' + p.window.Pax.me).t === p.window.Pax.team) && H.Host.R.teams.map(t => t.m.length).reduce((x, y) => x + y, 0) === 8);
   phones.push(late);
 
   /* a phone that reloads comes back as the same person, on the same team, on the same screen */
@@ -503,6 +566,53 @@ async function joinAll(d, names) {
   const out = [];
   for (let k = 0; k < names.length; k++) { const p = load(d.window.joinLink()); await until(() => p.window.Pax.started, 3000); fast(p); p.window.eval(DRIVER); await drive(p, k, { name: names[k] }); out.push(p); }
   await until(() => d.window.Host.R && d.window.Host.R.n === names.length, 3000); return out;
+}
+{
+  /* four people and the default team size of four: the mix that used to make one team */
+  const d = await liveWith({ name: 'Four of us', form: 'mix', size: 4 }), w = d.window, C = w.Net.code;
+  /* the facilitator's page stops reading, as if its last read was just before these four joined */
+  w.clearInterval(w.Host.pollT);
+  const ps = await (async () => { const out = []; for (let k = 0; k < 4; k++) { const p = load(w.joinLink()); await until(() => p.window.Pax.started, 3000); fast(p); p.window.eval(DRIVER); await drive(p, k, { name: ['Ana', 'Ben', 'Chi', 'Dee'][k] }); out.push(p); } return out; })();
+  await until(() => rowsWith(C, 'r/') === 4, 3000);
+  w.jump(w.IX['find-team']); await sleep(40);
+  check('the stage has not yet seen the four people who just joined', (w.Host.R ? w.Host.R.n : 0) < 4 && !row(C, 'pub/tf'));
+  w.next(); await until(() => row(C, 'pub/tf') && w.Host.step === 1, 3000);
+  const R1 = w.Host.R;
+  check('the press that mixes the teams reads the list of people first, so all four are dealt in', R1.n === 4 && R1.loose.length === 0 && row(C, 'pub/tf').mix === 1, [R1.n, R1.loose]);
+  check('four people make two teams of two, even with teams of about four chosen in set up', row(C, 'pub/tf').n === 2 && R1.teams.map(t => t.m.length).join() === '2,2' && w.teamSize() === 4, R1.teams.map(t => t.m.length));
+  w.Host.pollT = w.setInterval(w.hostPoll, 40);
+  await until(() => ps.every(p => p.window.Pax.team >= 0 && p.window.Pax.scr === 'phone-team'), 3000);
+  check('every device shows its team of two', ps.every(p => /You’re on Team [12]\./.test(txt(p)) && /With [A-Z][a-z]+\./.test(txt(p))), ps.map(p => txt(p)));
+  /* mixing again, from More */
+  const before = ps.map(p => p.window.Pax.team).join(''), at1 = row(C, 'pub/tf').at;
+  click(w, q(d, '#b-menu'));
+  check('on the slide that makes the teams, More offers to mix them again', !!q(d, '#menu [data-act=remix]') && q(d, '#menu [data-act=remix]').textContent === 'Mix the teams again' && w.canRemix());
+  let changed = false;
+  for (let n = 0; n < 12 && !changed; n++) {
+    if (!q(d, '#menu').classList.contains('on')) click(w, q(d, '#b-menu'));
+    const at = row(C, 'pub/tf').at; click(w, q(d, '#menu [data-act=remix]')); await until(() => row(C, 'pub/tf').at > at, 2000);
+    await until(() => ps.every(p => row(C, 'r/' + p.window.Pax.me).t === p.window.Pax.team && p.window.Pax.tfAt === row(C, 'pub/tf').at), 3000);
+    changed = ps.map(p => p.window.Pax.team).join('') !== before;
+  }
+  check('mixing again deals everyone out afresh: still two teams of two, and every device follows', row(C, 'pub/tf').at > at1 && w.Host.R.teams.map(t => t.m.length).join() === '2,2' && w.Host.R.loose.length === 0 && ps.every(p => p.window.Pax.scr === 'phone-team') && /mixed again/.test(q(d, '#toast').textContent), [row(C, 'pub/tf'), ps.map(p => p.window.Pax.team)]);
+  check('and over a few tries the teams do change', changed, before);
+  /* a fifth person arrives while the facilitator's page is not reading: after a while their device offers the numbers */
+  w.clearInterval(w.Host.pollT);
+  const l5 = load(w.joinLink()); await until(() => l5.window.Pax.started, 3000); fast(l5); l5.window.eval('App.placeMs = 200'); l5.window.eval(DRIVER); await drive(l5, 4, { name: 'Eve' });
+  check('a device waits to be placed', l5.window.Pax.scr === 'phone-team-wait' && /Your team is coming/.test(txt(l5)));
+  await until(() => l5.window.Pax.scr === 'phone-team-pick', 3000);
+  check('if the facilitator\'s page is not there to place it, the device offers the team numbers after a while', l5.window.Pax.scr === 'phone-team-pick' && l5.window.document.querySelectorAll('#p-main .num').length === 2 && /Pick your team\./.test(txt(l5)), [l5.window.Pax.scr, txt(l5)]);
+  w.Host.pollT = w.setInterval(w.hostPoll, 40);
+  await until(() => l5.window.Pax.team >= 0 && w.Host.R.n === 5, 4000);
+  check('and when that page is back, it places them: two reads in a row must show them on no team first', l5.window.Pax.team >= 0 && w.Host.R.teams.map(t => t.m.length).sort().join() === '2,3' && w.Host.R.loose.length === 0, w.Host.R.teams.map(t => t.m.length));
+  /* once a team has typed anything, the teams stay as they are */
+  w.next(); await until(() => ps.every(p => /^phone-tn/.test(p.window.Pax.scr)), 3000);
+  for (let k = 0; k < 4; k++) await drive(ps[k], k, { types: ps.findIndex(p => p.window.Pax.team === ps[k].window.Pax.team) === k });
+  await until(() => w.Host.R.count('tn') === 2, 3000);
+  w.jump(w.IX['find-team']); await sleep(40); click(w, q(d, '#b-menu'));
+  check('once a team has a name, the teams can no longer be mixed again', !q(d, '#menu [data-act=remix]') && !w.canRemix() && w.Host.step === 0 && q(d, '#b-next').textContent === 'Next', q(d, '#b-next').textContent);
+  click(w, q(d, '#b-menu'));
+  w.clearInterval(w.Host.pollT); w.clearInterval(w.Host.tickT); ps.concat([l5]).forEach(p => { p.window.clearInterval(p.window.Pax.pollT); p.window.clearInterval(p.window.Pax.tickT); });
 }
 {
   /* a video call: the call's own breakout rooms are the teams */
@@ -574,36 +684,39 @@ async function joinAll(d, names) {
   check('practice people wait while teams talk', w.Host.R.count('eye') === 0 && w.Host.step === 0);
   key(w, 'ArrowRight'); await until(() => w.Host.R.count('eye') === 4, 3000);
   check('and one on each team answers once the devices open', w.Host.R.count('eye') === 4 && Object.keys(w.Host.S.a.eye).length === 4);
-  check('practice teams never repeat one another, and each follows one thread from its eye-roller to its three changes', w.NOTE_ACTS.every(a => { const v = w.Bots.list.map(b => JSON.stringify(w.Bots.answer(a, b, w.Host.R))).filter(x => x !== 'null'); return v.length === 4 && new Set(v).size === 4; }) && w.Bots.LAB.length === 8 && w.Bots.LAB.every(x => x.eye && x.why.length >= 1 && x.why.length <= 4 && x.val && x.ppl && x.idea && x.peak && x.chg.length === 3 && [x.eye, x.val, x.ppl].concat(x.why, x.chg).every(y => y.length <= w.LIM.card) && x.idea.length <= w.LIM.idea && x.peak.length <= w.LIM.idea), w.Bots.LAB.length);
-  click(w, q(d, '#drv-pax')); await until(() => w.Pax.on && w.Pax.scr === 'phone-team-pick', 2000);
-  check('the switch shows one participant\'s view beside the stage: someone who has just arrived and picks a team', q(d, '#phov').classList.contains('on') && w.fbScreen() === 'phone-team-pick' && w.document.querySelectorAll('#phov .num').length === 4);
+  check('practice teams never repeat one another, and each follows one thread from its eye-roller to its three changes', w.NOTE_ACTS.every(a => { const v = w.Bots.list.map(b => JSON.stringify(w.Bots.answer(a, b, w.Host.R))).filter(x => x !== 'null'); return v.length === 4 && new Set(v).size === 4; }) && w.Bots.LAB.length === 8 && w.Bots.LAB.every(x => x.eye && x.why.length >= 1 && x.why.length <= 4 && x.val && x.ppl && x.idea && x.peak && x.chg.length === 3 && x.mov.length === 3 && [0, 1, 2].includes(x.spot) && [x.eye, x.val, x.ppl].concat(x.why, x.chg, x.mov).every(y => y.length <= w.LIM.card) && x.idea.length <= w.LIM.idea && x.peak.length <= w.LIM.idea), w.Bots.LAB.length);
+  click(w, q(d, '#drv-pax')); await until(() => w.Pax.on && w.Pax.scr === 'phone-team-wait', 2000);
+  check('the switch shows one participant\'s view beside the stage: someone who has just arrived and waits to be placed', q(d, '#phov').classList.contains('on') && w.fbScreen() === 'phone-team-wait' && !q(d, '#phov .num') && /Your team is coming/.test(q(d, '#phov #p-main').textContent));
   w.clearInterval(w.Pax.pollT); w.Pax.pollT = w.setInterval(w.paxPoll, 25); w.clearInterval(w.Pax.tickT); w.Pax.tickT = w.setInterval(w.paxTick, 25);
-  click(w, q(d, '#phov [data-act=team-1]')); await until(() => w.Pax.scr === 'phone-eye' && /That’s your team’s eye-roller/.test(q(d, '#phov #p-main').textContent), 3000);
-  check('and sees the team\'s answer, which they can change', w.Pax.team === 1 && /typed it\. Anyone on your team can change it\./.test(q(d, '#phov #p-main').textContent), q(d, '#phov #p-main').textContent);
+  await until(() => w.Pax.team >= 0 && w.Pax.scr === 'phone-eye' && /That’s your team’s eye-roller/.test(q(d, '#phov #p-main').textContent), 4000);
+  const myT = w.Pax.team;
+  check('they are put on one of the two smaller teams and see its answer, which they can change', (myT === 2 || myT === 3) && w.Host.R.teams[myT].m.length === 4 && /typed it\. Anyone on your team can change it\./.test(q(d, '#phov #p-main').textContent), [myT, q(d, '#phov #p-main').textContent]);
   click(w, q(d, '#phov [data-act=change]')); type(w, q(d, '#phov textarea'), 'Sam changed the team’s line'); click(w, q(d, '#phov .go'));
   await until(() => w.Host.R.items.eye.some(x => x.v === 'Sam changed the team’s line' && x.who === 'Sam'), 2500);
-  check('what that participant sends lands in the same practice room as the team\'s answer', w.Host.R.of('eye', 1).v === 'Sam changed the team’s line' && w.Host.R.count('eye') === 4);
+  check('what that participant sends lands in the same practice room as the team\'s answer', w.Host.R.of('eye', myT).v === 'Sam changed the team’s line' && w.Host.R.count('eye') === 4);
   key(w, 'ArrowRight'); await until(() => w.Pax.scr === 'phone-eye-after', 3000);
   check('and it follows the stage', w.Pax.scr === 'phone-eye-after' && w.document.querySelectorAll('.stg .wall .wcard').length === 4);
   click(w, q(d, '#drv-fac'));
   check('back to the facilitator\'s view', !q(d, '#phov').classList.contains('on') && w.fbScreen() === 'stage-q1-work-reveal');
   w.jump(w.DECK.length - 1); await sleep(60);
   w.eval('Bots.seed(DECK.length - 1, Host.pub.cfg, true)'); w.hostPoll(); await sleep(60);
-  check('a whole practice room finishes every team\'s Lab notes', w.Host.R.notes.length === 4 && w.Host.R.notes.every(n => w.Host.R.done(n) === 6), w.Host.R.notes.map(n => w.Host.R.done(n)));
+  check('a whole practice room finishes every team\'s Lab notes', w.Host.R.notes.length === 4 && w.Host.R.notes.every(n => w.Host.R.done(n) === 7) && w.Host.R.mind.n === 14 && w.Host.R.quiz.n === 14 && w.Bots.LAB.some(x => x.spot === 2), w.Host.R.notes.map(n => w.Host.R.done(n)));
   click(w, q(d, '#b-menu')); click(w, q(d, '#menu [data-act=end]')); await until(() => w.Host.ended, 2000);
   check('a test drive ends without a network', w.Host.ended && /test drive/.test(q(d, '#joinovl').textContent));
   /* the same activities in a room of six, of thirty and of a hundred */
   const t = w.EPKit.tool;
-  for (const [n, teams, cols, tall] of [[6, 2, '3', 380], [30, 8, '4', 296], [100, 20, '5', 152]]) {
+  for (const [n, teams, cols, tall] of [[4, 2, '2', 400], [6, 2, '2', 400], [30, 8, '4', 296], [100, 20, '5', 152]]) {
     w.Bots.n = n; const ok = t.restore({ screen: 'stage-q1-work-reveal' }), R = w.Host.R, wall = w.Host.el.querySelector('.wall');
-    check('a room of ' + n + ': ' + teams + ' teams, one note for each, on a wall that shows them all at once with no scrolling', ok && R.n === n && R.live.length === teams && R.teams.every(x => x.m.length >= 3 && x.m.length <= 5) && wall.querySelectorAll('.wcard').length === teams && wall.style.getPropertyValue('--cols') === cols && wall.style.getPropertyValue('--h') === tall + 'px' && !wall.classList.contains('w-scroll') && Math.ceil(teams / +cols) * (tall + parseInt(wall.style.getPropertyValue('--gap'), 10)) <= 668 + parseInt(wall.style.getPropertyValue('--gap'), 10), [R.n, R.live.length, wall.getAttribute('style'), R.teams.map(x => x.m.length)]);
+    check('a room of ' + n + ': ' + teams + ' teams, one note for each, on a wall that shows them all at once with no scrolling', ok && R.n === n && R.live.length === teams && R.teams.every(x => x.m.length >= 2 && x.m.length <= 5) && wall.querySelectorAll('.wcard').length === teams && wall.style.getPropertyValue('--cols') === cols && wall.style.getPropertyValue('--h') === tall + 'px' && wall.classList.contains('w-two') === (teams === 2) && !wall.classList.contains('w-scroll') && Math.ceil(teams / +cols) * (tall + parseInt(wall.style.getPropertyValue('--gap'), 10)) <= 668 + parseInt(wall.style.getPropertyValue('--gap'), 10), [R.n, R.live.length, wall.getAttribute('style'), R.teams.map(x => x.m.length)]);
     t.restore({ screen: 'stage-share-work-reveal' });
     { const sw = w.Host.el.querySelector('.wall'), c = +sw.style.getPropertyValue('--cols'), hh = parseInt(sw.style.getPropertyValue('--h'), 10), g = parseInt(sw.style.getPropertyValue('--gap'), 10);
       check('a room of ' + n + ': every team\'s three changes fit on one wall', sw.querySelectorAll('.wcard').length === teams && sw.classList.contains('w-list') && sw.querySelectorAll('.wcard ol li').length === teams * 3 && Math.ceil(teams / c) * (hh + g) - g <= 668, sw.getAttribute('style')); }
     t.restore({ screen: 'stage-find-team-reveal' });
     check('a room of ' + n + ': the team slide shows every team', w.Host.el.querySelectorAll('.tcell').length === teams);
+    t.restore({ screen: 'stage-mind-split' });
+    check('a room of ' + n + ': everyone\'s swipes are in the split, and the quiz counts everyone', w.Host.R.mind.n === n && w.Host.el.querySelectorAll('.dv-r .dv-n.win').length >= 6 && t.restore({ screen: 'stage-tesla-quiz-reveal' }) && w.Host.R.quiz.n === n && w.Host.R.quiz.pct.reduce((x, y) => x + y, 0) >= 99 && w.Host.el.querySelectorAll('.opts li.top').length === 1, [w.Host.R.mind.n, w.Host.R.quiz]);
     t.restore({ screen: 'stage-close-page' });
-    check('a room of ' + n + ': every team has finished Lab notes at the close, and they fit in the rows a device fetches', w.Host.R.notes.length === teams && w.Host.R.notes.every(x => w.Host.R.done(x) === 6) && Object.keys(w.blobRows('xfin', w.finalList(w.Host.R), 0)).length <= 12, Object.keys(w.blobRows('xfin', w.finalList(w.Host.R), 0)).length);
+    check('a room of ' + n + ': every team has finished Lab notes at the close, and they fit in the rows a device fetches', w.Host.R.notes.length === teams && w.Host.R.notes.every(x => w.Host.R.done(x) === 7) && Object.keys(w.blobRows('xfin', w.finalList(w.Host.R), 0)).length <= 14, Object.keys(w.blobRows('xfin', w.finalList(w.Host.R), 0)).length);
   }
   w.Bots.n = 14;
   check('nothing in a test drive touches the network', fetchesInDrive === 0, fetchesInDrive);
@@ -617,13 +730,33 @@ async function joinAll(d, names) {
   const d = load(HOSTED + '#drive=' + encodeURIComponent(JSON.stringify({ form: 'mix', size: 4 })), { live: false, before }), w = d.window;
   await until(() => w.Host.on && w.Host.el, 2000); fast(d);
   const nd = load(HOSTED + '#drive&r=notes', { live: false, before }), nw = nd.window, body = () => nw.document.body.textContent;
-  await until(() => /1 of 39/.test(body()), 2000);
+  await until(() => /1 of 45/.test(body()), 2000);
   const plain = s => { const e = nw.document.createElement('div'); e.innerHTML = s; return e.textContent; };
-  check('the notes window opens on the slide the deck is on, with the script, Back and Next', nw.App.role === 'notes' && /1 of 39 · Welcome/.test(body()) && body().includes(plain([].concat(w.DECK[0].say)[0])) && !!q(nd, '[data-act=n-back]') && !!q(nd, '[data-act=n-next]') && !w.Host.el.textContent.includes(plain([].concat(w.DECK[0].say)[0])), body().slice(0, 160));
-  click(nw, q(nd, '[data-act=n-next]')); await until(() => w.Host.i === 1 && /2 of 39/.test(body()), 2000);
-  check('Next in the notes window moves the deck, and the notes follow', w.Host.i === 1 && /2 of 39/.test(body()));
-  w.jump(w.IX['q1-work']); await until(() => /of 39 · Question 1/.test(body()), 2000);
-  check('on an activity, the notes carry the script and a line for the facilitator with the time', /Time: about six minutes\./.test(body()) && [].concat(w.DECK[w.IX['q1-work']].say).every(x => body().includes(plain(x))) && /Next: /.test(body()), body().slice(0, 200));
+  check('the notes window opens on the slide the deck is on, with the script, Back and Next', nw.App.role === 'notes' && /1 of 45 · Welcome/.test(body()) && body().includes(plain([].concat(w.DECK[0].say)[0])) && !!q(nd, '[data-act=n-back]') && !!q(nd, '[data-act=n-next]') && !w.Host.el.textContent.includes(plain([].concat(w.DECK[0].say)[0])), body().slice(0, 160));
+  click(nw, q(nd, '[data-act=n-next]')); await until(() => w.Host.i === 1 && /2 of 45/.test(body()), 2000);
+  check('Next in the notes window moves the deck, and the notes follow', w.Host.i === 1 && /2 of 45/.test(body()));
+  /* live words: what the script leaves a gap for, filled in and marked as soon as it is known */
+  const marks = () => Array.from(nw.document.querySelectorAll('#n-body mark.lv')).map(m => (m.classList.contains('wait') ? '?' : '') + m.textContent);
+  w.jump(w.IX.join); await until(() => w.Host.R && w.Host.R.n === 14, 3000);
+  w.jump(w.IX['find-team']); await until(() => marks().includes('14 people are in'), 2000);
+  check('before the mix, the notes say how many are in and what the mix will make, each marked', marks().join('|') === '14 people are in|4 teams of 3 or 4' && /Today you work in teams\. 14 people are in\./.test(body()) && /mix you into 4 teams of 3 or 4\./.test(body()), marks());
+  w.next(); await until(() => w.Host.R.N === 4 && marks().includes('14 of 14 on a team'), 3000);
+  check('after it, they say how many teams there are and how many people are on one', marks().join('|') === '14 people are in|4 teams|14 of 14 on a team', marks());
+  w.jump(w.IX['pond-reveal']); await until(() => /of 45 · The opener/.test(body()) && marks().length === 2, 2000);
+  check('a gap nobody can fill yet shows as a dashed blank with the gap\'s own words', marks().join('|') === '?Team name|?their guess' && nw.document.querySelectorAll('#n-body mark.lv.wait').length === 2 && !/\[Team name\]/.test(body()), marks());
+  w.eval('Bots.seed(IX["pond-reveal"], Host.pub.cfg, true)'); w.hostPoll(); await until(() => marks().length === 2 && marks()[0].charAt(0) !== '?', 3000);
+  check('once the guesses are in, the script names the closest team and its guess, marked so they stand out', marks()[0] === w.Host.R.teams[w.Host.R.win.pond.t].name && /^[A-Z][a-z]+ \d+$/.test(marks()[1]) && body().includes(marks()[0] + ' had the closest call, with an average guess of ' + marks()[1] + '.') && !nw.document.querySelector('#n-body mark.lv.wait'), marks());
+  w.eval('Bots.seed(IX["mind-split"], Host.pub.cfg, true)'); w.hostPoll(); w.jump(w.IX['mind-split']); await until(() => marks().length === 2 && /minded/.test(marks()[1]), 3000);
+  check('on “Where we split” the script names the card nearest an even split and how it split', marks()[0] === '“' + w.CARDS[w.Host.R.mind.near].replace(/\.$/, '') + '”' && marks()[1] === w.Host.R.mind.pct[w.Host.R.mind.near] + '% minded and ' + (100 - w.Host.R.mind.pct[w.Host.R.mind.near]) + '% were fine with it', marks());
+  w.eval('Bots.seed(IX["tesla-quiz"], Host.pub.cfg, true)'); w.hostPoll(); w.jump(w.IX['tesla-quiz']); w.next(); await until(() => marks().length === 3, 3000);
+  check('on the quiz it names the answer most people chose, its share, and how many are in', marks()[0] === '“' + w.QUIZ[w.Host.R.quiz.top] + '”' && marks()[1] === w.Host.R.quiz.pct[w.Host.R.quiz.top] + '% of us' && marks()[2] === '14 of 14 people', marks());
+  w.jump(w.IX['close-next']); await until(() => /of 45 · The close/.test(body()), 2000);
+  check('“What happens next” reads out the line from set up, or the line the slide falls back to, and leaves a blank for one that was not given', marks().join('|') === 'Your Lab notes are yours. Download a copy from your device before you go.|?when people hear back', marks());
+  check('the page that draws the stage never shows these marks: they are for the notes window alone', !w.document.querySelector('.stg mark') && /mark\.lv\{[^}]*background:#FFCC00/.test(html) && w.LIVE_GAPS.length === 13 && w.DECK.every(x => (sayOf(x) + facOf(x)).split('[').slice(1).every(g => w.LIVE_GAPS.includes('[' + g.split(']')[0] + ']'))), w.DECK.map(x => (sayOf(x) + facOf(x)).match(/\[[^\]]+\]/g)).filter(Boolean));
+  w.jump(w.IX['q1-work']); await until(() => /of 45 · Question 1/.test(body()), 2000);
+  check('on an activity, the notes carry the script and a line for the facilitator with the time', !/In so far/.test(body()) && /Time: about six minutes\./.test(body()) && [].concat(w.DECK[w.IX['q1-work']].say).every(x => body().includes(plain(x))) && /Next: /.test(body()), body().slice(0, 200));
+  w.next(); await until(() => /In so far: \d of 4 teams/.test(body()), 3000);
+  check('once the devices are open, the notes count the answers as they come in', /In so far: \d of 4 teams/.test(body()) && nw.document.querySelector('#n-body .fn.in mark.lv') !== null && !/scroll/.test(body()), body().slice(-260));
   check('the notes copied from the old self-directed deck are gone: no step numbers out of six, and no “Judge it”', (t => !/step \d of 6/i.test(t) && !/\bJudge it\b/.test(t))(w.DECK.map(x => sayOf(x) + facOf(x) + x.h).join(' ')));
   w.clearInterval(w.Host.pollT); w.clearInterval(w.Host.tickT);
 }
@@ -647,7 +780,15 @@ async function joinAll(d, names) {
     check('the question reads back as it is typed, and needs both parts before it can be sent', half === 'How else might we cut the noise?' && off && q(d, '#p-main .built').textContent === 'How else might we cut the noise for our team?' && !q(d, '#p-main .go').disabled, [half, q(d, '#p-main .built').textContent]); }
   t.restore({ screen: 'phone-peak', settings: {} });
   { const bs = w.document.querySelectorAll('#p-main .row button'); type(w, q(d, '#p-main textarea'), 'a thank-you'); const off = q(d, '#p-main .go').disabled; click(w, bs[1]);
-    check('a peak or a better ending is one choice of two, and it must be made', bs.length === 2 && off && bs[1].getAttribute('aria-pressed') === 'true' && bs[0].getAttribute('aria-pressed') === 'false' && !q(d, '#p-main .go').disabled); }
+    check('a pothole filled, a peak or a better ending is one choice of three, potholes first, and it must be made', bs.length === 3 && Array.from(bs).map(b => b.textContent).join('|') === 'A pothole filled|A peak|A better ending' && Array.from(bs).map(b => b.getAttribute('data-act')).join() === 'spot-2,spot-0,spot-1' && off && bs[1].getAttribute('aria-pressed') === 'true' && bs[0].getAttribute('aria-pressed') === 'false' && !q(d, '#p-main .go').disabled); }
+  t.restore({ screen: 'phone-mind', settings: {} });
+  { const fine = q(d, '#p-main [data-act=fine]'), mind = q(d, '#p-main [data-act=mind]'), card = () => q(d, '#p-main .sw');
+    const first = card().textContent, order = Array.from(w.document.querySelectorAll('#p-main .row button')).map(b => b.textContent).join('|');
+    click(w, mind); const tx = card().style.transform;
+    check('the swipes: fine is on the left and mind on the right, on the buttons and in the way the card leaves', order === 'Fine by me|I mind' && first === w.CARDS[0] && /translateX\(340px\)/.test(tx) && /Swipe left if you’re fine with it\. Swipe right if you mind\./.test(q(d, '#p-main').textContent) && /Card 1 of 8/.test(q(d, '#p-main').textContent), [order, tx]); }
+  t.restore({ screen: 'phone-quiz', settings: {} });
+  { const bs = w.document.querySelectorAll('#p-main .choices button'); click(w, bs[2]); const one = Array.from(bs).map(b => b.getAttribute('aria-pressed')).join(); click(w, bs[0]);
+    check('the quiz is one tap, and it can be changed', bs.length === 3 && one === 'false,false,true' && Array.from(bs).map(b => b.getAttribute('aria-pressed')).join() === 'true,false,false' && w.Pax.mine.quiz.c === 0 && !q(d, '#p-main .go'), one); }
   check('an unknown screen is refused', t.restore({ screen: 'stage-nope' }) === false && t.restore({}) === false && t.restore({ screen: 'stage-pond-ask-open' }) === false);
   check('in feedback mode, the links the page makes keep the tester code', w.fbQuery() === '?feedback=K7QX2M' && (() => { w.Net.code = 'ABCDEF'; w.Net.key = 'k'; return w.joinLink() === HOSTED + '?feedback=K7QX2M#c=ABCDEF&k=k&r=pax' && w.setupLink().includes('?feedback=K7QX2M#setup='); })());
   check('the page carries the noindex tag, the kit line and no secrets', /<meta name="robots" content="noindex, nofollow">/.test(html) && html.includes('<script src="/pt/assets/kit/feedback.js" defer></script>') && !/sk-ant-|api[_-]?key|FEEDBACK_KEY/i.test(html));
