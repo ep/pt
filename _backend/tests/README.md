@@ -146,21 +146,26 @@ fifteen minutes to find, or miss entirely.
 - `qa-reimagination-lab-workshop.mjs` tests `../../reimagination-lab-workshop/index.html` (the Reimagination
   Lab workshop, built on the page behind Reimagine Work with AI) in a simulated browser, against the real worker
   code with the fake database. It checks the room's arithmetic directly: a team taking its latest answer from
-  whoever on it typed last, a chain of "in order to" that stops at the first empty line, the question built
-  from its two parts, the pond's averages, and each team's Lab notes. Then it walks a whole session slide by
-  slide and step by step with seven robot participants in three teams: the opener kept from Reimagine Work, the
-  process slide's two reveals, each of the seven team activities (a talk with devices down, one typist for the
-  team, the wall of notes, the spotlight), the eight swipes and where people split, the quiz and its answer,
-  the two paper-only activities, and the close. It covers how random teams are made (the press reads the list of people first, four people make two
-  teams, anyone who joins later is placed on the smallest team, and teams can be mixed again until one has
-  typed), the live words the notes window fills in and marks, the keys
-  passing between teammates, the clock in the band, late arrivals, reloads, an activity showing the answer it
-  builds on, all three ways teams form, the downloads (a participant's page, the report, the data file), ending
-  with undo, the test drive with no network, rooms of 4, 6, 30 and 100 on walls that never scroll, the notes
-  window, every feedback screen, the page's own rules (no dashes, three font families, only pt, the worker and
-  Google Fonts, pictures stamped with a code for their contents) and
-  `../../reimagination-lab-workshop/sw.js`, the saved-copy script, in the same stand-in for the browser that
-  the Reimagine Work suite uses.
+  whoever on it typed last, two teams never holding one name, a chain of "in order to" with the line the team
+  picked as its purpose, the question built from who it is for and what they should be able to do, a storyboard
+  of up to eight steps, a peak or a better ending, the four moves, the order of three options, the pairs of
+  teams that share, the pond's averages, and each team's Lab notes read as a short story. Then it walks a whole
+  session slide by slide and step by step with seven robot participants in three teams: the opener kept from
+  Reimagine Work, the process slide's two reveals, each of the eight team activities (a talk with devices down
+  where the work is off the device, one typist for the team, the wall of answers in each team's colour, the
+  spotlight in that colour), the eight swipes and where people split on the big screen and on every device,
+  the order and its answer, the pairs for sharing, and the close. It covers Back showing the slide before as it
+  was left, opening a finished activity again from More, how random teams are made (the press reads the list of
+  people first, four people make two teams, anyone who joins later is placed on the smallest team, and teams
+  can be mixed again until one has typed), the live words the notes window fills in and marks, "I'll type!"
+  pulsing after twenty seconds, the keys passing between teammates, the clock in the band, late arrivals,
+  reloads, an activity showing the answer it builds on, all three ways teams form, each device's own screens
+  (one line at a time, the pick, lists built with a plus, the storyboard on the peak and moves screens, three
+  taps for the order), the downloads (a participant's page, the report, the data file), ending with undo, the
+  test drive with no network, rooms of 4, 6, 30 and 100 on walls that never scroll, the notes window, every
+  feedback screen, the page's own rules (no dashes, Montserrat and Georgia only, only pt, the worker and Google
+  Fonts, pictures stamped with a code for their contents) and `../../reimagination-lab-workshop/sw.js`, the
+  saved-copy script, in the same stand-in for the browser that the Reimagine Work suite uses.
 - `qa-first-contact.mjs` tests `../../field-tools/first-contact/index.html` (First Contact, stage 1) in a simulated browser.
   The game is one file with no backend. The suite checks the file itself (nothing loaded from outside pt, no calls, no
   analytics, fonts inside the file, no type under 14px), then the rules directly: twelve cards on three shelves that
