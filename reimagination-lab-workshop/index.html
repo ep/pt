@@ -2055,6 +2055,61 @@ ol.story li em{margin-left:0}
 .stg .rl .wall.w-one.tight .wcard ol:not(.story) li{display:list-item}
 .stg .rl .wall.w-one .wcard q{white-space:normal;text-overflow:clip;line-height:1.22;overflow:visible}
 .stg .rl .wall.w-one .wcard{border-radius:30px}
+
+/* ---------- 2.2: back to the look book's Glass. One type scale, panes sized to what they hold, and rows of ideas as plain columns on the glass ---------- */
+.stg .rl h2,.stg .rl.words h2,.stg .rl.pond h2,.stg .rl.why h2,.stg .rl.hmw h2,.stg .rl.map h2{font-size:80px;line-height:1.08}
+.stg .rl.quest h2{font-size:92px}
+.stg .rl.study h2,.stg .rl.rules4 h2,.stg .rl.anchor h2{font-size:72px}
+.stg .rl.big h2{font-size:104px}
+.stg .rl.cover .lock,.stg .rl .lock{font-size:120px}
+.stg .rl .lede,.stg .rl.words .lede,.stg .rl.pond .lede,.stg .rl .lede.strong,.stg .rl .lede.soft,.stg .rl.cover .lede,.stg .rl.quest .lede{font-size:38px;line-height:1.36}
+.stg .rl.big .lede{font-size:42px}
+.stg .rl.next .lede{font-size:44px}
+.stg .rl .small{font-size:31px}
+.stg .rl .askq{font-size:50px}
+.stg .rl .hic{width:72px;height:72px;margin:0 22px -8px 0}
+.stg .rl .egs{font-size:34px}
+.stg .rl .defn{font-size:34px}
+.stg .rl .craft .cw{font-size:56px}
+.stg .rl .craft .cf{font-size:38px}
+.stg .rl .eg{font-size:38px}
+.stg .rl .could{font-size:38px}
+.stg .rl .ask2{font-size:58px}
+.stg .rl .fcard p{font-size:38px}
+.stg .rl .proc-n{font-size:36px}
+.stg .rl .rule1{font-size:42px}
+.stg .rl .banner{font-size:34px}
+.stg .rl.study .lede{font-size:36px}
+/* a pane that holds only words is as wide as its words need, so the photo shows beside it */
+.stg .rl.words .pane,.stg .rl.action .pane:not(:has(.stretch,.sboard,.duo,.moves,.lww,.finds,.proc,.fan)){width:1280px}
+/* rows of ideas: plain columns on the glass with a hairline between them, and a line icon in a brand colour */
+.stg .rl .moves,.stg .rl .stretch,.stg .rl .finds,.stg .rl .lww,.stg .rl .duo{gap:0;margin-top:44px}
+.stg .rl .mv,.stg .rl .stretch li,.stg .rl .find,.stg .rl .lww p,.stg .rl .optn,.stg .rl .optn+.optn{background:none;border:0;border-left:2px solid rgba(41,56,81,.14);border-radius:0;box-shadow:none;min-height:0;padding:4px 40px 8px}
+.stg .rl .mv:first-child,.stg .rl .stretch li:first-child,.stg .rl .find:first-child,.stg .rl .lww p:first-child,.stg .rl .optn:first-child{border-left:0;padding-left:0}
+.stg .rl .mv .pic,.stg .rl .stretch li .pic,.stg .rl .find .pic,.stg .rl .optn .pic,.stg .rl .optn+.optn .pic{width:76px;height:76px;padding:0;border-radius:0;background:none;animation:none}
+.stg .rl .mv:nth-child(1) .pic,.stg .rl .stretch li:nth-child(1) .pic,.stg .rl .find:nth-child(1) .pic,.stg .rl .optn:nth-child(1) .pic{fill:var(--prairie)}
+.stg .rl .mv:nth-child(2) .pic,.stg .rl .stretch li:nth-child(2) .pic,.stg .rl .find:nth-child(2) .pic,.stg .rl .optn:nth-child(2) .pic{fill:var(--aegean)}
+.stg .rl .mv:nth-child(3) .pic,.stg .rl .stretch li:nth-child(3) .pic,.stg .rl .find:nth-child(3) .pic{fill:var(--olive)}
+.stg .rl .mv:nth-child(4) .pic,.stg .rl .stretch li:nth-child(4) .pic{fill:var(--teal)}
+.stg .rl .mv b,.stg .rl .find-n,.stg .rl .optn b{font-size:38px;margin-top:20px}
+.stg .rl .optn b{margin-top:0}
+.stg .rl .mv span,.stg .rl .find-x,.stg .rl .optn span{font-size:29px;line-height:1.36}
+.stg .rl .stretch li{gap:20px}
+.stg .rl .stretch li b{font-size:34px}
+.stg .rl .lww p{font-size:40px;gap:14px;min-height:0}
+.stg .rl .lww span{font-size:29px}
+.stg .rl .find{min-height:0}
+/* team panes: white glass, as in the look book. The team's name leads and its people sit quietly under it */
+.stg .rl .tp,.stg .rl .tp.c0,.stg .rl .tp.c1,.stg .rl .tp.c2,.stg .rl .tp.c3{background:rgba(255,255,255,.8)}
+.stg .rl .tp .gn::before{content:none}
+.stg .rl .tp .tm{font-weight:500}
+.stg .rl.words .pane,.stg .rl.action .pane:not(:has(.stretch,.sboard,.duo,.moves,.lww,.finds,.proc,.fan)){width:1440px}
+.stg .rl.quest .lede{max-width:860px}
+.stg .rl.quest .eyes{transform:scale(1.3);right:170px;top:150px}
+.stg .rl .tp .tm{font-size:calc(var(--ns,26px)*.9)}
+.stg .rl.action .pane.whd:not(:has(.stretch,.sboard,.duo,.moves,.lww,.finds,.proc,.fan)),.stg .rl.words .pane.whd{width:1704px}
+.stg .rl .pair{min-height:96px}
+.stg .rl .pair b,.stg .rl .pairs.few .pair b{font-size:36px}
 </style>
 </head>
 <body>
@@ -2234,7 +2289,7 @@ function hash32(s) { var x = 2166136261, i; for (i = 0; i < s.length; i++) { x ^
 /* a team's colour: an accent only, never the one thing that tells teams apart */
 function teamHue(t) { return (32 + (t | 0) * 47) % 360; }
 
-var BUILD = "6d5b837f25";
+var BUILD = "a37d414946";
 var Copy = {
   asked: false, on: false, reg: null, n: 0, of: 0, want: [], fonted: false,
   can: function () { try { return "serviceWorker" in navigator && /^https?:$/.test(location.protocol); } catch (e) { return false; } },
@@ -2780,6 +2835,8 @@ function show(i, dir, quiet) {
     while (Host.frag < Math.min(mem.frag | 0, Host.groups.length)) { Host.groups[Host.frag].forEach(function (el) { el.classList.add("visible"); }); Host.frag++; }
     if (c.dur) { Host.left = mem.left == null ? c.dur * 1000 : Math.max(0, mem.left); Host.run = dir > 0 && Host.step <= capStep(c) && Host.left > 0; }
   }
+  /* Back always lands on a slide with everything it reveals already showing, seen before or not: it never lands on a half-built slide */
+  if (!quiet && Host.backFull) { while (Host.frag < Host.groups.length) { Host.groups[Host.frag].forEach(function (el) { el.classList.add("visible"); }); Host.frag++; } }
   sec.appendChild(h("div", { class: "lv", "data-id": "live-chip" }, h("span", { class: "lv-clock hide" }), h("span", { class: "lv-in hide" })));
   if (!quiet) { writeCue(); Snd.slide(d, c); if (Host.R && Host.started) publish(); if (Host.snapT) { Host.snapT.times = Object.assign({}, Host.snapT.times, { cue: Net.wnow() }); Host.snapT.now = Net.wnow(); } snapSave(); }
   barDraw(); notesDraw(); liveRender(true); liveChip(); preload(i + 1); preload(i + 2);
@@ -2823,7 +2880,7 @@ function next() {
   if (Host.i < DECK.length - 1) { var to = Host.i + 1; while (to < DECK.length - 1 && skips(to)) to++; show(to, 1); }
 }
 function skips() { return false; }
-function back() { if (Host.ended || !Host.el) return; if (Host.spot) { spotClose(); return; } if (canReopen()) { reopen(); return; } if (Host.i > 0) { var to = Host.i - 1; while (to > 0 && skips(to)) to--; show(to, -1); } }
+function back() { if (Host.ended || !Host.el) return; if (Host.spot) { spotClose(); return; } if (canReopen()) { reopen(); return; } if (Host.i > 0) { var to = Host.i - 1; while (to > 0 && skips(to)) to--; Host.backFull = true; try { show(to, -1); } finally { Host.backFull = false; } } }
 function jump(i) { menuToggle(false); if (i !== Host.i) show(i, -1); }
 function writeCue() { Host.lead = true; Host.seq++; hostSet("pub/cue", { n: Host.seq, i: Host.i, st: Host.step, left: Host.left == null ? null : Math.max(0, Math.round(Host.left)), run: Host.run ? 1 : 0, by: Host.tab }); }
 /* another facilitator window acted after this one: show what it shows, and write nothing until someone acts here */
