@@ -147,21 +147,26 @@ fifteen minutes to find, or miss entirely.
   Lab workshop, built on the page behind Reimagine Work with AI) in a simulated browser, against the real worker
   code with the fake database. It checks the room's arithmetic directly: a team taking its latest answer from
   whoever on it typed last, two teams never holding one name, a chain of "in order to" with the line the team
-  picked as its purpose, the question built from who it is for and what they should be able to do, a storyboard
-  of up to eight steps, a peak or a better ending, the four moves, the order of three options, the pairs of
-  teams that share, the pond's averages, and each team's Lab notes read as a short story. Then it walks a whole
+  picked as its purpose, the question built from who it is for and what they should be able to do (or the
+  team's own words where it rewrote the line), a storyboard of up to eight steps, a peak or a better ending,
+  the new workflow as one ordered list (each step's move and how, new steps where the team put them), the
+  cards worth talking about where the room split, the referee question, the order of three options, the pairs
+  of teams that share, the pond's averages, and each team's Lab notes read as a short story. Then it walks a whole
   session slide by slide and step by step with seven robot participants in three teams: the opener kept from
   Reimagine Work, the process slide's two reveals, each of the eight team activities (a talk with devices down
   where the work is off the device, one typist for the team, the wall of answers in each team's colour, the
   spotlight in that colour), the eight swipes and where people split on the big screen and on every device,
-  the order and its answer, the pairs for sharing, and the close. It covers Back showing the slide before as it
-  was left, opening a finished activity again from More, how random teams are made (the press reads the list of
+  the referee question before the baseball story, the order and its answer, the pairs for sharing, and the
+  close. It covers Back showing the slide before as it was left, one more Back opening a finished activity
+  again with every answer kept (More offers the same), how random teams are made (the press reads the list of
   people first, four people make two teams, anyone who joins later is placed on the smallest team, and teams
   can be mixed again until one has typed), the live words the notes window fills in and marks, "I'll type!"
   pulsing after twenty seconds, the keys passing between teammates, the clock in the band, late arrivals,
   reloads, an activity showing the answer it builds on, all three ways teams form, each device's own screens
-  (one line at a time, the pick, lists built with a plus, the storyboard on the peak and moves screens, three
-  taps for the order), the downloads (a participant's page, the report, the data file), ending with undo, the
+  (one line at a time, the pick, lists built with a plus and put in order by a handle, the question a team can
+  rewrite, the storyboard on the peak and moves screens with a move, a how and new steps, three rows dragged
+  into order, a tap on your own name for your team, Lab notes that open at the top), walls that fit their type
+  to the longest answer, the join slide's wording in a room and on a call, the downloads (a participant's page, the report, the data file), ending with undo, the
   test drive with no network, rooms of 4, 6, 30 and 100 on walls that never scroll, the notes window, every
   feedback screen, the page's own rules (no dashes, Montserrat and Georgia only, only pt, the worker and Google
   Fonts, pictures stamped with a code for their contents) and `../../reimagination-lab-workshop/sw.js`, the
