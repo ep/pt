@@ -158,7 +158,9 @@ fifteen minutes to find, or miss entirely.
   spotlight in that colour), the eight swipes and where people split on the big screen and on every device,
   the referee question before the baseball story, the order and its answer, the pairs for sharing, and the
   close. It covers Back showing the slide before as it was left, one more Back opening a finished activity
-  again with every answer kept (More offers the same), how random teams are made (the press reads the list of
+  again with every answer kept (More offers the same), Back taking a build back before it leaves a slide,
+  team panes that change where they stand as names arrive, a device keeping a screen the new slide does not
+  change, how random teams are made (the press reads the list of
   people first, four people make two teams, anyone who joins later is placed on the smallest team, and teams
   can be mixed again until one has typed), the live words the notes window fills in and marks, "I'll type!"
   pulsing after twenty seconds, the keys passing between teammates, the clock in the band, late arrivals,
