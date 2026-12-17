@@ -150,7 +150,8 @@ fifteen minutes to find, or miss entirely.
   picked as its purpose, the question built from who it is for and what they should be able to do (or the
   team's own words where it rewrote the line), a list of up to eight steps, the new workflow as one ordered
   list (each step's move and how, new steps where the team put them), a peak or a better ending kept apart
-  from that workflow with the words of its own step (the extra module, Build a peak), the
+  from that workflow with the words of its own step, or both when a team adds the second with time left (the
+  extra module, Build a peak), the
   cards worth talking about where the room split, the referee question, the order of three options, the pairs
   of teams that share, the pond's averages, and each team's Lab notes read as a short story. Then it walks a whole
   session slide by slide and step by step with seven robot participants in three teams: the opener kept from
@@ -165,13 +166,16 @@ fifteen minutes to find, or miss entirely.
   change, how random teams are made (the press reads the list of
   people first, four people make two teams, anyone who joins later is placed on the smallest team, and teams
   can be mixed again until one has typed), the live words the notes window fills in and marks, "We're ready"
-  pulsing by halfway through the time, the keys passing between teammates, a hand raised on a device and
-  lowered from the bar against the real worker code, the clock in the band, late arrivals,
+  pulsing by halfway through the time ("I'll type" when a team is only naming itself), the keys passing
+  between teammates, a hand raised on a device, shown as one gold hand on the bar and lowered from the card
+  that hand opens, against the real worker code, the clock in the band, late arrivals,
   reloads, an activity showing the answer it builds on, all three ways teams form, each device's own screens
   (one line at a time, the pick, lists built with a plus and put in order by a handle, the question a team can
   rewrite, the team's steps on the peak and moves screens with a move, a how and new steps, three rows dragged
   into order, a tap on your own name for your team, Lab notes that open at the top), walls that fit their type
-  to the longest answer, the join slide's wording in a room and on a call, the downloads (a participant's page, the report, the data file), ending with undo, the
+  to the longest answer, the join slide's wording in a room and on a call, the downloads (a participant's page
+  that opens on its team's name, the report, the data file, and that the two pages ask the web for nothing but
+  one font and run no script), the last slide's pond filling by doubling from one gold pad, ending with undo, the
   test drive with no network, rooms of 4, 6, 30 and 100 on walls that never scroll, the notes window (what
   is coming up, the lines for a room and for a call, the slide count with and without the extra module, a
   raised hand), a double press that cannot open and close an activity, the device the facilitator can show
