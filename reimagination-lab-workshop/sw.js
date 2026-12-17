@@ -20,7 +20,7 @@
 
    This file is made by the same build as the page. VERSION changes whenever the page or a
    picture changes. */
-var VERSION = "2f05482a29", OFF = false, WAIT_MS = 4000, SHARE_MS = 30000;
+var VERSION = "efa8fdf954", OFF = false, WAIT_MS = 4000, SHARE_MS = 30000;
 var CACHE = "rlw-" + VERSION, SCOPE = self.registration.scope, HERE = self.location.origin, going = {};
 
 self.addEventListener("install", function () { self.skipWaiting(); });

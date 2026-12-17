@@ -2305,6 +2305,10 @@ html.demo .drv,html.demo .fbar,html.demo [data-ep-kit],html.demo #ep-kit{display
 /* a spotlight with both parts: air above the second heading, and both sets of words a size down so they fit */
 .spot-card .spot-t~.spot-h,.spot-card .spot-c~.spot-h{margin-top:3.2vh!important}
 .spot-card:has(.spot-t~.spot-h) .spot-t{font-size:clamp(22px,4.2vw,76px)}
+/* 2.5.1: the device on show stays dark until its screen is ready, then lights up, so nobody watches the frame load */
+.demo-phone iframe{transition:opacity .22s ease}
+.demo-phone iframe.wait{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.demo-phone iframe{transition:none}}
 </style>
 </head>
 <body>
@@ -2484,7 +2488,7 @@ function hash32(s) { var x = 2166136261, i; for (i = 0; i < s.length; i++) { x ^
 /* a team's colour: an accent only, never the one thing that tells teams apart */
 function teamHue(t) { return (32 + (t | 0) * 47) % 360; }
 
-var BUILD = "2f05482a29";
+var BUILD = "efa8fdf954";
 var Copy = {
   asked: false, on: false, reg: null, n: 0, of: 0, want: [], fonted: false,
   can: function () { try { return "serviceWorker" in navigator && /^https?:$/.test(location.protocol); } catch (e) { return false; } },
@@ -3864,19 +3868,32 @@ function demoFill(fr) {
 function demoCanFill(fr) {
   try { return Array.prototype.some.call(fr.contentWindow.document.querySelectorAll(".ph-main input[type=text], .ph-main input:not([type]), .ph-main textarea"), function (f) { return !f.value && !f.disabled && !f.readOnly && !!f.getAttribute("placeholder") && !(f.closest && f.closest("[inert]")); }); } catch (e) { return false; }
 }
+/* has the frame reached the screen that was asked for, drawn and with its type in? */
+function demoReady(fr, scr) {
+  try { var w = fr.contentWindow, d = w.document, m = d.querySelector(".ph-main"); return d.readyState === "complete" && !!w.Pax && w.Pax.scr === scr && !!m && !!m.firstChild && (!d.fonts || d.fonts.status === "loaded"); } catch (e) { return false; }
+}
 function demoToggle(on) {
   var o = $("demov"); on = on == null ? !o : on;
   if (o) o.remove();
   if (Host.demoT) { clearInterval(Host.demoT); Host.demoT = 0; }
+  if (Host.demoR) { clearInterval(Host.demoR); Host.demoR = 0; }
   if (!on) return;
   var scr = demoScreen(); if (!scr) { toast("No activity is coming up to show."); return; }
-  var fill, fr = h("iframe", { title: "A participant’s device, with made-up answers", src: location.pathname + location.search + "#demo=" + scr });
+  /* the phone's screen stays dark while its frame loads, and lights up once the screen asked for is ready, so the room never
+     watches it load. It never waits more than three and a half seconds: a frame that cannot be read is shown as it is. */
+  var fill, t0 = Date.now(), fr = h("iframe", { class: "wait", title: "A participant’s device, with made-up answers", src: location.pathname + location.search + "#demo=" + scr });
   o = h("div", { class: "demov", id: "demov", onclick: function (e) { if (e.target === o) demoToggle(false); } },
     h("div", { class: "demo-phone" }, fr),
     h("div", { class: "demo-side" }, h("b", { text: "This is what your device shows." }),
       fill = h("button", { type: "button", class: "hide", "data-act": "demo-fill", text: "Fill in an example", onclick: function () { demoFill(fr); fill.classList.toggle("hide", !demoCanFill(fr)); } }),
       h("button", { type: "button", "data-act": "demo-close", text: "Back to the slide", onclick: function () { demoToggle(false); } })));
   document.body.appendChild(o);
+  Host.demoR = setInterval(function () {
+    if (!fr.isConnected) { clearInterval(Host.demoR); Host.demoR = 0; return; }
+    if (!demoReady(fr, scr) && Date.now() - t0 < (App.demoWait || 3500)) return;
+    clearInterval(Host.demoR); Host.demoR = 0;
+    setTimeout(function () { fr.classList.remove("wait"); }, 120);
+  }, 50);
   Host.demoT = setInterval(function () { if (!$("demov")) { clearInterval(Host.demoT); Host.demoT = 0; return; } var can = demoCanFill(fr); if (fill.classList.contains("hide") === can) fill.classList.toggle("hide", !can); }, App.demoMs || 300);
 }
 try { document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("demov")) demoToggle(false); }); } catch (e) {}
